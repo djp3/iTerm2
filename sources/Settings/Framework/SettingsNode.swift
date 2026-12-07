@@ -343,9 +343,6 @@ struct SettingsNode {
     var hidesRowSeparators = false
     /// What a slider's ends mean, shown under them (“Opaque” and “Transparent”).
     var sliderLabels: (minimum: LocalizedStringResource, maximum: LocalizedStringResource)?
-    /// A one-line text field with a button that makes it ten lines tall (for long values like
-    /// commands), and back.
-    var expandable = false
     /// A custom view that takes the height the page has to spare (a hosted editor with a list),
     /// and at least this much.
     var fillsHeight: CGFloat?
@@ -830,10 +827,6 @@ extension SettingsNode {
     /// Not copied by Bulk Copy from Selected Profile.
     func excludedFromBulkCopy(_ value: Bool = true) -> Self { with { $0.excludedFromBulkCopy = value } }
 
-    /// A text field with a button beside it that makes it ten lines tall, in place, for a long
-    /// value such as a command, and one line again.
-    func expandable(_ value: Bool = true) -> Self { with { $0.expandable = value } }
-
     /// A custom view as tall as the window allows (the page's other content shown too), and at
     /// least `minimum`: below that the page scrolls. At most one per page. The view must not
     /// constrain its own height.
@@ -1192,12 +1185,6 @@ extension SettingsNode {
             if case .custom = kind {
             } else {
                 problems.append("\(name): fillsHeight on something other than a custom view")
-            }
-        }
-        if expandable {
-            if case .textField(_, .string(secure: false, multiline: false), _) = kind {
-            } else {
-                problems.append("\(name): expandable on something other than a one-line text field")
             }
         }
         if unboxed {

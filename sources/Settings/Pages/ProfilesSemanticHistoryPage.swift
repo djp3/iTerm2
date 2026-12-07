@@ -51,7 +51,8 @@ final class SemanticHistoryEditor: NSView, SettingsFormCustomView, SettingsFormS
     private let controller = iTermSemanticHistoryPrefsController()
     private let action = NSPopUpButton(frame: .zero, pullsDown: false)
     private let editors = NSPopUpButton(frame: .zero, pullsDown: false)
-    private let text = NSTextField()
+    /// Taller as the command or URL gets longer.
+    private let text = SettingsFormTextField()
     private let caveat: NSTextField
     private let setting = SettingReference(scope: .profile, name: KEY_SEMANTIC_HISTORY)
     private var shownGuid: String?
@@ -93,8 +94,7 @@ final class SemanticHistoryEditor: NSView, SettingsFormCustomView, SettingsFormS
                                             defaultValue: "Semantic history action",
                                             comment: "VoiceOver name of the semantic history action menu"))
         text.translatesAutoresizingMaskIntoConstraints = false
-        text.lineBreakMode = .byTruncatingTail
-        text.cell?.isScrollable = true
+        text.growsWithContent = true
         caveat.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
         caveat.textColor = .secondaryLabelColor
         caveat.isSelectable = true
@@ -104,9 +104,6 @@ final class SemanticHistoryEditor: NSView, SettingsFormCustomView, SettingsFormS
         choice.orientation = .horizontal
         choice.spacing = 8
         choice.detachesHiddenViews = true
-        // The text (a URL or a command) can be long: it expands, as other text fields do.
-        let expand = SettingsFormFirstLineHolder(SettingsFormExpandButton(field: text),
-                                                 lineHeight: text.intrinsicContentSize.height)
         // So nobody has to remember the codes.
         insert.addItem(withTitle: String(localized: "Settings.Profiles.SemanticHistory.Insert",
                                          defaultValue: "Insert",
@@ -123,7 +120,7 @@ final class SemanticHistoryEditor: NSView, SettingsFormCustomView, SettingsFormS
         insert.setAccessibilityLabel(String(localized: "Settings.Profiles.SemanticHistory.InsertName",
                                             defaultValue: "Insert a code",
                                             comment: "VoiceOver name of the pull-down that inserts a code (like \\1 for the filename) into the semantic history command"))
-        let textRow = NSStackView(views: [text, insert, expand])
+        let textRow = NSStackView(views: [text, insert])
         textRow.orientation = .horizontal
         textRow.alignment = .top
         textRow.spacing = 4
@@ -155,7 +152,7 @@ final class SemanticHistoryEditor: NSView, SettingsFormCustomView, SettingsFormS
         controller.setValue(caveat, forKey: "caveat_")
         controller.delegate = self
         controller.awakeFromNib()
-        // The controller hides the field for actions without text; its expand button goes too.
+        // The controller hides the field for actions without text; its Insert menu goes too.
         textHidden = text.observe(\.isHidden, options: [.initial]) { [weak self] text, _ in
             self?.textRow?.isHidden = text.isHidden
             self?.updateInsertItems()

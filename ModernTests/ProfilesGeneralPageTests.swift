@@ -104,21 +104,28 @@ final class ProfilesGeneralPageTests: XCTestCase {
         XCTAssertTrue(ShellIntegrationSupport.evaluate(in: context).enabled)
     }
 
-    /// An expandable field grows to ten lines in place, and back.
-    func testExpandableField() throws {
+    /// A text field grows with its text, up to ten lines, and shrinks again.
+    func testTextFieldGrowsWithItsText() throws {
         let controller = show(makeModel())
-        let field = try XCTUnwrap(try control(controller, ProfileKey<String>.initialText) as? NSTextField)
-        let button = try XCTUnwrap(field.superview?.subviews
-            .compactMap { ($0 as? SettingsFormFirstLineHolder)?.control as? SettingsFormExpandButton }.first)
+        let field = try XCTUnwrap(try control(controller, ProfileKey<String>.initialText) as? SettingsFormTextField)
+        XCTAssertTrue(field.growsWithContent)
         controller.view.frame = NSRect(x: 0, y: 0, width: 600, height: 2000)
         controller.view.layoutSubtreeIfNeeded()
         let oneLine = field.frame.height
-        button.performClick(nil)
+        field.stringValue = String(repeating: "word ", count: 40)
         controller.view.layoutSubtreeIfNeeded()
-        XCTAssertTrue(button.isExpanded)
-        XCTAssertGreaterThan(field.frame.height, oneLine * 5)
+        controller.view.layoutSubtreeIfNeeded()
+        let several = field.frame.height
+        XCTAssertGreaterThan(several, oneLine * 2)
         XCTAssertTrue(field.cell?.wraps ?? false)
-        button.performClick(nil)
+        field.stringValue = String(repeating: "word ", count: 2000)
+        controller.view.layoutSubtreeIfNeeded()
+        controller.view.layoutSubtreeIfNeeded()
+        let tallest = field.frame.height
+        XCTAssertGreaterThan(tallest, several)
+        XCTAssertLessThan(tallest, oneLine * 11, "No taller than ten lines")
+        field.stringValue = "short"
+        controller.view.layoutSubtreeIfNeeded()
         controller.view.layoutSubtreeIfNeeded()
         XCTAssertEqual(field.frame.height, oneLine, accuracy: 1)
     }

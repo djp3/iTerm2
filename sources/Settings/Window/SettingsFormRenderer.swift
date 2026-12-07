@@ -985,7 +985,7 @@ private struct Builder {
         case .tokenField:
             item = makeTokenField(visit: nodeVisit, accessibilityLabel: accessibilityLabel)
         case .textField(_, .string, let placeholder):
-            item = makeStringField(visit: nodeVisit, placeholder: placeholder?.string, expandable: node.expandable)
+            item = makeStringField(visit: nodeVisit, placeholder: placeholder?.string)
         case .comboBox(_, let suggestions):
             item = makeComboBox(visit: nodeVisit, suggestions: suggestions, accessibilityLabel: accessibilityLabel)
         case .colorWell(let binding):
@@ -1444,23 +1444,18 @@ private struct Builder {
     }
 
     /// A field for a string, stored as it's typed.
-    private func makeStringField(visit: SettingsNodeVisit, placeholder: String?, expandable: Bool) -> SettingsFormItem {
+    private func makeStringField(visit: SettingsNodeVisit, placeholder: String?) -> SettingsFormItem {
         let field = SettingsFormTextField()
         field.placeholderString = placeholder
-        field.lineBreakMode = .byTruncatingTail
-        field.cell?.isScrollable = true
+        // Taller as its text gets longer.
+        field.growsWithContent = true
         field.translatesAutoresizingMaskIntoConstraints = false
         // Its width when it isn't lined up with others (SettingsFormGroup.alignStretchingControls).
         field.naturalWidth = field.widthAnchor.constraint(equalToConstant: SettingsFormRenderer.stringFieldWidth)
         field.naturalWidth?.isActive = true
         field.widthAnchor.constraint(greaterThanOrEqualToConstant: SettingsFormRenderer.minimumStretchedWidth).isActive = true
         field.setContentHuggingPriority(.defaultLow, for: .horizontal)
-        // The expand button stays beside the first line as the field grows.
-        let companions: [NSView] = expandable
-            ? [SettingsFormFirstLineHolder(SettingsFormExpandButton(field: field),
-                                           lineHeight: field.intrinsicContentSize.height)]
-            : []
-        let fieldItem = SettingsFormItem(visit: visit, control: field, companions: companions)
+        let fieldItem = SettingsFormItem(visit: visit, control: field)
         fieldItem.showValue = { [weak field] value in
             guard let field else {
                 return
@@ -1778,9 +1773,8 @@ private struct Builder {
             // Hidden, it still takes its place among the row's controls.
             trailing.detachesHiddenViews = false
         }
-        if item.visit.node.expandable {
-            // An expanded field grows down from the row's top, with its button beside the first
-            // line (SettingsFormFirstLineHolder).
+        if (item.control as? SettingsFormTextField)?.growsWithContent == true {
+            // The field grows down from the row's top, with anything beside it at its first line.
             trailing.alignment = .top
         }
         for view in [item.control] + item.companions {
@@ -2009,36 +2003,6 @@ protocol SettingsFormFirstLineView: NSView {
     var firstLineView: NSView { get }
 }
 
-/// Holds a small control (an expand button) centered in a box one line of its text field tall,
-/// so it stays beside the field's first line as the field grows. Enabling it enables the control.
-final class SettingsFormFirstLineHolder: NSControl {
-    let control: NSControl
-
-    init(_ control: NSControl, lineHeight: CGFloat) {
-        self.control = control
-        super.init(frame: .zero)
-        translatesAutoresizingMaskIntoConstraints = false
-        control.translatesAutoresizingMaskIntoConstraints = false
-        addSubview(control)
-        setContentHuggingPriority(.required, for: .horizontal)
-        NSLayoutConstraint.activate([
-            heightAnchor.constraint(equalToConstant: lineHeight),
-            control.leadingAnchor.constraint(equalTo: leadingAnchor),
-            control.trailingAnchor.constraint(equalTo: trailingAnchor),
-            control.centerYAnchor.constraint(equalTo: centerYAnchor),
-        ])
-    }
-
-    required init?(coder: NSCoder) {
-        it_fatalError("init(coder:) has not been implemented")
-    }
-
-    override var isEnabled: Bool {
-        get { control.isEnabled }
-        set { control.isEnabled = newValue }
-    }
-}
-
 /// A custom view whose controls at its trailing end are made as wide as the pop-ups at the ends
 /// of the other rows in its group, so they line up.
 protocol SettingsFormWidthMatchingView: NSView {
@@ -2067,6 +2031,65 @@ final class SettingsFormTextField: NSTextField, NSTextFieldDelegate {
 
     required init?(coder: NSCoder) {
         it_fatalError("init(coder:) has not been implemented")
+    }
+
+    // MARK: Growing with its text
+
+    /// Wraps its text and grows to fit it, from one line to `maximumLines` (then it scrolls).
+    var growsWithContent = false {
+        didSet {
+            usesSingleLineMode = !growsWithContent
+            cell?.wraps = growsWithContent
+            cell?.isScrollable = !growsWithContent
+            cell?.truncatesLastVisibleLine = growsWithContent
+            lineBreakMode = growsWithContent ? .byWordWrapping : .byTruncatingTail
+            invalidateIntrinsicContentSize()
+        }
+    }
+    static let maximumLines = 10
+    private var measuredWidth: CGFloat = 0
+
+    override var intrinsicContentSize: NSSize {
+        guard growsWithContent, let cell = cell?.copy() as? NSCell else {
+            return super.intrinsicContentSize
+        }
+        let font = self.font ?? .systemFont(ofSize: NSFont.systemFontSize)
+        let lineHeight = NSLayoutManager().defaultLineHeight(for: font)
+        cell.stringValue = "X"
+        let huge = CGFloat.greatestFiniteMagnitude
+        let oneLine = ceil(cell.cellSize(forBounds: NSRect(x: 0, y: 0, width: huge, height: huge)).height)
+        guard bounds.width > 0 else {
+            return NSSize(width: NSView.noIntrinsicMetric, height: oneLine)
+        }
+        // While editing, what's typed so far.
+        cell.stringValue = currentEditor()?.string ?? stringValue
+        let fits = ceil(cell.cellSize(forBounds: NSRect(x: 0, y: 0, width: bounds.width, height: huge)).height)
+        let tallest = oneLine + ceil(lineHeight * CGFloat(Self.maximumLines - 1))
+        return NSSize(width: NSView.noIntrinsicMetric, height: min(tallest, max(oneLine, fits)))
+    }
+
+    override var stringValue: String {
+        didSet {
+            if growsWithContent {
+                invalidateIntrinsicContentSize()
+            }
+        }
+    }
+
+    override func textDidChange(_ notification: Notification) {
+        super.textDidChange(notification)
+        if growsWithContent {
+            invalidateIntrinsicContentSize()
+        }
+    }
+
+    override func layout() {
+        super.layout()
+        // Wraps differently at another width.
+        if growsWithContent, abs(bounds.width - measuredWidth) >= 0.5 {
+            measuredWidth = bounds.width
+            invalidateIntrinsicContentSize()
+        }
     }
 
     /// Whether the user is editing it now.
@@ -2276,123 +2299,6 @@ final class SettingsFormPopUpButton: NSPopUpButton {
 
     @objc private func performOnAction(_ sender: Any?) {
         onAction?()
-    }
-}
-
-/// A small button beside a text field that makes it ten lines tall (wrapping its text), in
-/// place, and one line again.
-final class SettingsFormExpandButton: NSButton {
-    private weak var field: NSTextField?
-    /// The field's height while it's expanded or animating; inactive when it's one line.
-    private var height: NSLayoutConstraint?
-    private static let rows: CGFloat = 10
-    private static let duration: TimeInterval = 0.2
-    private var oneLineHeight: CGFloat = 22
-    private(set) var isExpanded = false
-
-    init(field: NSTextField) {
-        self.field = field
-        super.init(frame: .zero)
-        // Borderless and image only, so the symbol is drawn centered in the frame (an
-        // accessory bar bezel puts it above center).
-        bezelStyle = .regularSquare
-        isBordered = false
-        imagePosition = .imageOnly
-        imageScaling = .scaleProportionallyDown
-        translatesAutoresizingMaskIntoConstraints = false
-        target = self
-        action = #selector(toggle(_:))
-        setContentHuggingPriority(.required, for: .horizontal)
-        NSLayoutConstraint.activate([
-            widthAnchor.constraint(equalToConstant: 20),
-            heightAnchor.constraint(equalToConstant: 20),
-        ])
-        update()
-    }
-
-    required init?(coder: NSCoder) {
-        it_fatalError("init(coder:) has not been implemented")
-    }
-
-    @objc private func toggle(_ sender: Any?) {
-        setExpanded(!isExpanded)
-    }
-
-    func setExpanded(_ expanded: Bool) {
-        guard let field, expanded != isExpanded else {
-            return
-        }
-        isExpanded = expanded
-        DLog("\(expanded ? "Expand" : "Collapse") a text field")
-        let editor = field.currentEditor()
-        let selection = editor?.selectedRange
-        let font = field.font ?? .systemFont(ofSize: NSFont.systemFontSize)
-        let lineHeight = ceil(font.ascender - font.descender + font.leading)
-        let tall = lineHeight * Self.rows + 6
-        if expanded {
-            // Measured while it's one line, to animate back to.
-            let measured = field.frame.height > 0 ? field.frame.height : field.intrinsicContentSize.height
-            oneLineHeight = measured
-        }
-        let constraint = height ?? field.heightAnchor.constraint(equalToConstant: oneLineHeight)
-        height = constraint
-        if expanded {
-            // Wrapping from the start, so the text reflows as it grows.
-            setWraps(true, field: field)
-            constraint.constant = oneLineHeight
-            constraint.isActive = true
-        }
-        field.superview?.layoutSubtreeIfNeeded()
-        let target = expanded ? tall : oneLineHeight
-        let finish = { [weak self, weak field] in
-            guard let self, let field, !self.isExpanded else {
-                return
-            }
-            // One line again: the field sizes itself.
-            self.setWraps(false, field: field)
-            constraint.isActive = false
-        }
-        if let contentView = window?.contentView, !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
-            NSAnimationContext.runAnimationGroup { animation in
-                animation.duration = Self.duration
-                animation.allowsImplicitAnimation = true
-                constraint.animator().constant = target
-                contentView.layoutSubtreeIfNeeded()
-            } completionHandler: {
-                finish()
-            }
-        } else {
-            constraint.constant = target
-            finish()
-        }
-        if editor != nil, let window = field.window {
-            // The field editor was set up for the old shape: start editing again, where the
-            // user was.
-            window.makeFirstResponder(nil)
-            window.makeFirstResponder(field)
-            if let selection {
-                field.currentEditor()?.selectedRange = selection
-            }
-        }
-        update()
-    }
-
-    private func setWraps(_ wraps: Bool, field: NSTextField) {
-        field.usesSingleLineMode = !wraps
-        field.cell?.wraps = wraps
-        field.cell?.isScrollable = !wraps
-        field.lineBreakMode = wraps ? .byWordWrapping : .byTruncatingTail
-    }
-
-    private func update() {
-        let symbol: SFSymbol = isExpanded ? .arrowDownRightAndArrowUpLeft : .arrowUpLeftAndArrowDownRight
-        let label = isExpanded
-            ? String(localized: "Settings.Window.CollapseTextField", defaultValue: "Make Field One Line",
-                     comment: "VoiceOver name and tooltip of the button that makes an expanded text field one line tall again")
-            : String(localized: "Settings.Window.ExpandTextField", defaultValue: "Make Field Taller",
-                     comment: "VoiceOver name and tooltip of the button that makes a text field ten lines tall")
-        image = NSImage(systemSymbolName: symbol.rawValue, accessibilityDescription: label)
-        toolTip = label
     }
 }
 

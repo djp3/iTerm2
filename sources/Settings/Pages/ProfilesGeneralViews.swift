@@ -77,15 +77,14 @@ enum ShellIntegrationSupport {
 /// editable), a placeholder saying what to enter, a warning when the command isn't found, and
 /// for SSH a Configure… button.
 final class ProfileCommandField: NSView, SettingsFormCustomView, NSTextFieldDelegate {
-    private let field = NSTextField()
+    /// Taller as the command gets longer.
+    private let field = SettingsFormTextField()
     private let warning = NSButton()
     private let configure = NSButton(title: String(localized: "Settings.Profiles.General.ConfigureSSH",
                                                    defaultValue: "Configure…",
                                                    comment: "Button that opens SSH settings for a profile whose command is ssh"),
                                      target: nil, action: nil)
     private weak var context: SettingsNodeContext?
-    /// Makes the field ten lines tall, for a long command.
-    private var expand: SettingsFormExpandButton?
     private let commandLine = SettingReference(ProfileKey<String>.command)
     private var completion: iTermFunctionCallTextFieldDelegate?
     /// The type last shown, to notice when it changes.
@@ -97,8 +96,7 @@ final class ProfileCommandField: NSView, SettingsFormCustomView, NSTextFieldDele
         translatesAutoresizingMaskIntoConstraints = false
         field.translatesAutoresizingMaskIntoConstraints = false
         field.delegate = self
-        field.cell?.isScrollable = true
-        field.lineBreakMode = .byTruncatingTail
+        field.growsWithContent = true
         warning.translatesAutoresizingMaskIntoConstraints = false
         warning.isBordered = false
         warning.image = NSImage(systemSymbolName: SFSymbol.exclamationmarkTriangleFill.rawValue,
@@ -113,10 +111,8 @@ final class ProfileCommandField: NSView, SettingsFormCustomView, NSTextFieldDele
         configure.bezelStyle = .rounded
         configure.target = self
         configure.action = #selector(configureSSH(_:))
-        let expand = SettingsFormExpandButton(field: field)
-        self.expand = expand
-        // Beside the field's first line, as it grows when expanded.
-        let accessories = NSStackView(views: [expand, warning, configure])
+        // Beside the field's first line, as it grows.
+        let accessories = NSStackView(views: [warning, configure])
         accessories.orientation = .horizontal
         accessories.alignment = .centerY
         accessories.spacing = 6
@@ -155,10 +151,6 @@ final class ProfileCommandField: NSView, SettingsFormCustomView, NSTextFieldDele
         let type = newType
         configure.isHidden = type != .ssh
         field.isEnabled = enabled && type != .loginShell
-        expand?.isEnabled = field.isEnabled
-        if !field.isEnabled {
-            expand?.setExpanded(false)
-        }
         field.placeholderString = placeholder(for: type)
         let shown = type == .loginShell ? ProfileCommandType.loginShellPath : ((context.value(of: commandLine) as? String) ?? "")
         if field.currentEditor() == nil || type == .loginShell || typeChanged, field.stringValue != shown {

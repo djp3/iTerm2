@@ -274,7 +274,6 @@ final class ProfilesGeneralPage: SettingsPage {
                             placeholder: LocalizedStringResource("Settings.Profiles.General.SendTextAtStartPlaceholder",
                                                                  defaultValue: "Enter text to send at start (interpolated string)",
                                                                  comment: "Placeholder in the empty field of text typed into a new session"))
-                    .expandable()
                     .onBuild { [weak self] view, _ in
                         self?.completeInterpolatedStrings(in: view, for: .session)
                     }),
