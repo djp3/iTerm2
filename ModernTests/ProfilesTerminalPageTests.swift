@@ -21,9 +21,9 @@ final class ProfilesTerminalPageTests: XCTestCase {
         return model
     }
 
-    private func show(_ model: ProfileModel) -> SettingsPageViewController {
-        XCTAssertEqual(ProfilesTerminalPage().define().validate(), [])
-        let controller = SettingsPageViewController(page: ProfilesTerminalPage(), profileModel: model)
+    private func show(_ model: ProfileModel, page: SettingsPage = ProfilesTerminalPage()) -> SettingsPageViewController {
+        XCTAssertEqual(page.define().validate(), [])
+        let controller = SettingsPageViewController(page: page, profileModel: model)
         controller.select(profileGuid: guid)
         _ = controller.view
         return controller
@@ -142,13 +142,16 @@ final class ProfilesTerminalPageTests: XCTestCase {
         let form = SettingsFormRenderer(context: context).render(ProfilesTerminalPage().define())
         form.refresh(in: context)
         XCTAssertFalse(try XCTUnwrap(form.control(for: SettingReference(ProfileKey<String>.terminalType)) as? NSControl).isEnabled)
-        XCTAssertFalse(try XCTUnwrap(form.control(for: SettingReference(ProfileKey<Int>.setLocalEnvironmentVars)) as? NSControl).isEnabled)
+        // The locale is on Session.
+        let session = SettingsFormRenderer(context: context).render(ProfilesSessionPage().define())
+        session.refresh(in: context)
+        XCTAssertFalse(try XCTUnwrap(session.control(for: SettingReference(ProfileKey<Int>.setLocalEnvironmentVars)) as? NSControl).isEnabled)
     }
 
     /// The summary says what the locale choice sets; only a custom locale has Change….
     func testLocaleSummary() throws {
         let model = makeModel([KEY_SET_LOCALE_VARS: Int(iTermSetLocalVarsMode.doNotSet.rawValue)])
-        let controller = show(model)
+        let controller = show(model, page: ProfilesSessionPage())
         let summary = try XCTUnwrap(try node(controller, "terminal.locale") as? LocaleSummary)
         XCTAssertEqual(summary.text, "$LANG will not be set.")
         XCTAssertFalse(summary.showsChangeButton)

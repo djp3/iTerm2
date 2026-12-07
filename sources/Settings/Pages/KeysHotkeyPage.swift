@@ -125,11 +125,8 @@ final class KeysHotkeyPage: SettingsPage {
                                                   comment: "Checkbox: a hotkey shows and hides all of iTerm2's windows, even from another app"),
                           .hotkey)
                     .onChange(Self.hotkeyEnabledDidChange)
-                    .refinedBy([
-                        .row(LocalizedStringResource("Settings.Keys.Hotkey.Hotkey",
-                                                     defaultValue: "Hotkey:",
-                                                     comment: "Label of the field that records the hotkey that shows and hides all windows"),
-                             SettingsNode.custom(id: "keys.hotkey.shortcut",
+                    // Beside the checkbox it goes with.
+                    .inlineRefinement(SettingsNode.custom(id: "keys.hotkey.shortcut",
                                      edits: [Self.character, Self.code, Self.modifiers]) { _ in
                                  HotkeyRecorderField(purpose: .hotkey,
                                                      isAppHotkey: true,
@@ -150,13 +147,12 @@ final class KeysHotkeyPage: SettingsPage {
                                                              Self.hotkeyEnabledDidChange(context)
                                                          }
                                                      })
-                             }),
-                        .label(LocalizedStringResource("Settings.Keys.Hotkey.Overloaded",
-                                                       defaultValue: "⚠️ A profile also uses this shortcut",
-                                                       comment: "Warning that a profile's hotkey window has the same shortcut as the hotkey for all windows"))
-                            .visible(when: .state(Self.shortcutIsOverloaded))
-                            .attachedToPreviousRow(),
-                    ]),
+                             }, enabledWhen: .setting(.hotkey, .isOn)),
+                .label(LocalizedStringResource("Settings.Keys.Hotkey.Overloaded",
+                                               defaultValue: "⚠️ A profile also uses this shortcut",
+                                               comment: "Warning that a profile's hotkey window has the same shortcut as the hotkey for all windows"))
+                    .visible(when: .state(Self.shortcutIsOverloaded))
+                    .attachedToPreviousRow(),
             ]),
             .section(LocalizedStringResource("Settings.Keys.Hotkey.OpenQuickly",
                                              defaultValue: "Open Quickly",
@@ -186,7 +182,9 @@ final class KeysHotkeyPage: SettingsPage {
                      }),
                 .label(LocalizedStringResource("Settings.Keys.Hotkey.OpenQuicklyNote",
                                                defaultValue: "When set, the Open Quickly window can be opened even when another app is active.",
-                                               comment: "Explains the Open Quickly hotkey")),
+                                               comment: "Explains the Open Quickly hotkey"))
+                    // About the hotkey above it.
+                    .attachedToPreviousRow(),
             ]),
         ]
     }

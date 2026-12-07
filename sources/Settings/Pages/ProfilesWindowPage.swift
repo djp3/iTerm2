@@ -12,9 +12,9 @@ import AppKit
 
 final class ProfilesWindowPage: SettingsPage {
     static let identifier = "profiles.window"
-    static let title = LocalizedStringResource("Settings.Navigation.Profiles.Window",
-                                               defaultValue: "Window",
-                                               comment: "Title of Profiles › Window in the Settings sidebar")
+    static let title = LocalizedStringResource("Settings.Navigation.Profiles.WindowsAndTabs",
+                                               defaultValue: "Windows & Tabs",
+                                               comment: "Title of Profiles › Windows & Tabs (new windows' and tabs' size, style and titles) in the Settings sidebar")
     static let scope = SettingReference.Scope.profile
 
     init() {}

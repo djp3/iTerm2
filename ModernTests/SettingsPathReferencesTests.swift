@@ -31,7 +31,7 @@ final class SettingsPathReferencesTests: XCTestCase {
     }
 
     func testPathsNameTheSetting() {
-        XCTAssertEqual(SettingsPathReference.gpuRendering.pathInNewWindow, "Settings › General › Magic › GPU rendering")
+        XCTAssertEqual(SettingsPathReference.gpuRendering.pathInNewWindow, "Settings › General › Performance › GPU rendering")
         XCTAssertEqual(SettingsPathReference.aiPrompts.pathInNewWindow, "Settings › AI › Prompts")
         XCTAssertEqual(SettingsPathReference.advanced.pathInNewWindow, "Settings › Advanced")
     }

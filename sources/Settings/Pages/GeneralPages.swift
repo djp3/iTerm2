@@ -128,11 +128,12 @@ final class GeneralExperimentalPage: SettingsPage {
     }
 }
 
-final class GeneralSelectionPage: SettingsPage {
-    static let identifier = "general.selection"
-    static let title = LocalizedStringResource("Settings.Navigation.General.Selection",
-                                               defaultValue: "Selection",
-                                               comment: "Title of General › Selection in the Settings sidebar")
+/// Settings › Clipboard: copying, pasting, selecting, and the clipboard's history.
+final class ClipboardPage: SettingsPage {
+    static let identifier = "clipboard"
+    static let title = LocalizedStringResource("Settings.Navigation.Clipboard",
+                                               defaultValue: "Clipboard",
+                                               comment: "Title of the Clipboard page (copying, pasting and selecting text) in the Settings sidebar")
     static let scope = SettingReference.Scope.global
 
     init() {}
@@ -242,25 +243,29 @@ final class GeneralSelectionPage: SettingsPage {
                                                      defaultValue: "When this is enabled, you can click on a command or its output to restrict Find and Filter to its output. The selected command gets highlighted and other commands get dimmed. This requires shell integration to be installed.",
                                                      comment: "Tooltip of the click-to-select-command checkbox")),
             ]),
+            .section(LocalizedStringResource("Settings.Clipboard.History",
+                                             defaultValue: "History",
+                                             comment: "Header of the setting about saving copy/paste and command history"), [
+                .checkbox(LocalizedStringResource("Settings.General.Magic.SavePasteHistory",
+                                                  defaultValue: "Save copy/paste and command history to disk",
+                                                  comment: "Checkbox: paste history and command history are saved to disk"),
+                          .savePasteHistory)
+                    .onChange { _ in
+                        iTermShellHistoryController.sharedInstance().backingStoreTypeDidChange()
+                    },
+            ]),
         ]
     }
 }
 
-final class GeneralTmuxPage: SettingsPage {
-    static let identifier = "general.tmux"
-    static let title = LocalizedStringResource("Settings.Navigation.General.Tmux",
-                                               defaultValue: "tmux",
-                                               comment: "Title of General › tmux in the Settings sidebar")
-    static let scope = SettingReference.Scope.global
-
+/// The tmux integration's settings, on General › tmux.
+enum TmuxIntegrationSettings {
     /// OpenTmuxWindowsIn's values (iTermOpenTmuxWindowsMode).
     private static let asWindows = 0
     private static let asTabsInNewWindow = 1
     private static let asTabsInAttachingWindow = 2
 
-    init() {}
-
-    func define() -> [SettingsNode] {
+    static var nodes: [SettingsNode] {
         let inAttachingWindow = SettingsCondition.setting(.openTmuxWindowsIn, .equals(Self.asTabsInAttachingWindow))
         let openIn = SettingReference(GlobalKey<Int>.openTmuxWindowsIn)
         return [
@@ -350,16 +355,9 @@ final class GeneralTmuxPage: SettingsPage {
     }
 }
 
-final class GeneralWindowPage: SettingsPage {
-    static let identifier = "general.window"
-    static let title = LocalizedStringResource("Settings.Navigation.General.Window",
-                                               defaultValue: "Window",
-                                               comment: "Title of General › Window in the Settings sidebar")
-    static let scope = SettingReference.Scope.global
-
-    init() {}
-
-    func define() -> [SettingsNode] {
+/// Where new windows go and how windows behave, on Appearance › Windows.
+enum WindowBehaviorSettings {
+    static var nodes: [SettingsNode] {
         [
             .section(LocalizedStringResource("Settings.General.Window.PlacementHeader",
                                              defaultValue: "New Window Placement",

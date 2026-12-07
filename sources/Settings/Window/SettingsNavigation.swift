@@ -15,12 +15,11 @@ enum SettingsNavigation {
         .category("general", LocalizedStringResource("Settings.Navigation.General", defaultValue: "General", comment: "Title of the General category in the Settings sidebar"), icon: .gearshape, [
             .page(GeneralStartupPage.self),
             .page(GeneralClosingPage.self),
-            .page(GeneralMagicPage.self),
-            .page(GeneralSoftwareUpdatePage.self),
-            .page(GeneralSelectionPage.self),
-            .page(GeneralWindowPage.self),
-            .page(GeneralSettingsPage.self),
+            .page(GeneralPerformancePage.self),
+            .page(GeneralPythonAPIPage.self),
             .page(GeneralTmuxPage.self),
+            .page(GeneralSoftwareUpdatePage.self),
+            .page(GeneralSettingsPage.self),
             .page(GeneralExperimentalPage.self),
         ]),
         .category("appearance", LocalizedStringResource("Settings.Navigation.Appearance", defaultValue: "Appearance", comment: "Title of the Appearance category in the Settings sidebar"), icon: .paintbrush, [
@@ -31,26 +30,26 @@ enum SettingsNavigation {
             .page(AppearanceDimmingPage.self),
         ]),
         .category("profiles", LocalizedStringResource("Settings.Navigation.Profiles", defaultValue: "Profiles", comment: "Title of the Profiles category in the Settings sidebar"), icon: .personCropCircle, profileScoped: true, [
-            .page(ProfilesGeneralPage.self),
-            .page(ProfilesColorsPage.self),
-            .page(ProfilesBackgroundPage.self).visible(when: .profileType(.terminal)),
-            .page(ProfilesTextPage.self).visible(when: .profileType(.terminal)),
-            .page(ProfilesCursorPage.self).visible(when: .profileType(.terminal)),
+.page(ProfilesGeneralPage.self).sidebarGroup(0),
+            .page(ProfilesColorsPage.self).sidebarGroup(1),
+            .page(ProfilesBackgroundPage.self).visible(when: .profileType(.terminal)).sidebarGroup(1),
+            .page(ProfilesTextPage.self).visible(when: .profileType(.terminal)).sidebarGroup(1),
+            .page(ProfilesCursorPage.self).visible(when: .profileType(.terminal)).sidebarGroup(1),
             // Only browser profiles have web settings.
-            .page(ProfilesWebPage.self).visible(when: .profileType(.browser)),
-            .page(ProfilesWindowPage.self),
-            .page(ProfilesTerminalPage.self).visible(when: .profileType(.terminal)),
-            .page(ProfilesSessionPage.self),
-            .page(ProfilesUIElementsPage.self),
-            .page(ProfilesLogsPage.self).visible(when: .profileType(.terminal)),
-            .page(ProfilesModifierKeysPage.self).visible(when: .profileType(.terminal)),
-            .page(ProfilesKeyReportingPage.self).visible(when: .profileType(.terminal)),
-            .page(ProfilesKeyBindingsPage.self),
-            .page(ProfilesHotkeyPage.self),
-            .page(ProfilesTriggersPage.self),
-            .page(ProfilesSmartSelectionPage.self).visible(when: .profileType(.terminal)),
-            .page(ProfilesSemanticHistoryPage.self).visible(when: .profileType(.terminal)),
-            .page(ProfilesAutomaticSwitchingPage.self).visible(when: .profileType(.terminal)),
+            .page(ProfilesWebPage.self).visible(when: .profileType(.browser)).sidebarGroup(1),
+            .page(ProfilesUIElementsPage.self).sidebarGroup(1),
+            .page(ProfilesWindowPage.self).sidebarGroup(2),
+            .page(ProfilesTerminalPage.self).visible(when: .profileType(.terminal)).sidebarGroup(2),
+            .page(ProfilesSessionPage.self).sidebarGroup(2),
+            .page(ProfilesLogsPage.self).visible(when: .profileType(.terminal)).sidebarGroup(2),
+            .page(ProfilesModifierKeysPage.self).visible(when: .profileType(.terminal)).sidebarGroup(3),
+            .page(ProfilesKeyReportingPage.self).visible(when: .profileType(.terminal)).sidebarGroup(3),
+            .page(ProfilesKeyBindingsPage.self).sidebarGroup(3),
+            .page(ProfilesHotkeyPage.self).sidebarGroup(3),
+            .page(ProfilesTriggersPage.self).sidebarGroup(4),
+            .page(ProfilesSmartSelectionPage.self).visible(when: .profileType(.terminal)).sidebarGroup(4),
+            .page(ProfilesSemanticHistoryPage.self).visible(when: .profileType(.terminal)).sidebarGroup(4),
+            .page(ProfilesAutomaticSwitchingPage.self).visible(when: .profileType(.terminal)).sidebarGroup(4),
         ]),
         .category("keys", LocalizedStringResource("Settings.Navigation.Keys", defaultValue: "Keys", comment: "Title of the Keys category in the Settings sidebar"), icon: .keyboard, [
             .page(KeysKeyBindingsPage.self),
@@ -63,6 +62,7 @@ enum SettingsNavigation {
             .page(PointerGeneralPage.self),
             .page(PointerBindingsPage.self),
         ]),
+        .page(ClipboardPage.self, icon: .docOnClipboard),
         // The classic window's Arrangements pane has these as tabs.
         .page(ArrangementsPage.self, icon: .rectangle3Group),
         .page(WorkgroupsPage.self, icon: .squareGrid2x2),
@@ -85,7 +85,7 @@ enum SettingsNavigation {
               case .categories(let places) = profiles.content else {
             it_fatalError("No Profiles category")
         }
-        let general = SettingsCategory.page(EditSessionGeneralPage.self)
+        let general = SettingsCategory.page(EditSessionGeneralPage.self).sidebarGroup(0)
         // A session's own copy of a profile has no hotkey window, as in the classic window.
         let omitted: Set<String> = ["profiles.general", ProfilesHotkeyPage.identifier]
         return ([general] + places.filter { !omitted.contains($0.identifier) }).map { place in

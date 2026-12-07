@@ -348,6 +348,8 @@ final class ProfilesColorsPage: SettingsPage {
             .appearanceVariants())
             // As wide as the box, under the chart too.
             .belowBeside([harmonize])
+            // A grid of colors, not a list.
+            .hidesRowSeparators()
     }
 
     /// Loading a preset into the profile, and the other things to do with presets.

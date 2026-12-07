@@ -210,7 +210,7 @@ final class AppearanceWindowsPage: SettingsPage {
     init() {}
 
     func define() -> [SettingsNode] {
-        [
+        WindowBehaviorSettings.nodes + [
             .section(LocalizedStringResource("Settings.Appearance.Windows.TitleBar",
                                              defaultValue: "Title Bar",
                                              comment: "Header of settings about windows' title bars"), [

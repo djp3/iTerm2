@@ -86,6 +86,20 @@ final class ProfilesBackgroundPage: SettingsPage {
         return .section(LocalizedStringResource("Settings.Profiles.Window.BackgroundImage",
                                                 defaultValue: "Background Image",
                                                 comment: "Header of settings about the image behind the text"), [
+            // First: whether there's an image (and so what the checkbox shows) depends on it.
+            .row(LocalizedStringResource("Settings.Profiles.Window.BackgroundImageSource",
+                                         defaultValue: "Source:",
+                                         comment: "Label for a choice between one background image and a folder of images to rotate through"),
+                 .popup(.backgroundImageSourceMode, [
+                    .item(LocalizedStringResource("Settings.Profiles.Window.SingleImage",
+                                                  defaultValue: "Single Image",
+                                                  comment: "Background image source: one image"),
+                          tag: Int(iTermBackgroundImageSourceMode.singleImage.rawValue)),
+                    .item(LocalizedStringResource("Settings.Profiles.Window.FolderRotation",
+                                                  defaultValue: "Folder Rotation",
+                                                  comment: "Background image source: the images in a folder, shown in turn"),
+                          tag: Int(iTermBackgroundImageSourceMode.folderRotation.rawValue)),
+                 ], style: .segmented)),
             .checkbox(LocalizedStringResource("Settings.Profiles.Window.UseBackgroundImage",
                                               defaultValue: "Use background image",
                                               comment: "Checkbox: whether an image is drawn behind the text. Turning it on asks for an image or folder."),
@@ -101,21 +115,6 @@ final class ProfilesBackgroundPage: SettingsPage {
                           }
                       })
                 .edits(BackgroundImageSettings.edited),
-            .row(LocalizedStringResource("Settings.Profiles.Window.BackgroundImageSource",
-                                         defaultValue: "Source:",
-                                         comment: "Label for a choice between one background image and a folder of images to rotate through"),
-                 .popup(.backgroundImageSourceMode, [
-                    .item(LocalizedStringResource("Settings.Profiles.Window.SingleImage",
-                                                  defaultValue: "Single Image",
-                                                  comment: "Background image source: one image"),
-                          tag: Int(iTermBackgroundImageSourceMode.singleImage.rawValue)),
-                    .item(LocalizedStringResource("Settings.Profiles.Window.FolderRotation",
-                                                  defaultValue: "Folder Rotation",
-                                                  comment: "Background image source: the images in a folder, shown in turn"),
-                          tag: Int(iTermBackgroundImageSourceMode.folderRotation.rawValue)),
-                 ], style: .segmented))
-                // Choosing an image or folder sets the source; it means nothing without one.
-                .enabled(when: hasImage),
             .custom(id: "window.backgroundImagePreview", edits: BackgroundImageSettings.edited) { context in
                 BackgroundImagePreview(context: context)
             },

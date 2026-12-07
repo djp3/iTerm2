@@ -106,3 +106,67 @@ final class ScriptingPermissionsWindowController: NSWindowController {
         parent.endSheet(window)
     }
 }
+
+/// The same lists as the sheet (the websites browser scripts may use, and the remote hosts that
+/// may use the API over SSH), in a page of the new Settings window.
+final class ScriptingPermissionsView: NSView, SettingsFormCustomView, SettingsFormStretchingView {
+    private let browserScripting = BrowserScriptingPermissionsViewController()
+    private let hostGrants = IT2HostGrantsViewController(store: .shared)
+    private var keyObserver: NSObjectProtocol?
+
+    init() {
+        super.init(frame: .zero)
+        translatesAutoresizingMaskIntoConstraints = false
+        let tabView = NSTabView()
+        tabView.translatesAutoresizingMaskIntoConstraints = false
+        let browserItem = NSTabViewItem(viewController: browserScripting)
+        browserItem.label = String(localized: "ScriptingPermissions.BrowserTab",
+                                   defaultValue: "Browser Scripting",
+                                   comment: "Tab listing the websites on which scripts may load URLs or run JavaScript in a browser session")
+        tabView.addTabViewItem(browserItem)
+        let hostsItem = NSTabViewItem(viewController: hostGrants)
+        hostsItem.label = String(localized: "ScriptingPermissions.APIOverSSHTab",
+                                 defaultValue: "API Access over SSH",
+                                 comment: "Tab listing the remote hosts always allowed to use the iTerm2 API over SSH integration")
+        tabView.addTabViewItem(hostsItem)
+        addSubview(tabView)
+        NSLayoutConstraint.activate([
+            tabView.topAnchor.constraint(equalTo: topAnchor, constant: 8),
+            tabView.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 8),
+            tabView.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -8),
+            tabView.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -8),
+            // As tall as the sheet's lists.
+            heightAnchor.constraint(equalToConstant: 340),
+        ])
+    }
+
+    required init?(coder: NSCoder) {
+        it_fatalError("init(coder:) is not supported")
+    }
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        if let keyObserver {
+            NotificationCenter.default.removeObserver(keyObserver)
+            self.keyObserver = nil
+        }
+        guard let window else {
+            return
+        }
+        reload()
+        // A script may be approved while the page is shown.
+        keyObserver = NotificationCenter.default.addObserver(forName: NSWindow.didBecomeKeyNotification,
+                                                             object: window,
+                                                             queue: .main) { [weak self] _ in
+            self?.reload()
+        }
+    }
+
+    private func reload() {
+        browserScripting.refresh()
+        hostGrants.reload()
+    }
+
+    func refresh(in context: SettingsNodeContext, enabled: Bool) {
+    }
+}

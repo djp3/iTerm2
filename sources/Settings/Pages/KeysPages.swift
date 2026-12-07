@@ -172,7 +172,9 @@ final class KeysSystemPage: SettingsPage {
                     .refinedBy([
                         .label(LocalizedStringResource("Settings.Keys.System.ForceKeyboardNote",
                                                        defaultValue: "This will force iTerm2 to use the specified keyboard locale instead of the system keyboard.",
-                                                       comment: "Note under the Force keyboard checkbox")),
+                                                       comment: "Note under the Force keyboard checkbox"))
+                            // About the checkbox above it.
+                            .attachedToPreviousRow(),
                         .row(LocalizedStringResource("Settings.Keys.System.KeyboardLayout",
                                                      defaultValue: "Keyboard layout:",
                                                      comment: "Label of the menu of keyboard layouts iTerm2 forces"),

@@ -20,7 +20,8 @@ final class ProfilesUIElementsPage: SettingsPage {
     func define() -> [SettingsNode] {
         // Progress bars and timestamps are about terminals.
         let terminal = SettingsCondition.profileType(.terminal)
-        return [statusBar, progressBars.visible(when: terminal), timestamps.visible(when: terminal)]
+        return [statusBar, progressBars.visible(when: terminal), timestamps.visible(when: terminal),
+                shellIntegrationFeatures.visible(when: terminal)]
     }
 
     // MARK: - Status bar
@@ -167,6 +168,36 @@ final class ProfilesUIElementsPage: SettingsPage {
                          ]))
                     .independent(),
                 ]),
+        ])
+    }
+
+    // MARK: - Shell integration features
+
+    private var shellIntegrationFeatures: SettingsNode {
+        .section(LocalizedStringResource("Settings.Profiles.UIElements.ShellIntegrationFeatures",
+                                         defaultValue: "Shell Integration Features",
+                                         comment: "Header of settings for things shown in a session that need shell integration"), [
+            .checkbox(LocalizedStringResource("Settings.Profiles.Terminal.ShowMarkIndicators",
+                                              defaultValue: "Show mark indicators",
+                                              comment: "Checkbox: marks (such as each prompt) are shown in the left margin"),
+                      .showMarkIndicators),
+            .checkbox(LocalizedStringResource("Settings.Profiles.Terminal.OffscreenCommandLine",
+                                              defaultValue: "Show offscreen command line at top of session",
+                                              comment: "Checkbox: when a command's output scrolls its command off the top, the command is shown at the top"),
+                      .showOffscreenCommandLine)
+                .toolTip(LocalizedStringResource("Settings.Profiles.Terminal.OffscreenCommandLineToolTip",
+                                                 defaultValue: "When the command that produced output is partially invisible, this option shows the last line of the prompt and the command that produced the output at the top of the screen.",
+                                                 comment: "Tooltip of the offscreen command line checkbox"))
+                .refinedBy([
+                    .checkbox(LocalizedStringResource("Settings.Profiles.Terminal.OffscreenCommandLineForCurrent",
+                                                      defaultValue: "…even for the currently running command",
+                                                      comment: "Checkbox under the offscreen command line: also for the command still running"),
+                              .showOffscreenCommandLineForCurrentCommand),
+                ]),
+            .label(LocalizedStringResource("Settings.Profiles.UIElements.ShellIntegrationRequired",
+                                           defaultValue: "Shell Integration required",
+                                           comment: "Note under settings that only work when shell integration is installed"))
+                .attachedToPreviousRow(),
         ])
     }
 }

@@ -19,31 +19,29 @@ final class ProfilesCursorPage: SettingsPage {
     init() {}
 
     func define() -> [SettingsNode] {
-        [cursor]
+        cursor
     }
 
     // MARK: - Cursor
 
-    private var cursor: SettingsNode {
+    private var cursor: [SettingsNode] {
         let underline = ITermCursorType.CURSOR_UNDERLINE.rawValue
         let vertical = ITermCursorType.CURSOR_VERTICAL.rawValue
         let box = ITermCursorType.CURSOR_BOX.rawValue
         let thin = SettingsCondition.setting(.cursorType, .oneOf([underline, vertical]))
-        return .section(LocalizedStringResource("Settings.Profiles.Text.Cursor",
-                                                defaultValue: "Cursor",
-                                                comment: "Header of settings about the cursor's shape and animation"), [
-            .row(LocalizedStringResource("Settings.Profiles.Text.CursorShape",
-                                         defaultValue: "Shape:",
-                                         comment: "Label for a choice of the cursor's shape: underline, vertical bar, or box"),
-                 .popup(.cursorType, [
+        return [.section(LocalizedStringResource("Settings.Profiles.Cursor.Shape",
+                                                 defaultValue: "Shape",
+                                                 comment: "Header of settings about the cursor's shape"), [
+            // The shapes, under the header that names them.
+            .popup(.cursorType, [
                     // Localization unneeded: the shapes themselves.
                     .init(kind: .value(title: .verbatim("_"), value: .tag(underline))),
                     .init(kind: .value(title: .verbatim("⏐"), value: .tag(vertical))),
                     .init(kind: .value(title: .verbatim("▋"), value: .tag(box))),
                  ], style: .segmented)
-                    .displayName(LocalizedStringResource("Settings.Profiles.Text.CursorStyleName",
-                                                         defaultValue: "Cursor style",
-                                                         comment: "Name of the cursor shape setting in Settings search results"))),
+                .displayName(LocalizedStringResource("Settings.Profiles.Text.CursorStyleName",
+                                                     defaultValue: "Cursor style",
+                                                     comment: "Name of the cursor shape setting in Settings search results")),
             .checkbox(LocalizedStringResource("Settings.Profiles.Text.CursorShadow",
                                               defaultValue: "Shadow",
                                               comment: "Checkbox: whether an underline or vertical bar cursor casts a shadow"),
@@ -52,6 +50,10 @@ final class ProfilesCursorPage: SettingsPage {
                 .toolTip(LocalizedStringResource("Settings.Profiles.Text.CursorShadowToolTip",
                                                  defaultValue: "Underline and vertical bar cursors can cast a soft drop shadow onto the character beneath the cursor, giving it a sense of depth.",
                                                  comment: "Tooltip of the cursor shadow checkbox")),
+        ]),
+        .section(LocalizedStringResource("Settings.Profiles.Cursor.Animation",
+                                         defaultValue: "Animation",
+                                         comment: "Header of settings about the cursor blinking and moving smoothly"), [
             .checkbox(LocalizedStringResource("Settings.Profiles.Text.BlinkingCursor",
                                               defaultValue: "Blink",
                                               comment: "Checkbox: whether the cursor blinks"),
@@ -88,19 +90,24 @@ final class ProfilesCursorPage: SettingsPage {
                 .toolTip(LocalizedStringResource("Settings.Profiles.Text.SmoothTypingToolTip",
                                                  defaultValue: "When enabled, small horizontal cursor movements are animated. The box cursor animates only when GPU rendering is in use.",
                                                  comment: "Tooltip of the smooth-typing animation checkbox")),
+        ]),
+        .section(LocalizedStringResource("Settings.Profiles.Cursor.Visibility",
+                                         defaultValue: "Visibility",
+                                         comment: "Header of the setting about when the cursor is hidden"), [
             .checkbox(LocalizedStringResource("Settings.Profiles.Text.HideCursorWithoutFocus",
                                               defaultValue: "Hide when keyboard focus lost",
                                               comment: "Checkbox: whether the cursor is hidden while the session doesn't have keyboard focus"),
                       .cursorHiddenWhenUnfocused),
-            // Its colors are with the others.
-            .custom(id: "cursor.colorLink") { context in
-                SettingsLink(title: String(localized: "Settings.Profiles.Cursor.ColorLink",
-                                           defaultValue: "Cursor Color",
-                                           comment: "Link on Profiles › Cursor that shows the cursor's colors on Profiles › Colors")) { [weak context] in
-                    (context as? PageContext)?.reveal(SettingReference(ProfileKey<[String: Any]>.cursorColor))
-                }
-            },
-        ])
+        ]),
+        // Its colors are with the others. On the page, not in a box.
+        .custom(id: "cursor.colorLink") { context in
+            SettingsLink(title: String(localized: "Settings.Profiles.Cursor.ColorLink",
+                                       defaultValue: "Cursor Color",
+                                       comment: "Link on Profiles › Cursor that shows the cursor's colors on Profiles › Colors")) { [weak context] in
+                (context as? PageContext)?.reveal(SettingReference(ProfileKey<[String: Any]>.cursorColor))
+            }
+        }
+        .unboxed()]
     }
 
     /// The fades and pauses of a smoothly blinking cursor, in a popover.

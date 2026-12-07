@@ -336,6 +336,11 @@ struct SettingsNode {
     var indented = false
     /// A label in the color of a title rather than a note's: a heading for the rows under it.
     var prominent = false
+    /// At the top level, on the page itself rather than in a box (a link to another page).
+    var unboxed = false
+    /// A section with no lines between its rows (a grid, such as the ANSI colors), except above
+    /// the rows below a view beside them.
+    var hidesRowSeparators = false
     /// What a slider's ends mean, shown under them (“Opaque” and “Transparent”).
     var sliderLabels: (minimum: LocalizedStringResource, maximum: LocalizedStringResource)?
     /// A one-line text field with a button that makes it ten lines tall (for long values like
@@ -850,6 +855,13 @@ extension SettingsNode {
     /// A label shown as a title, not a note: it names the rows under it.
     func prominent(_ value: Bool = true) -> Self { with { $0.prominent = value } }
 
+    /// A top-level custom view on the page itself, not in a box.
+    func unboxed(_ value: Bool = true) -> Self { with { $0.unboxed = value } }
+
+    /// No lines between a section's rows, as in a grid (rows below a view beside them keep
+    /// theirs).
+    func hidesRowSeparators(_ value: Bool = true) -> Self { with { $0.hidesRowSeparators = value } }
+
     /// Says what a slider's ends mean, under them. Most sliders want this, unless their meaning
     /// is obvious from the title.
     func sliderLabels(_ minimum: LocalizedStringResource, _ maximum: LocalizedStringResource) -> Self {
@@ -1186,6 +1198,12 @@ extension SettingsNode {
             if case .textField(_, .string(secure: false, multiline: false), _) = kind {
             } else {
                 problems.append("\(name): expandable on something other than a one-line text field")
+            }
+        }
+        if unboxed {
+            if case .custom = kind {
+            } else {
+                problems.append("\(name): unboxed on something other than a custom view")
             }
         }
         if prominent {

@@ -2082,7 +2082,7 @@
       "displayName" : "Advanced Preferences…",
       "identifier" : "Advanced Preferences",
       "keywordPhrases" : [
-        "Limit how many sessions process output at once, as set by “Settings › General › Magic › Maximum number of CPU cores to use”?\nTurn this off if you suspect the limit of causing a problem, such as a session that stops updating. This applies only with the new implementation of session input and output. You must restart iTerm2 for this setting to take effect.",
+        "Limit how many sessions process output at once, as set by “Settings › General › Performance › Maximum number of CPU cores to use”?\nTurn this off if you suspect the limit of causing a problem, such as a session that stops updating. This applies only with the new implementation of session input and output. You must restart iTerm2 for this setting to take effect.",
         "Experimental Features",
         "Experimental Features"
       ],

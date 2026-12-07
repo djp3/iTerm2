@@ -252,7 +252,8 @@ final class ProfilesWindowPageTests: XCTestCase {
         XCTAssertEqual(useImage.state, .off)
         XCTAssertNil(preview.image)
         XCTAssertFalse(scaling?.isEnabled ?? true)
-        XCTAssertFalse(source.isEnabled, "No source without an image")
+        // What “Use background image” shows depends on it, so it's never disabled.
+        XCTAssertTrue(source.isEnabled)
         // Source comes before the preview.
         let window = inWindow(controller)
         defer {

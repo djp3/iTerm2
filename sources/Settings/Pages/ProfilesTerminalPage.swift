@@ -18,7 +18,7 @@ final class ProfilesTerminalPage: SettingsPage {
     init() {}
 
     func define() -> [SettingsNode] {
-        [scrollback, mouse, emulation, bell, notifications, environment, shellIntegration, tmux]
+        [scrollback, mouse, emulation, bell, notifications, shellIntegration, tmux]
     }
 
     // MARK: - Scrollback
@@ -270,42 +270,6 @@ final class ProfilesTerminalPage: SettingsPage {
         ])
     }
 
-    // MARK: - Environment
-
-    private var environment: SettingsNode {
-        .section(LocalizedStringResource("Settings.Profiles.Terminal.Environment",
-                                         defaultValue: "Environment",
-                                         comment: "Header of settings about environment variables a session starts with"), [
-            .row(LocalizedStringResource("Settings.Profiles.Terminal.Locale",
-                                         defaultValue: "Locale:",
-                                         comment: "Label for how the locale environment variables (such as LANG) are set"),
-                 .popup(.setLocalEnvironmentVars, [
-                    .item(LocalizedStringResource("Settings.Profiles.Terminal.LocaleAutomatic",
-                                                  defaultValue: "Set Automatically",
-                                                  comment: "Locale choice: set LANG from the Mac's language and the encoding"),
-                          tag: Int(iTermSetLocalVarsMode.setAutomatically.rawValue)),
-                    .item(LocalizedStringResource("Settings.Profiles.Terminal.LocaleMinimal",
-                                                  defaultValue: "“POSIX” Locale (LC_CTYPE for the Encoding)",
-                                                  comment: "Locale choice: set only LC_CTYPE, to match the character encoding"),
-                          tag: Int(iTermSetLocalVarsMode.minimal.rawValue)),
-                    .item(LocalizedStringResource("Settings.Profiles.Terminal.LocaleCustom",
-                                                  defaultValue: "Custom Locale",
-                                                  comment: "Locale choice: a locale the user picks"),
-                          tag: Int(iTermSetLocalVarsMode.custom.rawValue)),
-                    .item(LocalizedStringResource("Settings.Profiles.Terminal.LocaleDoNotSet",
-                                                  defaultValue: "Don’t Set",
-                                                  comment: "Locale choice: leave the locale environment variables alone"),
-                          tag: Int(iTermSetLocalVarsMode.doNotSet.rawValue)),
-                 ]))
-                // A session's environment is set when it starts.
-                .enabled(when: !.editingCurrentSession),
-            .custom(id: "terminal.locale",
-                    edits: [SettingReference(ProfileKey<String>.customLocale)]) { context in
-                LocaleSummary(context: context)
-            },
-        ])
-    }
-
     // MARK: - Shell integration
 
     private var shellIntegration: SettingsNode {
@@ -319,27 +283,10 @@ final class ProfilesTerminalPage: SettingsPage {
                 .toolTip(LocalizedStringResource("Settings.Profiles.Terminal.PromptAtFirstColumnToolTip",
                                                  defaultValue: "If Shell Integration is enabled, this prevents command prompts from starting in the middle of a line when the previous command did not end with a newline.",
                                                  comment: "Tooltip of the checkbox that starts prompts at the left edge")),
-            .checkbox(LocalizedStringResource("Settings.Profiles.Terminal.ShowMarkIndicators",
-                                              defaultValue: "Show mark indicators",
-                                              comment: "Checkbox: marks (such as each prompt) are shown in the left margin"),
-                      .showMarkIndicators),
             .checkbox(LocalizedStringResource("Settings.Profiles.Terminal.PromptPathOpensNavigator",
                                               defaultValue: "Click on a path in a shell prompt to open Navigator",
                                               comment: "Checkbox: clicking the directory in a prompt opens a file browser"),
                       .promptPathClickOpensNavigator),
-            .checkbox(LocalizedStringResource("Settings.Profiles.Terminal.OffscreenCommandLine",
-                                              defaultValue: "Show offscreen command line at top of session",
-                                              comment: "Checkbox: when a command's output scrolls its command off the top, the command is shown at the top"),
-                      .showOffscreenCommandLine)
-                .toolTip(LocalizedStringResource("Settings.Profiles.Terminal.OffscreenCommandLineToolTip",
-                                                 defaultValue: "When the command that produced output is partially invisible, this option shows the last line of the prompt and the command that produced the output at the top of the screen.",
-                                                 comment: "Tooltip of the offscreen command line checkbox"))
-                .refinedBy([
-                    .checkbox(LocalizedStringResource("Settings.Profiles.Terminal.OffscreenCommandLineForCurrent",
-                                                      defaultValue: "…even for the currently running command",
-                                                      comment: "Checkbox under the offscreen command line: also for the command still running"),
-                              .showOffscreenCommandLineForCurrentCommand),
-                ]),
             .custom(id: "terminal.shellIntegrationRequired") { _ in
                 ShellIntegrationRequiredNote()
             }

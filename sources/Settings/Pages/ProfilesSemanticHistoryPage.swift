@@ -107,7 +107,23 @@ final class SemanticHistoryEditor: NSView, SettingsFormCustomView, SettingsFormS
         // The text (a URL or a command) can be long: it expands, as other text fields do.
         let expand = SettingsFormFirstLineHolder(SettingsFormExpandButton(field: text),
                                                  lineHeight: text.intrinsicContentSize.height)
-        let textRow = NSStackView(views: [text, expand])
+        // So nobody has to remember the codes.
+        insert.addItem(withTitle: String(localized: "Settings.Profiles.SemanticHistory.Insert",
+                                         defaultValue: "Insert",
+                                         comment: "Title of a pull-down that inserts a code (like \\1 for the filename) into the semantic history command"))
+        for (code, name) in Self.substitutions {
+            insert.addItem(withTitle: code + "  " + name)
+            insert.lastItem?.representedObject = code
+        }
+        insert.target = self
+        insert.action = #selector(insertSubstitution(_:))
+        insert.translatesAutoresizingMaskIntoConstraints = false
+        insert.setContentHuggingPriority(.required, for: .horizontal)
+        insert.setContentCompressionResistancePriority(.required, for: .horizontal)
+        insert.setAccessibilityLabel(String(localized: "Settings.Profiles.SemanticHistory.InsertName",
+                                            defaultValue: "Insert a code",
+                                            comment: "VoiceOver name of the pull-down that inserts a code (like \\1 for the filename) into the semantic history command"))
+        let textRow = NSStackView(views: [text, insert, expand])
         textRow.orientation = .horizontal
         textRow.alignment = .top
         textRow.spacing = 4
@@ -142,11 +158,52 @@ final class SemanticHistoryEditor: NSView, SettingsFormCustomView, SettingsFormS
         // The controller hides the field for actions without text; its expand button goes too.
         textHidden = text.observe(\.isHidden, options: [.initial]) { [weak self] text, _ in
             self?.textRow?.isHidden = text.isHidden
+            self?.updateInsertItems()
         }
     }
 
     private var textRow: NSStackView?
     private var textHidden: NSKeyValueObservation?
+    private let insert = NSPopUpButton(frame: .zero, pullsDown: true)
+
+    /// The codes the text can use, and what each stands for.
+    private static var substitutions: [(String, String)] {
+        [("\\1", String(localized: "Settings.Profiles.SemanticHistory.CodeFilename", defaultValue: "Filename",
+                         comment: "What \\1 stands for in a semantic history command: the filename clicked on")),
+         ("\\2", String(localized: "Settings.Profiles.SemanticHistory.CodeLineNumber", defaultValue: "Line number",
+                         comment: "What \\2 stands for in a semantic history command: the line number after the filename")),
+         ("\\3", String(localized: "Settings.Profiles.SemanticHistory.CodeTextBefore", defaultValue: "Text before click",
+                         comment: "What \\3 stands for in a semantic history command: the text before where the user clicked")),
+         ("\\4", String(localized: "Settings.Profiles.SemanticHistory.CodeTextAfter", defaultValue: "Text after click",
+                         comment: "What \\4 stands for in a semantic history command: the text after where the user clicked")),
+         ("\\5", String(localized: "Settings.Profiles.SemanticHistory.CodeWorkingDirectory", defaultValue: "Working directory",
+                         comment: "What \\5 stands for in a semantic history command: the session's working directory"))]
+    }
+
+    /// Puts the chosen code where the insertion point is in the text (or at its end), and stores
+    /// it as typing would.
+    @objc private func insertSubstitution(_ sender: NSPopUpButton) {
+        guard let code = sender.selectedItem?.representedObject as? String else {
+            return
+        }
+        DLog("Insert \(code)")
+        if window?.firstResponder !== text.currentEditor() {
+            window?.makeFirstResponder(text)
+            text.currentEditor()?.selectedRange = NSRange(location: (text.stringValue as NSString).length, length: 0)
+        }
+        text.currentEditor()?.insertText(code)
+        controller.perform(#selector(NSControlTextEditingDelegate.controlTextDidChange(_:)),
+                           with: Notification(name: NSControl.textDidChangeNotification, object: text))
+    }
+
+    /// Only the first two codes mean anything in a URL.
+    private func updateInsertItems() {
+        let isURL = action.selectedItem?.tag == 2
+        for item in insert.itemArray.dropFirst() {
+            let code = item.representedObject as? String
+            item.isHidden = isURL && code != "\\1" && code != "\\2"
+        }
+    }
 
     required init?(coder: NSCoder) {
         it_fatalError("init(coder:) has not been implemented")

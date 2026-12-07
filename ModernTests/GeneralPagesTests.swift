@@ -11,8 +11,8 @@ import XCTest
 final class GeneralPagesTests: XCTestCase {
     func testPagesValidate() {
         for page in [GeneralClosingPage(), GeneralSoftwareUpdatePage(), GeneralExperimentalPage(),
-                     GeneralSelectionPage(), GeneralTmuxPage(), GeneralWindowPage(),
-                     GeneralStartupPage(), GeneralMagicPage(), GeneralSettingsPage()] as [SettingsPage] {
+                     ClipboardPage(), GeneralTmuxPage(), GeneralPythonAPIPage(), AppearanceWindowsPage(),
+                     GeneralStartupPage(), GeneralPerformancePage(), GeneralSettingsPage()] as [SettingsPage] {
             XCTAssertEqual(page.define().validate(), [], "\(type(of: page))")
         }
     }
@@ -46,7 +46,7 @@ final class GeneralPagesTests: XCTestCase {
         let context = FakeSettingsConditionContext()
         context.values[SettingReference(GlobalKey<Int>.wordSelectionMode)] = 1
         context.values[SettingReference(GlobalKey<Bool>.doubleClickPerformsSmartSelection)] = false
-        let form = SettingsFormRenderer(context: context).render(GeneralSelectionPage().define())
+        let form = SettingsFormRenderer(context: context).render(ClipboardPage().define())
         form.refresh(in: context)
         let list = try XCTUnwrap(form.control(for: SettingReference(GlobalKey<String>.wordCharacters)) as? NSControl)
         let regex = try XCTUnwrap(form.control(for: SettingReference(GlobalKey<String>.wordSelectionRegexPattern)) as? NSControl)
@@ -82,7 +82,7 @@ final class GeneralPagesTests: XCTestCase {
         let context = FakeSettingsConditionContext()
         let placement = SettingReference(GlobalKey<Int>.windowPlacement)
         context.values[placement] = 2
-        let form = SettingsFormRenderer(context: context).render(GeneralWindowPage().define())
+        let form = SettingsFormRenderer(context: context).render(AppearanceWindowsPage().define())
         form.refresh(in: context)
         let group = try XCTUnwrap(form.control(for: placement) as? SettingsFormRadioGroup)
         XCTAssertEqual(group.radioButtons.map(\.tag), [3, 0, 2, 1])
@@ -138,8 +138,8 @@ final class GeneralPagesTests: XCTestCase {
         let context = FakeSettingsConditionContext()
         let concurrency = SettingReference(GlobalKey<Int>.maximumConcurrentTokenExecutions)
         context.values[concurrency] = 0
-        context.states = [GeneralMagicPage.limitApplies]
-        let form = SettingsFormRenderer(context: context).render(GeneralMagicPage().define())
+        context.states = [GeneralPerformancePage.limitApplies]
+        let form = SettingsFormRenderer(context: context).render(GeneralPerformancePage().define())
         form.refresh(in: context)
         let slider = try XCTUnwrap(form.control(forNodeIdentifier: "MaximumConcurrentTokenExecutions") as? NSSlider)
         let automatic = try XCTUnwrap(form.control(forNodeIdentifier: "MaximumConcurrentTokenExecutionsAutomatic") as? NSButton)
@@ -169,7 +169,7 @@ final class GeneralPagesTests: XCTestCase {
         let context = FakeSettingsConditionContext()
         context.values[SettingReference(GlobalKey<Bool>.useCustomScriptsFolder)] = false
         context.values[SettingReference(GlobalKey<String>.customScriptsFolder)] = "/tmp"
-        let form = SettingsFormRenderer(context: context).render(GeneralMagicPage().define())
+        let form = SettingsFormRenderer(context: context).render(GeneralPythonAPIPage().define())
         form.refresh(in: context)
         let folder = try XCTUnwrap(form.control(forNodeIdentifier: "general.magic.customScriptsFolder") as? SettingsFolderField)
         XCTAssertEqual(folder.path, "/tmp")

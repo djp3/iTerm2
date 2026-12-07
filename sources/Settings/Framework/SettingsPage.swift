@@ -143,6 +143,9 @@ struct SettingsCategory {
     /// a presenter shows that list alongside them. Profile pages may also appear outside such a
     /// category (the Edit Session panel edits one session's profile, with no list).
     var isProfileScoped = false
+    /// Places next to each other in the same group are listed together; a gap separates groups
+    /// (as System Settings separates its own), without another level of hierarchy.
+    var sidebarGroup: Int?
 
     static func page(_ page: SettingsPage.Type, icon: SFSymbol? = nil) -> Self {
         Self(identifier: page.identifier, title: page.title, content: .page(page), icon: icon)
@@ -152,6 +155,13 @@ struct SettingsCategory {
                          profileScoped: Bool = false, _ children: [SettingsCategory]) -> Self {
         Self(identifier: identifier, title: title, content: .categories(children), icon: icon,
              isProfileScoped: profileScoped)
+    }
+
+    /// In a group of places the sidebar sets apart from the next with a gap.
+    func sidebarGroup(_ group: Int) -> Self {
+        var copy = self
+        copy.sidebarGroup = group
+        return copy
     }
 
     func visible(when condition: SettingsCondition) -> Self {

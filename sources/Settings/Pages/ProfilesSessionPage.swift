@@ -21,6 +21,7 @@ final class ProfilesSessionPage: SettingsPage {
 
     func define() -> [SettingsNode] {
         [closing, whileRunning, miscellaneous.visible(when: .profileType(.terminal)),
+         environment.visible(when: .profileType(.terminal)),
          // Settings has it on Profiles › General, which Edit Session doesn't have (and its own
          // General page has no room for).
          .section([ProfilesGeneralPage.snippetsFilter])
@@ -214,6 +215,42 @@ final class ProfilesSessionPage: SettingsPage {
                                                      defaultValue: "When a password prompt appears, automatically open the password manager?",
                                                      comment: "Tooltip of the checkbox that opens the password manager at password prompts")),
             ]),
+        ])
+    }
+
+    // MARK: - Environment
+
+    private var environment: SettingsNode {
+        .section(LocalizedStringResource("Settings.Profiles.Terminal.Environment",
+                                         defaultValue: "Environment",
+                                         comment: "Header of settings about environment variables a session starts with"), [
+            .row(LocalizedStringResource("Settings.Profiles.Terminal.Locale",
+                                         defaultValue: "Locale:",
+                                         comment: "Label for how the locale environment variables (such as LANG) are set"),
+                 .popup(.setLocalEnvironmentVars, [
+                    .item(LocalizedStringResource("Settings.Profiles.Terminal.LocaleAutomatic",
+                                                  defaultValue: "Set Automatically",
+                                                  comment: "Locale choice: set LANG from the Mac's language and the encoding"),
+                          tag: Int(iTermSetLocalVarsMode.setAutomatically.rawValue)),
+                    .item(LocalizedStringResource("Settings.Profiles.Terminal.LocaleMinimal",
+                                                  defaultValue: "“POSIX” Locale (LC_CTYPE for the Encoding)",
+                                                  comment: "Locale choice: set only LC_CTYPE, to match the character encoding"),
+                          tag: Int(iTermSetLocalVarsMode.minimal.rawValue)),
+                    .item(LocalizedStringResource("Settings.Profiles.Terminal.LocaleCustom",
+                                                  defaultValue: "Custom Locale",
+                                                  comment: "Locale choice: a locale the user picks"),
+                          tag: Int(iTermSetLocalVarsMode.custom.rawValue)),
+                    .item(LocalizedStringResource("Settings.Profiles.Terminal.LocaleDoNotSet",
+                                                  defaultValue: "Don’t Set",
+                                                  comment: "Locale choice: leave the locale environment variables alone"),
+                          tag: Int(iTermSetLocalVarsMode.doNotSet.rawValue)),
+                 ]))
+                // A session's environment is set when it starts.
+                .enabled(when: !.editingCurrentSession),
+            .custom(id: "terminal.locale",
+                    edits: [SettingReference(ProfileKey<String>.customLocale)]) { context in
+                LocaleSummary(context: context)
+            },
         ])
     }
 

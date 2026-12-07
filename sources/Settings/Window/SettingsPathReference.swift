@@ -115,9 +115,9 @@ enum SettingsPathReference: Int, CaseIterable {
         case .tabSwitcher: .setting(kPreferenceKeyShowTabSwitcherWhenCyclingTabs)
         case .tabBarLocation: .setting(kPreferenceKeyTabPosition)
 
-        case .advancedGPUSettings: .control("general.magic.advancedGPU")
+        case .advancedGPUSettings: .page(GeneralPerformancePage.identifier)
         case .colorPresets: .control("colors.presets")
-        case .scriptingPermissions: .control("general.magic.managePermissions")
+        case .scriptingPermissions: .control("general.integrations.permissions")
         case .manageAIModels: .control("general.ai.manageModels")
         case .titleComponents: .control("general.titleComponents")
         case .iconSetting: .control("general.icon")

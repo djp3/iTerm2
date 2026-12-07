@@ -11,7 +11,7 @@ import XCTest
 final class SettingsPathTests: XCTestCase {
     func testNewWindowSettingPath() {
         XCTAssertEqual(SettingsPath.string(for: .setting(kPreferenceKeyUseMetal), in: .new),
-                       "Settings › General › Magic › GPU rendering")
+                       "Settings › General › Performance › GPU rendering")
     }
 
     func testNewWindowRowLabelLosesItsColon() {

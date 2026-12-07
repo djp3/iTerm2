@@ -61,7 +61,12 @@ final class ClassicSettingsSearch: SettingsSearching {
     /// table), and where its settings are now.
     static let movedTabs: [String: [(tabItemID: String, english: String, path: [String])]] = [
         // General › AI is top-level.
-        "GeneralPreferencesViewController": [("Dfb-0Q-dGX", "AI", ["ai"])],
+        // General › AI is top-level, Selection is Clipboard, Window is on Appearance › Windows,
+        // and Magic is split between Performance and Python API.
+        "GeneralPreferencesViewController": [("Dfb-0Q-dGX", "AI", ["ai"]),
+                                             ("3Jf-X1-Drt", "Selection", [ClipboardPage.identifier]),
+                                             ("cmW-ac-GOQ", "Window", ["appearance", AppearanceWindowsPage.identifier]),
+                                             ("a3F-w8-ggT", "Magic", ["general", GeneralPerformancePage.identifier])],
         // Profiles › Keys › General and Key Bindings are places of their own under Profiles.
         "ProfilesKeysPreferencesViewController": [("Aba-Zo-uvC", "General", ["profiles", ProfilesModifierKeysPage.identifier]),
                                                   ("Vbb-kB-WbF", "Key Bindings", ["profiles", ProfilesKeyBindingsPage.identifier])],

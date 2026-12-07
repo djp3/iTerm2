@@ -318,6 +318,12 @@ final class SettingsPageViewController: NSViewController {
                     })
             }
         }
+        // The indicators of changed settings were turned on or off (here or in the classic
+        // window).
+        profileObservers.append(NotificationCenter.default.addObserver(
+            forName: NSNotification.Name(iTermPreferencesDidToggleIndicateNonDefaultValues), object: nil, queue: .main) { [weak self] _ in
+                self?.refresh(changed: [])
+            })
         if !dependencies.states.isEmpty {
             observations.append(SettingsStateRegistry.shared.observe(dependencies.states) { [weak self] in
                 self?.refresh(changed: [])

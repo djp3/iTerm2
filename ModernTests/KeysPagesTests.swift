@@ -103,7 +103,14 @@ final class KeysPagesTests: XCTestCase {
         let form = SettingsFormRenderer(context: context).render(KeysHotkeyPage().define())
         form.refresh(in: context)
         let recorder = try XCTUnwrap(form.control(forNodeIdentifier: "keys.hotkey.shortcut"))
-        let warning = try XCTUnwrap(recorder.window == nil ? recorder.superview?.superview?.superview?.subviews.lazy.flatMap(\.subviews).compactMap { $0 as? NSTextField }.first { $0.stringValue.contains("A profile also uses") } : nil)
+        var root: NSView = recorder
+        while let parent = root.superview {
+            root = parent
+        }
+        func labels(in view: NSView) -> [NSTextField] {
+            ((view as? NSTextField).map { [$0] } ?? []) + view.subviews.flatMap(labels(in:))
+        }
+        let warning = try XCTUnwrap(labels(in: root).first { $0.stringValue.contains("A profile also uses") })
         XCTAssertFalse(warning.isHiddenOrHasHiddenAncestor)
         context.states = []
         form.refresh(in: context)

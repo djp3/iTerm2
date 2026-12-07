@@ -717,7 +717,21 @@ private extension LocalizedStringResource {
 
 /// The navigation tree as an outline in which only the way to the selection is expanded. Pages
 /// are selected; choosing a category selects the page last visited in it, or else its first.
-final class SettingsSidebarViewController: NSViewController, NSOutlineViewDataSource, NSOutlineViewDelegate, NSSearchFieldDelegate {
+final class SettingsSidebarViewController: NSViewController, NSOutlineViewDataSource, NSOutlineViewDelegate, NSSearchFieldDelegate, NSMenuItemValidation {
+    @objc fileprivate func toggleIndicateNonDefaultValues(_ sender: Any?) {
+        let on = !iTermPreferences.bool(forKey: kPreferenceKeyIndicateNonDefaultValues)
+        DLog("Indicate non-default values: \(on)")
+        iTermPreferences.setBool(on, forKey: kPreferenceKeyIndicateNonDefaultValues)
+        NotificationCenter.default.post(name: NSNotification.Name(iTermPreferencesDidToggleIndicateNonDefaultValues), object: nil)
+    }
+
+    func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
+        if menuItem.action == #selector(toggleIndicateNonDefaultValues(_:)) {
+            menuItem.state = iTermPreferences.bool(forKey: kPreferenceKeyIndicateNonDefaultValues) ? .on : .off
+        }
+        return true
+    }
+
     struct Selection {
         var place: SettingsCategory
         /// The categories above the place and the place, outermost first.
@@ -740,6 +754,10 @@ final class SettingsSidebarViewController: NSViewController, NSOutlineViewDataSo
 
         var identifierPath: [String] { path.map(\.identifier) }
         var selection: Selection { Selection(place: place, path: path) }
+
+        static let spacerPrefix = "sidebar.gap:"
+        /// A gap between groups of places.
+        var isSpacer: Bool { place.identifier.hasPrefix(Self.spacerPrefix) }
     }
 
     private let tree: [SettingsCategory]
@@ -793,10 +811,21 @@ final class SettingsSidebarViewController: NSViewController, NSOutlineViewDataSo
     }
 
     private func buildNodes(_ places: [SettingsCategory], above: [SettingsCategory] = []) -> [Node] {
-        places.filter(isVisible).map { place in
+        var result = [Node]()
+        var previousGroup: Int?
+        for place in places.filter(isVisible) {
+            // A gap between groups: a row that can't be chosen.
+            if let group = place.sidebarGroup, let previousGroup, group != previousGroup {
+                let spacer = SettingsCategory(identifier: Node.spacerPrefix + (above + [place]).map(\.identifier).joined(separator: "/"),
+                                              title: LocalizedStringResource(stringLiteral: ""),
+                                              content: .categories([]))
+                result.append(Node(place: spacer, path: above + [spacer], children: []))
+            }
+            previousGroup = place.sidebarGroup
             let path = above + [place]
-            return Node(place: place, path: path, children: buildNodes(children(of: place), above: path))
+            result.append(Node(place: place, path: path, children: buildNodes(children(of: place), above: path)))
         }
+        return result
     }
 
     private func children(of place: SettingsCategory) -> [SettingsCategory] {
@@ -947,6 +976,16 @@ final class SettingsSidebarViewController: NSViewController, NSOutlineViewDataSo
         searchField.action = #selector(searchFieldChanged(_:))
         searchField.delegate = self
         searchField.setAccessibilityIdentifier("settingsSearch")
+        // As in the classic window's search field. (A plain item: the field copies the menu.)
+        let searchMenu = NSMenu()
+        let indicators = NSMenuItem(title: String(localized: "PreferencePanel.ShowIndicatorsForNonDefaultValues",
+                                                  defaultValue: "Show indicators for non-default values",
+                                                  comment: "Search options menu item to show indicators for non-default values"),
+                                    action: #selector(toggleIndicateNonDefaultValues(_:)),
+                                    keyEquivalent: "")
+        indicators.target = self
+        searchMenu.addItem(indicators)
+        searchField.searchMenuTemplate = searchMenu
         searchField.translatesAutoresizingMaskIntoConstraints = false
 
         addChild(results)
@@ -1270,16 +1309,61 @@ final class SettingsSidebarViewController: NSViewController, NSOutlineViewDataSo
 
     /// Test hook: whether every row is its full height (no animation is under way).
     var rowsAreFullHeight: Bool {
-        (0..<outlineView.numberOfRows).allSatisfy { outlineView.rect(ofRow: $0).height == outlineView.rowHeight }
+        (0..<outlineView.numberOfRows).allSatisfy { row in
+            outlineView.item(atRow: row).map { outlineView.rect(ofRow: row).height == fullHeight(of: $0) } ?? true
+        }
+    }
+
+    /// The gap between groups of places.
+    static let groupGap: CGFloat = 12
+
+    private func fullHeight(of item: Any) -> CGFloat {
+        (item as? Node)?.isSpacer == true ? Self.groupGap : outlineView.rowHeight
     }
 
     func outlineView(_ outlineView: NSOutlineView, heightOfRowByItem item: Any) -> CGFloat {
         guard let node = item as? Node, let fraction = heightFractions[ObjectIdentifier(node)] else {
-            return outlineView.rowHeight
+            return fullHeight(of: item)
         }
         // A row can't have no height at all.
-        return max(0.1, outlineView.rowHeight * fraction)
+        return max(0.1, fullHeight(of: node) * fraction)
     }
+
+    func outlineView(_ outlineView: NSOutlineView, shouldSelectItem item: Any) -> Bool {
+        (item as? Node)?.isSpacer != true
+    }
+
+    /// Titles dim while the window isn't key, but the selected one's. Set here, for every row,
+    /// rather than left to drawing: rows drawn again later (for any reason) came back bright
+    /// while others stayed dim.
+    private func titleColor(selected: Bool) -> NSColor {
+        (view.window?.isKeyWindow ?? true) || selected ? .labelColor : .secondaryLabelColor
+    }
+
+    private var keyObservers = [NSObjectProtocol]()
+
+    override func viewDidAppear() {
+        super.viewDidAppear()
+        guard keyObservers.isEmpty, let window = view.window else {
+            return
+        }
+        for name in [NSWindow.didBecomeKeyNotification, NSWindow.didResignKeyNotification] {
+            keyObservers.append(NotificationCenter.default.addObserver(forName: name, object: window, queue: .main) { [weak self] _ in
+                self?.updateTitleColors()
+            })
+        }
+        updateTitleColors()
+    }
+
+    private func updateTitleColors() {
+        for row in 0..<outlineView.numberOfRows {
+            guard let cell = outlineView.view(atColumn: 0, row: row, makeIfNecessary: false) as? NSTableCellView else {
+                continue
+            }
+            cell.textField?.textColor = titleColor(selected: outlineView.selectedRowIndexes.contains(row))
+        }
+    }
+
 
     /// Expanded categories not on the way to the selection (not those inside them, which go
     /// with them).
@@ -1335,6 +1419,7 @@ final class SettingsSidebarViewController: NSViewController, NSOutlineViewDataSo
     }
 
     func outlineViewSelectionDidChange(_ notification: Notification) {
+        updateTitleColors()
         guard !changingOutline, let node = outlineView.item(atRow: outlineView.selectedRow) as? Node else {
             return
         }
@@ -1350,7 +1435,8 @@ final class SettingsSidebarViewController: NSViewController, NSOutlineViewDataSo
         var row = outlineView.selectedRow + delta
         while row >= 0, row < outlineView.numberOfRows,
               let node = outlineView.item(atRow: row) as? Node,
-              node.place.isCategory, selectedPath.starts(with: node.identifierPath) {
+              node.isSpacer || (node.place.isCategory && selectedPath.starts(with: node.identifierPath)) {
+            // Nor gaps between groups, which can't be chosen.
             row += delta
         }
         guard row >= 0, row < outlineView.numberOfRows, let node = outlineView.item(atRow: row) as? Node else {
@@ -1535,6 +1621,11 @@ final class SettingsSidebarViewController: NSViewController, NSOutlineViewDataSo
         guard let node = item as? Node else {
             return nil
         }
+        if node.isSpacer {
+            let gap = NSView()
+            gap.setAccessibilityElement(false)
+            return gap
+        }
         let place = node.place
         let cell = SettingsSidebarCellView()
         // While a row grows or shrinks (see syncOutline), its content stays put at the top and
@@ -1546,6 +1637,7 @@ final class SettingsSidebarViewController: NSViewController, NSOutlineViewDataSo
         cell.addLayoutGuide(content)
         let label = NSTextField(labelWithString: String(localized: place.title))
         label.lineBreakMode = .byTruncatingTail
+        label.textColor = titleColor(selected: outlineView.selectedRowIndexes.contains(outlineView.row(forItem: node)))
         label.translatesAutoresizingMaskIntoConstraints = false
         cell.addSubview(label)
         cell.textField = label

@@ -146,12 +146,34 @@ final class SettingsFormItem {
         for label in secondaryLabels {
             label.textColor = isEnabled ? .secondaryLabelColor : .disabledControlTextColor
         }
+        control.it_showNonDefaultIndicator = iTermPreferences.bool(forKey: kPreferenceKeyIndicateNonDefaultValues)
+            && !hasDefaultValue(in: context)
         isVisible = visit.visibleCondition?.evaluate(in: context) ?? true
         // Hidden views take no clicks or focus. A row that keeps its space hides its contents,
         // not itself, so it stays the same height (SettingsFormRow).
         for view in hideable {
             view.isHidden = !isVisible
         }
+    }
+}
+
+extension SettingsFormItem {
+    /// Whether the setting has its default value, for the indicator of changed settings (as the
+    /// classic window shows): the node's own idea of it, or whether the stored value (if any) is
+    /// the default. Synthetic values without their own idea always count as default.
+    fileprivate func hasDefaultValue(in context: SettingsNodeContext) -> Bool {
+        if let hasDefaultValue = visit.node.hasDefaultValue {
+            return hasDefaultValue(context)
+        }
+        guard case .setting(let setting)? = visit.node.binding,
+              let stored = context.storedValue(of: setting) else {
+            return true
+        }
+        let defaultValue: Any? = switch setting.scope {
+        case .global: iTermPreferences.defaultObject(forKey: setting.name)
+        case .profile: iTermProfilePreferences.defaultObject(forKey: setting.name)
+        }
+        return (stored as? NSObject)?.isEqual(defaultValue) ?? (defaultValue == nil)
     }
 }
 
@@ -164,6 +186,10 @@ private final class SettingsFormGroup {
     var rowsTrailing: NSLayoutConstraint?
     /// The rows' bottom at the box's, unless rows go below them (belowBeside).
     var rowsHug: NSLayoutConstraint?
+    /// No lines between rows, but above the first row below a view beside them.
+    var hidesRowSeparators = false
+    /// The index in `rows` of the first row below a view beside them, if any.
+    var firstRowBelowBeside: Int?
     var rows = [SettingsFormRow]()
     var separators = [NSView]()
     /// Controls that stretch (text fields for strings and the like) in rows with a title: they
@@ -224,6 +250,7 @@ private final class SettingsFormGroup {
             // A separator above every row that takes space, but the first and notes about the
             // row above.
             separators[index].isHidden = row.view.isHidden || !anyShown || row.attachedToPrevious
+                || (hidesRowSeparators && index != firstRowBelowBeside)
             anyShown = anyShown || !row.view.isHidden
         }
         container.isHidden = !rows.contains { $0.hasVisibleItems }
@@ -416,6 +443,7 @@ private struct Builder {
             _ = visit(for: node)
             openGroup = nil
             let group = makeGroup(title: title?.string, in: stack, help: node.help)
+            group.hidesRowSeparators = node.hidesRowSeparators
             for child in children {
                 addRows(for: child, to: group)
             }
@@ -441,6 +469,23 @@ private struct Builder {
                 addRows(for: control, to: group)
             }
             openGroup = nil
+        case .custom where node.unboxed:
+            // On the page, lined up with the boxes' contents.
+            openGroup = nil
+            let item = makeItem(for: node, accessibilityLabel: nil)
+            let holder = NSView()
+            holder.translatesAutoresizingMaskIntoConstraints = false
+            item.control.translatesAutoresizingMaskIntoConstraints = false
+            holder.addSubview(item.control)
+            NSLayoutConstraint.activate([
+                item.control.leadingAnchor.constraint(equalTo: holder.leadingAnchor, constant: 10),
+                item.control.trailingAnchor.constraint(lessThanOrEqualTo: holder.trailingAnchor, constant: -10),
+                item.control.topAnchor.constraint(equalTo: holder.topAnchor),
+                item.control.bottomAnchor.constraint(equalTo: holder.bottomAnchor),
+            ])
+            stack.addArrangedSubview(holder)
+            holder.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
+            item.hideable = [holder]
         default:
             if openGroup == nil {
                 openGroup = makeGroup(title: nil, in: stack)
@@ -624,8 +669,9 @@ private struct Builder {
                 if case .custom = node.kind {
                     // A custom view on a row of its own takes the row's width.
                     trailing.leadingAnchor.constraint(equalTo: row.view.leadingAnchor, constant: 10 + indent).isActive = true
-                } else if item.control is SettingsFormRadioGroup {
-                    // Untitled radio buttons line up with checkboxes, under their section's header.
+                } else if item.control is SettingsFormRadioGroup || item.control is NSSegmentedControl {
+                    // Untitled radio buttons and segmented controls line up with checkboxes,
+                    // under their section's header.
                     trailing.leadingAnchor.constraint(equalTo: row.view.leadingAnchor, constant: 10 + indent).isActive = true
                 } else if Self.stretches(item) {
                     // So does a text field with no title (one a checkbox turns on), starting at
@@ -794,6 +840,7 @@ private struct Builder {
         }
         NSLayoutConstraint.activate(constraints)
         // Rows are added to the group's stack: these, to this one.
+        group.firstRowBelowBeside = group.rows.count
         group.rowsStack = below
         for node in nodes {
             addRows(for: node, to: group)
@@ -1817,7 +1864,6 @@ private struct Builder {
         }
         var unsupported = [String]()
         if node.allowsUnlistedValue { unsupported.append("allowsUnlistedValue") }
-        if node.hasDefaultValue != nil { unsupported.append("hasDefaultValue") }
         if node.binding == nil, node.onChange != nil { unsupported.append("onChange on a node that edits nothing") }
         if node.enabledConditions.contains(where: { $0.reason != nil }) { unsupported.append("enabled(when:because:)") }
         if case .section = node.kind, node.toolTip != nil { unsupported.append("toolTip on a section") }
