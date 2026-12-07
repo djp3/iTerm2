@@ -103,6 +103,8 @@ final class ActionsPage: SettingsPage {
 /// window.
 final class SnippetsPage: SettingsPage {
     static let identifier = "snippets"
+    /// A list, which is better wider.
+    static let prefersWideWindow = true
     static let title = LocalizedStringResource("Settings.Navigation.Snippets",
                                                defaultValue: "Snippets",
                                                comment: "Title of the Snippets page (saved text to send) in the Settings sidebar")
@@ -129,6 +131,8 @@ final class SnippetsPage: SettingsPage {
 /// Arrangements pane's Workgroups tab, in the new window. The editor has its own help.
 final class WorkgroupsPage: SettingsPage {
     static let identifier = "workgroups"
+    /// A list, which is better wider.
+    static let prefersWideWindow = true
     static let title = LocalizedStringResource("Settings.Navigation.Arrangements.Workgroups",
                                                defaultValue: "Workgroups",
                                                comment: "Title of the Workgroups page in the Settings sidebar")
@@ -182,6 +186,8 @@ final class ArrangementsPage: SettingsPage {
 /// pane's editor (iTermAdvancedSettingsViewController.xib), in the new window.
 final class AdvancedPage: SettingsPage {
     static let identifier = "advanced"
+    /// A list, which is better wider.
+    static let prefersWideWindow = true
     static let title = LocalizedStringResource("Settings.Navigation.Advanced",
                                                defaultValue: "Advanced",
                                                comment: "Title of the Advanced page in the Settings sidebar")

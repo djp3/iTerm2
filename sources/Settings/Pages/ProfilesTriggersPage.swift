@@ -10,6 +10,8 @@ import AppKit
 
 final class ProfilesTriggersPage: SettingsPage {
     static let identifier = "profiles.triggers"
+    /// A list, which is better wider.
+    static let prefersWideWindow = true
     static let title = LocalizedStringResource("Settings.Navigation.Profiles.Triggers",
                                                defaultValue: "Triggers",
                                                comment: "Title of Profiles › Triggers in the Settings sidebar")

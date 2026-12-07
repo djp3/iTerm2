@@ -46,6 +46,7 @@ final class SettingsRouter: NSObject {
     /// Opens the classic window at a page that isn't in the new window yet.
     static func openClassic(at location: SettingsClassicLocation) {
         defer {
+            addSwitchToNewWindow()
             // Only now, so a failure to open the classic window doesn't leave neither open.
             if sharedPanel.windowIfLoaded?.isVisible == true {
                 closeNewWindow()
@@ -92,6 +93,7 @@ final class SettingsRouter: NSObject {
     @objc
     static func showSettings() {
         if usesNewWindow {
+            iTermUserDefaults.userDefaults().set(true, forKey: hasUsedNewWindowKey)
             // Close the classic window if it's open, but don't load it just to close it, and
             // keep it loaded if it's hidden: search uses it, and loading it again is slow.
             // (A hidden app's windows aren't visible, so close it then too, to be safe.)
@@ -110,7 +112,58 @@ final class SettingsRouter: NSObject {
         }
         closeNewWindow()
         sharedPanel.run()
+        addSwitchToNewWindow()
         sharedPanel.window?.makeKeyAndOrderFront(nil)
+    }
+
+    /// The classic window gets its button for switching to the new one when it loads; this adds
+    /// it to a classic window loaded before the new one was first used (the new window's search
+    /// loads it).
+    private static func addSwitchToNewWindow() {
+        guard offersNewWindow, let window = sharedPanel.windowIfLoaded,
+              !window.titlebarAccessoryViewControllers.contains(where: { $0 is SettingsWindowSwitchAccessory }) else {
+            return
+        }
+        window.addTitlebarAccessoryViewController(SettingsWindowSwitchAccessory(toNewWindow: true))
+    }
+
+    /// Whether the new window has been shown: the classic window offers to switch to it only
+    /// then, since it's unfinished.
+    private static let hasUsedNewWindowKey = "NoSyncHasUsedNewSettingsWindow"
+
+    @objc static var offersNewWindow: Bool {
+        iTermUserDefaults.userDefaults().bool(forKey: hasUsedNewWindowKey)
+    }
+
+    /// From the classic window's title bar: the new window from now on.
+    static func switchToNewWindow() {
+        DLog("Switch to the new Settings window")
+        iTermAdvancedSettingsModel.setUseNewSettingsWindow(true)
+        showSettings()
+    }
+
+    /// From the new window's title bar: the classic window from now on, where the new window was
+    /// (the tab with the page's first setting), if it can tell.
+    static func switchToClassicWindow() {
+        DLog("Switch to the classic Settings window")
+        iTermAdvancedSettingsModel.setUseNewSettingsWindow(false)
+        guard let controller = newWindowIfMade,
+              let place = controller.selectedPlace,
+              case .page(let page) = place.content,
+              let setting = page.init().define().editedSettings.first else {
+            showSettings()
+            return
+        }
+        switch setting.scope {
+        case .profile:
+            guard let guid = controller.profileGuid else {
+                showSettings()
+                return
+            }
+            openClassic(at: .inProfile(guid, .setting(setting.name)))
+        case .global:
+            openClassic(at: .setting(setting.name))
+        }
     }
 
     /// Shows Settings in front of other apps' windows too.

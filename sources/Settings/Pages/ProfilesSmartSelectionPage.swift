@@ -11,6 +11,8 @@ import AppKit
 
 final class ProfilesSmartSelectionPage: SettingsPage {
     static let identifier = "profiles.smartSelection"
+    /// A list, which is better wider.
+    static let prefersWideWindow = true
     static let title = LocalizedStringResource("Settings.Navigation.Profiles.SmartSelection",
                                                defaultValue: "Smart Selection",
                                                comment: "Title of Profiles › Smart Selection in the Settings sidebar")

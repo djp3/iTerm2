@@ -673,9 +673,16 @@ static __weak PreferencePanel *gSearchEnginePanel;
     }
 #endif
     if (addVC) {
+        CGFloat switchWidth = 0;
+        if (!_editCurrentSessionMode && iTermSettingsRouter.offersNewWindow) {
+            // Back to the new Settings window, for those who've used it.
+            iTermSettingsWindowSwitchAccessory *switcher = [[iTermSettingsWindowSwitchAccessory alloc] initSwitchingToNewWindow:YES];
+            [self.window addTitlebarAccessoryViewController:switcher];
+            switchWidth = switcher.width;
+        }
         // The window already has the size and title it opens with.
         const CGFloat maxTextWidth = [iTermDonateViewController maxTextWidthForWindowWidth:NSWidth(self.window.frame)
-                                                                                     title:self.window.title];
+                                                                                     title:self.window.title] - switchWidth;
         iTermDonateViewController *vc = [[iTermDonateViewController alloc] initWithMaxTextWidth:maxTextWidth];
         [self.window addTitlebarAccessoryViewController:vc];
     }

@@ -174,6 +174,8 @@ final class AIPluginStatus {
 /// General › AI › Prompts: the prompts iTerm2 gives the AI, one at a time.
 final class AIPromptsPage: SettingsPage {
     static let identifier = "ai.prompts"
+    /// A list, which is better wider.
+    static let prefersWideWindow = true
     static let title = LocalizedStringResource("Settings.Navigation.General.AI.Prompts",
                                                defaultValue: "Prompts",
                                                comment: "Title of General › AI › Prompts in the Settings sidebar")

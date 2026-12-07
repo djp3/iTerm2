@@ -84,7 +84,9 @@ final class SettingsWindowController: NSWindowController {
     let kind: Kind
     private let tree: [SettingsCategory]
     /// Whether the selection and frame are saved (not in tests).
-    private let persistent: Bool
+    fileprivate let persistent: Bool
+    /// The kind of page the window's width is for (see applyRememberedWidth).
+    fileprivate var widthKind: WidthKind?
     let sidebar: SettingsSidebarViewController
     let content: SettingsContentViewController
     /// For places only some profiles have, such as Profiles › Web.
@@ -434,13 +436,22 @@ final class SettingsWindowController: NSWindowController {
         guard Self.allowsTitlebarAccessories else {
             return
         }
+        // Switching to the classic window, in Settings (Edit Session has no classic counterpart
+        // to switch to: it follows Settings).
+        var switchWidth: CGFloat = 0
+        if kind == .settings {
+            let switcher = SettingsWindowSwitchAccessory(toNewWindow: false)
+            window.addTitlebarAccessoryViewController(switcher)
+            switchWidth = switcher.width
+        }
         // From the narrowest the window can be, since it can be made narrower than it is.
         let narrowest = window.frameRect(forContentRect: NSRect(x: 0, y: 0, width: window.contentMinSize.width, height: 100)).width
-        let vc = DonateViewController(maxTextWidth: Self.maxDonateTextWidth(windowWidth: narrowest,
-                                                                             title: window.title,
-                                                                             paths: Self.titlePaths(in: tree),
-                                                                             navigationWidth: navigationControl.fittingSize.width,
-                                                                             sidebarWidth: sidebarWidth))
+        let maxTextWidth = Self.maxDonateTextWidth(windowWidth: narrowest,
+                                                   title: window.title,
+                                                   paths: Self.titlePaths(in: tree),
+                                                   navigationWidth: navigationControl.fittingSize.width,
+                                                   sidebarWidth: sidebarWidth) - switchWidth
+        let vc = DonateViewController(maxTextWidth: maxTextWidth)
         window.addTitlebarAccessoryViewController(vc)
         donateAccessory = vc
     }
@@ -606,6 +617,7 @@ final class SettingsWindowController: NSWindowController {
     }
 
     private func show(_ location: SettingsSidebarViewController.Selection) {
+        applyRememberedWidth(for: location.place)
         content.show(location.place, profileScoped: location.path.contains { $0.isProfileScoped })
         shownPath = location.path
         updateSubtitle()
@@ -642,6 +654,10 @@ extension SettingsWindowController: NSToolbarDelegate {
 extension SettingsWindowController: NSMenuItemValidation, NSWindowDelegate {
     func windowDidEndLiveResize(_ notification: Notification) {
         content.windowDidEndLiveResize()
+        if persistent, let widthKind, let window {
+            DLog("Remember width \(window.frame.width) for \(widthKind)")
+            iTermUserDefaults.userDefaults().set(Double(window.frame.width), forKey: widthKind.key)
+        }
     }
 
     func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
@@ -2448,5 +2464,79 @@ final class SettingsWindow: NSWindow {
             return true
         }
         return super.performKeyEquivalent(with: event)
+    }
+}
+
+// MARK: - Remembered widths
+
+extension SettingsWindowController {
+    /// Pages that are better wider (lists), and forms, which look silly too wide: the window
+    /// remembers a width for each, and takes it when the page shown changes kind.
+    enum WidthKind: CustomStringConvertible {
+        case wide
+        case form
+
+        var key: String {
+            switch self {
+            case .wide: "NoSyncSettingsWindowWideWidth"
+            case .form: "NoSyncSettingsWindowFormWidth"
+            }
+        }
+
+        var description: String {
+            switch self {
+            case .wide: "wide"
+            case .form: "form"
+            }
+        }
+
+        init?(_ place: SettingsCategory) {
+            guard case .page(let page) = place.content else {
+                return nil
+            }
+            self = page.prefersWideWindow ? .wide : .form
+        }
+    }
+
+    /// The window's width for a kind of page: as last left, or by default as wide as is useful
+    /// for a list (but no wider than the screen), or the least width for a form.
+    func rememberedWidth(_ widthKind: WidthKind) -> CGFloat? {
+        guard let window else {
+            return nil
+        }
+        let narrowest = window.frameRect(forContentRect: NSRect(origin: .zero, size: window.contentMinSize)).width
+        let screen = (window.screen ?? NSScreen.main)?.visibleFrame
+        let width: CGFloat
+        if let saved = iTermUserDefaults.userDefaults().object(forKey: widthKind.key) as? Double {
+            width = CGFloat(saved)
+        } else {
+            switch widthKind {
+            case .wide:
+                width = min(1400, (screen?.width ?? 1400) - 2 * 40)
+            case .form:
+                width = narrowest
+            }
+        }
+        return min(max(narrowest, width), screen?.width ?? width)
+    }
+
+    fileprivate func applyRememberedWidth(for place: SettingsCategory) {
+        guard persistent, kind == .settings, let window, let newKind = WidthKind(place), newKind != widthKind,
+              let width = rememberedWidth(newKind) else {
+            return
+        }
+        widthKind = newKind
+        var frame = window.frame
+        guard abs(frame.width - width) >= 1 else {
+            return
+        }
+        DLog("Width \(width) for a \(newKind) page")
+        frame.size.width = width
+        // Kept on the screen, moving left if it must.
+        if let screen = (window.screen ?? NSScreen.main)?.visibleFrame, frame.maxX > screen.maxX {
+            frame.origin.x = max(screen.minX, screen.maxX - frame.width)
+        }
+        window.setFrame(frame, display: true,
+                        animate: window.isVisible && !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion)
     }
 }

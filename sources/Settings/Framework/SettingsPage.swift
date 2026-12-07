@@ -96,9 +96,14 @@ protocol SettingsPage: AnyObject {
     /// is its identifier in the search index), looking for `query`. A page with a search of its
     /// own implements this.
     func revealSearchResult(key: String, query: String, context: PageContext)
+
+    /// Whether the page is better the wider it is (a list with many columns), rather than a form
+    /// that looks silly too wide. The Settings window remembers a width for each kind.
+    static var prefersWideWindow: Bool { get }
 }
 
 extension SettingsPage {
+    static var prefersWideWindow: Bool { false }
     func pageWillAppear(context: PageContext) {}
     func pageWillDisappear(context: PageContext) {}
     func commitPendingEdits(context: PageContext) {}

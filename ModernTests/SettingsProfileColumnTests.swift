@@ -51,6 +51,40 @@ final class SettingsProfileColumnTests: XCTestCase {
         second.close()
     }
 
+    /// Lists and forms each have a width of their own: the window takes it when the page
+    /// changes kind, and remembers the width the user leaves it at.
+    func testListsAndFormsHaveTheirOwnWidths() throws {
+        let defaults = iTermUserDefaults.userDefaults()
+        let keys = ["NoSyncSettingsWindowSelection", SettingsWindowController.WidthKind.wide.key,
+                    SettingsWindowController.WidthKind.form.key]
+        let saved = keys.map { defaults.object(forKey: $0) }
+        defer {
+            for (key, value) in zip(keys, saved) {
+                defaults.set(value, forKey: key)
+            }
+        }
+        keys.forEach { defaults.removeObject(forKey: $0) }
+        let controller = SettingsWindowController(tree: SettingsNavigation.tree, search: NoSearch(), profileModel: makeModel())
+        defer {
+            controller.close()
+        }
+        let window = try XCTUnwrap(controller.window)
+        let form = try XCTUnwrap(controller.rememberedWidth(.form))
+        let wide = try XCTUnwrap(controller.rememberedWidth(.wide))
+        XCTAssertGreaterThan(wide, form)
+        XCTAssertEqual(window.frame.width, form, accuracy: 1, "General › Startup is a form")
+        controller.select(identifierPath: [AdvancedPage.identifier])
+        XCTAssertEqual(window.frame.width, wide, accuracy: 1)
+        // The user makes it narrower.
+        window.setFrame(NSRect(origin: window.frame.origin, size: NSSize(width: form + 50, height: window.frame.height)),
+                        display: false)
+        controller.windowDidEndLiveResize(Notification(name: NSWindow.didEndLiveResizeNotification, object: window))
+        controller.select(identifierPath: ["general", GeneralStartupPage.identifier])
+        XCTAssertEqual(window.frame.width, form, accuracy: 1)
+        controller.select(identifierPath: [AdvancedPage.identifier])
+        XCTAssertEqual(window.frame.width, form + 50, accuracy: 1, "As the user left it")
+    }
+
     private func isShown(_ view: NSView) -> Bool {
         !view.isHiddenOrHasHiddenAncestor
     }
