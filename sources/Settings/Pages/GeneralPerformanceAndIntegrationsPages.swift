@@ -225,6 +225,7 @@ final class GeneralPythonAPIPage: SettingsPage {
                                                   defaultValue: "Custom Python API scripts folder",
                                                   comment: "Checkbox: Python API scripts are kept in a folder of the user's choosing"),
                           .useCustomScriptsFolder)
+                    .enabled(when: apiEnabled)
                     .onChange { context in
                         // With nowhere chosen yet, choose somewhere.
                         let folder = context.value(of: SettingReference(GlobalKey<String>.customScriptsFolder)) as? String ?? ""
@@ -244,7 +245,10 @@ final class GeneralPythonAPIPage: SettingsPage {
                 // The websites browser scripts may use, and the hosts that may use the API.
                 .custom(id: "general.integrations.permissions") { _ in
                     ScriptingPermissionsView()
-                },
+                }
+                .enabled(when: apiEnabled)
+                // The lists take the height the window has to spare.
+                .fillsHeight(minimum: 0),
             ]),
         ]
     }

@@ -1991,6 +1991,14 @@ final class SettingsFormCheckboxTitle: NSTextField {
 /// up with the group's other such controls and is as wide as the row allows.
 protocol SettingsFormStretchingView: NSView {}
 
+/// A view that fills a page's spare height (fillsHeight) and knows the least height it can be,
+/// which may change (a list-and-detail editor's detail grows and shrinks with the selection).
+protocol SettingsFormFillingView: NSView {
+    var minimumFillHeight: CGFloat { get }
+    /// Called when minimumFillHeight changes; the page sets it.
+    var minimumFillHeightDidChange: (() -> Void)? { get set }
+}
+
 /// A custom view of several lines: its row's title goes beside the first.
 protocol SettingsFormFirstLineView: NSView {
     var firstLineView: NSView { get }

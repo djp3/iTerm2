@@ -30,7 +30,9 @@ final class ProfilesSmartSelectionPage: SettingsPage {
                     let editor = SmartSelectionEditor(context: context)
                     self?.editor = editor
                     return editor
-                },
+                }
+                // The list takes the height the window has to spare.
+                .fillsHeight(minimum: 0),
             ])
             .help(LocalizedStringResource("Settings.Profiles.SmartSelection.Help",
                                           defaultValue: "Quadruple-clicking selects the text around the click that best matches one of these rules, like a URL, an email address or a file path. A rule’s actions are offered in the context menu when you right-click text it matches.",
@@ -63,7 +65,7 @@ final class ProfilesSmartSelectionPage: SettingsPage {
 
 /// The classic smart selection panel, in the page (see EmbeddedPanelLayout): the rules with
 /// their controls, and the selected rule and the playground below.
-final class SmartSelectionEditor: NSView, SettingsFormCustomView, SettingsFormStretchingView, SmartSelectionDelegate {
+final class SmartSelectionEditor: NSView, SettingsFormCustomView, SettingsFormFillingView, SettingsFormStretchingView, SmartSelectionDelegate {
     static let setting = SettingReference(scope: .profile, name: KEY_SMART_SELECTION_RULES)
 
     private weak var context: SettingsNodeContext?
@@ -91,7 +93,7 @@ final class SmartSelectionEditor: NSView, SettingsFormCustomView, SettingsFormSt
         }
     }
 
-    private lazy var heightConstraint = heightAnchor.constraint(equalToConstant: panelLayout?.height ?? 0)
+    private lazy var heightConstraint = heightAnchor.constraint(greaterThanOrEqualToConstant: panelLayout?.height ?? 0)
     /// The selected rule's height, as in the classic panel.
     private var fullDetailHeight: CGFloat = 0
     /// The note shown when no rule (or several) is selected, and where the panel puts it.
@@ -124,8 +126,23 @@ final class SmartSelectionEditor: NSView, SettingsFormCustomView, SettingsFormSt
         }
         DLog("Smart selection detail height \(height)")
         panelLayout.detailHeight = height
-        heightConstraint.constant = panelLayout.height
+        setMinimumHeight(panelLayout.height)
         needsLayout = true
+    }
+
+    // MARK: SettingsFormFillingView
+
+    var minimumFillHeightDidChange: (() -> Void)?
+    var minimumFillHeight: CGFloat { heightConstraint.constant }
+
+    /// The panel's own height is the least it can be; the page may make it taller (the list
+    /// takes the rest).
+    private func setMinimumHeight(_ height: CGFloat) {
+        guard heightConstraint.constant != height else {
+            return
+        }
+        heightConstraint.constant = height
+        minimumFillHeightDidChange?()
     }
 
     required init?(coder: NSCoder) {
@@ -240,8 +257,8 @@ final class SmartSelectionEditor: NSView, SettingsFormCustomView, SettingsFormSt
         content.frame = bounds
         panelLayout?.layout(in: self)
         // Side by side or stacked depends on the width.
-        if let panelLayout, heightConstraint.constant != panelLayout.height {
-            heightConstraint.constant = panelLayout.height
+        if let panelLayout {
+            setMinimumHeight(panelLayout.height)
         }
     }
 

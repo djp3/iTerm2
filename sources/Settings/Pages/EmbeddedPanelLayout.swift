@@ -88,10 +88,12 @@ final class EmbeddedPanelLayout {
             innerWidth = box.bounds.width - 2 * Self.margin
         }
         isSideBySide = innerWidth >= Self.sideBySideWidth
-        // The height for this layout, not the host's: when the layout changes between stacked
-        // and side by side, the host's height follows a pass later, and laying out in the old
-        // height would squash the detail.
-        let height = self.height
+        // At least the height for this layout, not the host's: when the layout changes between
+        // stacked and side by side, the host's height follows a pass later, and laying out in
+        // the old height would squash the detail. Height to spare (a page the list fills) goes
+        // to the list.
+        let height = max(self.height, host.bounds.height)
+        let listHeight = self.listHeight + height - self.height
         let listWidth = isSideBySide
             ? max(Self.sideBySideListMinimumWidth, floor(innerWidth * Self.sideBySideListFraction))
             : innerWidth

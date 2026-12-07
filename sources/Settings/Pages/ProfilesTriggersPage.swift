@@ -24,7 +24,9 @@ final class ProfilesTriggersPage: SettingsPage {
                                              comment: "Header of the list of triggers"), [
                 .custom(id: "triggers.editor", edits: TriggersEditor.edited) { context in
                     TriggersEditor(context: context)
-                },
+                }
+                // The list takes the height the window has to spare.
+                .fillsHeight(minimum: 0),
             ])
             .help(LocalizedStringResource("Settings.Profiles.Triggers.Help",
                                           defaultValue: "Triggers watch for text matching a regular expression to arrive in a terminal session, or for pages and text in a browser session, and then perform an action in response.",
@@ -49,7 +51,7 @@ final class ProfilesTriggersPage: SettingsPage {
 
 /// The classic triggers panel, in the page: the triggers above and the one selected below. Each
 /// change is stored as it's made, and can be undone.
-final class TriggersEditor: NSView, SettingsFormCustomView, SettingsFormStretchingView, TriggerDelegate {
+final class TriggersEditor: NSView, SettingsFormCustomView, SettingsFormFillingView, SettingsFormStretchingView, TriggerDelegate {
     static let edited: [SettingReference] = [KEY_TRIGGERS, KEY_TRIGGERS_USE_INTERPOLATED_STRINGS].map {
         SettingReference(scope: .profile, name: $0)
     }
@@ -69,7 +71,22 @@ final class TriggersEditor: NSView, SettingsFormCustomView, SettingsFormStretchi
         heightConstraint.isActive = true
     }
 
-    private lazy var heightConstraint = heightAnchor.constraint(equalToConstant: 560)
+    private lazy var heightConstraint = heightAnchor.constraint(greaterThanOrEqualToConstant: 560)
+
+    // MARK: SettingsFormFillingView
+
+    var minimumFillHeightDidChange: (() -> Void)?
+    var minimumFillHeight: CGFloat { heightConstraint.constant }
+
+    /// The panel's own height is the least it can be; the page may make it taller (the list
+    /// takes the rest).
+    private func setMinimumHeight(_ height: CGFloat) {
+        guard heightConstraint.constant != height else {
+            return
+        }
+        heightConstraint.constant = height
+        minimumFillHeightDidChange?()
+    }
 
     required init?(coder: NSCoder) {
         it_fatalError("init(coder:) has not been implemented")
@@ -117,8 +134,8 @@ final class TriggersEditor: NSView, SettingsFormCustomView, SettingsFormStretchi
         }
         panelLayout?.layout(in: self)
         // Side by side or stacked depends on the width.
-        if let panelLayout, heightConstraint.constant != panelLayout.height {
-            heightConstraint.constant = panelLayout.height
+        if let panelLayout {
+            setMinimumHeight(panelLayout.height)
         }
         // The note that nothing is selected, in the middle of the short space left for it,
         // wrapping if it must.
@@ -166,7 +183,7 @@ final class TriggersEditor: NSView, SettingsFormCustomView, SettingsFormStretchi
                                          detail: detail, detailInset: EmbeddedPanelLayout.margin, bar: bar)
         split.removeFromSuperview()
         panelLayout = layout
-        heightConstraint.constant = layout.height
+        setMinimumHeight(layout.height)
         NotificationCenter.default.addObserver(self, selector: #selector(selectionDidChange(_:)),
                                                name: NSTableView.selectionDidChangeNotification,
                                                object: list.subviews.lazy.compactMap { ($0 as? NSClipView)?.documentView }.first)
@@ -202,7 +219,7 @@ final class TriggersEditor: NSView, SettingsFormCustomView, SettingsFormStretchi
         }
         DLog("Triggers editor detail height \(height)")
         panelLayout.detailHeight = height
-        heightConstraint.constant = panelLayout.height
+        setMinimumHeight(panelLayout.height)
         needsLayout = true
     }
 

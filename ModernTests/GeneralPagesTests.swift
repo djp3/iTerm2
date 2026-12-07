@@ -167,6 +167,7 @@ final class GeneralPagesTests: XCTestCase {
     /// The scripts folder field goes with its checkbox.
     func testCustomScriptsFolder() throws {
         let context = FakeSettingsConditionContext()
+        context.values[SettingReference(GlobalKey<Bool>.enableAPIServer)] = true
         context.values[SettingReference(GlobalKey<Bool>.useCustomScriptsFolder)] = false
         context.values[SettingReference(GlobalKey<String>.customScriptsFolder)] = "/tmp"
         let form = SettingsFormRenderer(context: context).render(GeneralPythonAPIPage().define())

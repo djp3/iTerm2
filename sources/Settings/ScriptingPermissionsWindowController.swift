@@ -109,7 +109,12 @@ final class ScriptingPermissionsWindowController: NSWindowController {
 
 /// The same lists as the sheet (the websites browser scripts may use, and the remote hosts that
 /// may use the API over SSH), in a page of the new Settings window.
-final class ScriptingPermissionsView: NSView, SettingsFormCustomView, SettingsFormStretchingView {
+final class ScriptingPermissionsView: NSView, SettingsFormCustomView, SettingsFormStretchingView, SettingsFormFillingView {
+    /// As tall as the sheet's lists, at least; the page makes it taller to fill the window.
+    static let minimumHeight: CGFloat = 340
+    var minimumFillHeight: CGFloat { Self.minimumHeight }
+    var minimumFillHeightDidChange: (() -> Void)?
+
     private let browserScripting = BrowserScriptingPermissionsViewController()
     private let hostGrants = IT2HostGrantsViewController(store: .shared)
     private var keyObserver: NSObjectProtocol?
@@ -129,14 +134,18 @@ final class ScriptingPermissionsView: NSView, SettingsFormCustomView, SettingsFo
                                  defaultValue: "API Access over SSH",
                                  comment: "Tab listing the remote hosts always allowed to use the iTerm2 API over SSH integration")
         tabView.addTabViewItem(hostsItem)
+        // The tab view sizes its tabs' views by frame: they follow it as the page grows (each
+        // otherwise keeps the size it had when first shown).
+        for item in [browserItem, hostsItem] {
+            item.view?.autoresizingMask = [.width, .height]
+        }
         addSubview(tabView)
         NSLayoutConstraint.activate([
             tabView.topAnchor.constraint(equalTo: topAnchor, constant: 8),
             tabView.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 8),
             tabView.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -8),
             tabView.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -8),
-            // As tall as the sheet's lists.
-            heightAnchor.constraint(equalToConstant: 340),
+            heightAnchor.constraint(greaterThanOrEqualToConstant: Self.minimumHeight),
         ])
     }
 
@@ -167,6 +176,22 @@ final class ScriptingPermissionsView: NSView, SettingsFormCustomView, SettingsFo
         hostGrants.reload()
     }
 
+    private var isEnabled = true
+
+    /// Dimmed and not taking clicks while disabled (the API is off). The lists enable their own
+    /// buttons by their selection, so their controls are left as they are.
     func refresh(in context: SettingsNodeContext, enabled: Bool) {
+        guard enabled != isEnabled else {
+            return
+        }
+        isEnabled = enabled
+        alphaValue = enabled ? 1 : 0.5
+        if !enabled, let responder = window?.firstResponder as? NSView, responder.isDescendant(of: self) {
+            window?.makeFirstResponder(nil)
+        }
+    }
+
+    override func hitTest(_ point: NSPoint) -> NSView? {
+        isEnabled ? super.hitTest(point) : nil
     }
 }

@@ -112,7 +112,8 @@ final class ProfilesTriggersPageTests: XCTestCase {
         func frame(_ view: NSView) -> NSRect {
             view.convert(view.bounds, to: editor)
         }
-        let stackedHeight = editor.frame.height
+        // Its own height, not the page's: the list fills the rest of the window.
+        let stackedHeight = editor.minimumFillHeight
         // The editor's container: a plain view, the panel's split view's right side.
         let detail = try XCTUnwrap(list.superview?.subviews.first { type(of: $0) == NSView.self && !$0.isHidden })
         XCTAssertLessThanOrEqual(frame(detail).maxY, frame(list).minY + 1, "Stacked: the editor is under the list")
@@ -122,7 +123,7 @@ final class ProfilesTriggersPageTests: XCTestCase {
         window.layoutIfNeeded()
         XCTAssertLessThanOrEqual(frame(list).maxX, frame(detail).minX, "Side by side")
         XCTAssertGreaterThan(frame(detail).maxY, frame(list).minY, "Beside the list, not under it")
-        XCTAssertLessThan(editor.frame.height, stackedHeight)
+        XCTAssertLessThan(editor.minimumFillHeight, stackedHeight)
     }
 
     /// The list, its controls just under it (with the panel's help button), a divider, and the
@@ -161,7 +162,8 @@ final class ProfilesTriggersPageTests: XCTestCase {
         }
         XCTAssertEqual(allViews(controller.view).filter { $0 is SettingsFormHelpButton }.count, 1)
         XCTAssertNotNil(controller.form?.control(for: SettingReference(ProfileKey<Bool>.triggersUseInterpolatedStrings)))
-        XCTAssertEqual(frame(list).height, 200, accuracy: 1, "The list isn't collapsed")
+        // At least its own height, and taller to fill the window.
+        XCTAssertGreaterThan(frame(list).height, 300, "The list fills the window")
         XCTAssertGreaterThan(frame(list).width, 300)
         XCTAssertLessThan(frame(add).maxY, frame(list).minY)
         XCTAssertGreaterThan(frame(add).minY, frame(separator).maxY, "The controls are just under the list")

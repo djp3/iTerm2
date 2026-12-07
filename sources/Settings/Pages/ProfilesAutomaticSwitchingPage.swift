@@ -30,7 +30,9 @@ final class ProfilesAutomaticSwitchingPage: SettingsPage {
                 AutomaticSwitchingRulesEditor(context: context)
             }
             // A session's own profile isn't one to switch to.
-            .enabled(when: !.editingCurrentSession),
+            .enabled(when: !.editingCurrentSession)
+            // The list takes the height the window has to spare.
+            .fillsHeight(minimum: 0),
             .label(LocalizedStringResource("Settings.Profiles.AutomaticSwitching.NeedsShellIntegration",
                                            defaultValue: "Shell integration must be installed to use this feature.",
                                            comment: "Note under the automatic profile switching rules"))
@@ -60,7 +62,7 @@ final class ProfilesAutomaticSwitchingPage: SettingsPage {
 /// The rules: an editable list with + and −. A rule can't be empty or repeated, and one that
 /// another profile has offers to take it from that profile.
 final class AutomaticSwitchingRulesEditor: NSView, SettingsFormCustomView, SettingsFormStretchingView,
-                                           NSTableViewDataSource, NSTableViewDelegate {
+                                           NSTableViewDataSource, NSTableViewDelegate, SettingsFormFillingView {
     private let table = NSTableView()
     private let buttons = NSSegmentedControl()
     private weak var context: SettingsNodeContext?
@@ -121,7 +123,8 @@ final class AutomaticSwitchingRulesEditor: NSView, SettingsFormCustomView, Setti
             scroll.leadingAnchor.constraint(equalTo: leadingAnchor),
             scroll.trailingAnchor.constraint(equalTo: trailingAnchor),
             scroll.topAnchor.constraint(equalTo: topAnchor),
-            scroll.heightAnchor.constraint(equalToConstant: 160),
+            // The least; the page makes it taller to fill the window.
+            scroll.heightAnchor.constraint(greaterThanOrEqualToConstant: 160),
             buttons.leadingAnchor.constraint(equalTo: leadingAnchor),
             buttons.topAnchor.constraint(equalTo: scroll.bottomAnchor, constant: -1),
             buttons.bottomAnchor.constraint(equalTo: bottomAnchor),
@@ -131,6 +134,12 @@ final class AutomaticSwitchingRulesEditor: NSView, SettingsFormCustomView, Setti
     required init?(coder: NSCoder) {
         it_fatalError("init(coder:) has not been implemented")
     }
+
+    // MARK: SettingsFormFillingView
+
+    var minimumFillHeightDidChange: (() -> Void)?
+    /// The list's least height and the buttons under it.
+    var minimumFillHeight: CGFloat { 160 + buttons.intrinsicContentSize.height - 1 }
 
     /// Test hooks.
     var shownRules: [String] { rules }

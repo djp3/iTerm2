@@ -32,6 +32,25 @@ final class SettingsProfileColumnTests: XCTestCase {
                                  profileModel: model)
     }
 
+    /// With nothing saved, the window opens to General › Startup; afterwards, to where it was left.
+    func testOpensWhereItWasLeft() {
+        let key = "NoSyncSettingsWindowSelection"
+        let defaults = iTermUserDefaults.userDefaults()
+        let saved = defaults.object(forKey: key)
+        defer {
+            defaults.set(saved, forKey: key)
+        }
+        defaults.removeObject(forKey: key)
+        let model = makeModel()
+        let first = SettingsWindowController(tree: SettingsNavigation.tree, search: NoSearch(), profileModel: model)
+        XCTAssertEqual(first.selectedPlace?.identifier, GeneralStartupPage.identifier)
+        first.select(identifierPath: ["profiles", ProfilesColorsPage.identifier])
+        first.close()
+        let second = SettingsWindowController(tree: SettingsNavigation.tree, search: NoSearch(), profileModel: model)
+        XCTAssertEqual(second.selectedPlace?.identifier, ProfilesColorsPage.identifier)
+        second.close()
+    }
+
     private func isShown(_ view: NSView) -> Bool {
         !view.isHiddenOrHasHiddenAncestor
     }

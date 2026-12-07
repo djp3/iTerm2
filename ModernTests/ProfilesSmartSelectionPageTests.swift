@@ -48,7 +48,8 @@ final class ProfilesSmartSelectionPageTests: XCTestCase {
         func settledHeight() -> CGFloat {
             SettingsPanes.turnRunLoop(until: { false }, maxTurns: 3)
             window.layoutIfNeeded()
-            return editor.frame.height
+            // Its own height, not the page's: the list fills the rest of the window.
+            return editor.minimumFillHeight
         }
         table.selectRowIndexes(IndexSet(integer: 0), byExtendingSelection: false)
         let selected = settledHeight()
@@ -89,7 +90,8 @@ final class ProfilesSmartSelectionPageTests: XCTestCase {
         // As tall as in the classic window's panel.
         let nib = SmartSelectionController(windowNibName: "SmartSelectionPanel")
         let classicTable = try XCTUnwrap(nib.window.flatMap { _ in nib.value(forKey: "tableView_") as? NSTableView })
-        XCTAssertEqual(tableFrame.height, classicTable.enclosingScrollView!.frame.height, accuracy: 0.5)
+        // At least as tall as in the classic window's panel, and taller to fill the window.
+        XCTAssertGreaterThan(tableFrame.height, classicTable.enclosingScrollView!.frame.height + 100)
         XCTAssertTrue(editor.smartSelectionController.hostWindow === window, "Its Actions sheet goes to the page's window")
         XCTAssertLessThanOrEqual(detailFrame.maxX, editor.bounds.maxX + 1, "The rule fits the page")
         XCTAssertLessThanOrEqual(tableFrame.maxX, editor.bounds.maxX + 1)

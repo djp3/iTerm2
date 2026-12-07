@@ -191,7 +191,12 @@ final class SettingsPageViewController: NSViewController {
         }
         if let filling, let fill = form.control(forNodeIdentifier: filling.identifier) {
             let height = fill.heightAnchor.constraint(equalToConstant: filling.minimum)
+            // Below a filling view's own least height (its constraints say so), not above it.
+            height.priority = .init(999)
             height.isActive = true
+            (fill as? SettingsFormFillingView)?.minimumFillHeightDidChange = { [weak self] in
+                self?.view.needsLayout = true
+            }
             fillHeight = (height, filling.minimum, fill)
             // The page is mostly a list with a scroll view of its own: the page doesn't scroll
             // too while it fits (the window keeps it tall enough; see requiredHeight).
@@ -259,13 +264,14 @@ final class SettingsPageViewController: NSViewController {
     /// The filling view gets what's left of the visible height after the page's other content,
     /// and at least its minimum (then the page scrolls).
     private func updateFillHeight() {
-        guard let (constraint, minimum, fill) = fillHeight, let document,
+        guard let (constraint, nodeMinimum, fill) = fillHeight, let document,
               let clip = (view as? NSScrollView)?.contentView, clip.bounds.height > 0 else {
             return
         }
         // The page's content is laid out after the scroll view it's in: measure it as it is now.
         // From its actual height: what it hosts may not let it be as short as asked.
         document.layoutSubtreeIfNeeded()
+        let minimum = max(nodeMinimum, (fill as? SettingsFormFillingView)?.minimumFillHeight ?? 0)
         let others = document.frame.height - fill.frame.height
         let required = ceil(others + minimum)
         if required != requiredHeight {
