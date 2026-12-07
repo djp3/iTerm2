@@ -170,7 +170,8 @@ final class SettingsProfileListViewController: NSViewController, ProfileListView
         // The window lines the field up with the sidebar's search field instead, when it can.
         barTop.priority = NSLayoutConstraint.Priority.defaultLow
         NSLayoutConstraint.activate([
-            view.widthAnchor.constraint(equalToConstant: Self.width),
+            // At least as wide as it was made; the Settings window's divider can widen it.
+            view.widthAnchor.constraint(greaterThanOrEqualToConstant: Self.width),
             barTop,
             bar.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: Self.inset),
             bar.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -Self.inset),

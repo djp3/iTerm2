@@ -4,8 +4,8 @@
 //
 //  Lays out a classic list-and-detail panel (made for a sheet) moved into a page of the new
 //  Settings window: the list across the top with its controls just under it, a divider, and the
-//  selected item's detail below. The sheet showed the list beside the detail, which a page is
-//  too narrow for.
+//  selected item's detail below. When the window is wide enough, the list and the detail go
+//  side by side instead, as in the sheet.
 //
 
 import AppKit
@@ -54,27 +54,47 @@ final class EmbeddedPanelLayout {
         content.addSubview(separator)
     }
 
-    /// The height of everything.
+    /// The height of everything: stacked, or side by side when the page is wide enough.
     var height: CGFloat {
-        listHeight + Self.barGap + barBounds.height + 2 * Self.separatorGap + 1 + detailHeight
+        let listAndBar = listHeight + Self.barGap + barBounds.height
+        if isSideBySide {
+            return max(listAndBar, detailHeight)
+        }
+        return listAndBar + 2 * Self.separatorGap + 1 + detailHeight
     }
+
+    /// From this width of the section's inside, the list and the detail go side by side, as in
+    /// the sheet the panel was made for.
+    static let sideBySideWidth: CGFloat = 700
+    /// The list's share of the width side by side, and its least.
+    private static let sideBySideListFraction: CGFloat = 0.4
+    private static let sideBySideListMinimumWidth: CGFloat = 280
+    /// Whether the last layout put them side by side.
+    private(set) var isSideBySide = false
 
     /// Places everything in `host`, whose bounds the panel's content fills.
     func layout(in host: NSView) {
         let width = host.bounds.width
-        let height = host.bounds.height
         // The page's section box: the list keeps the classic margin from its edges.
         var box = host.superview
         while let candidate = box, !(candidate is NSBox) {
             box = candidate.superview
         }
         var listX: CGFloat = 0
-        var listWidth = width
+        var innerWidth = width
         if let box {
             let leftInBox = host.convert(NSPoint.zero, to: box).x
             listX = Self.margin - leftInBox
-            listWidth = box.bounds.width - 2 * Self.margin
+            innerWidth = box.bounds.width - 2 * Self.margin
         }
+        isSideBySide = innerWidth >= Self.sideBySideWidth
+        // The height for this layout, not the host's: when the layout changes between stacked
+        // and side by side, the host's height follows a pass later, and laying out in the old
+        // height would squash the detail.
+        let height = self.height
+        let listWidth = isSideBySide
+            ? max(Self.sideBySideListMinimumWidth, floor(innerWidth * Self.sideBySideListFraction))
+            : innerWidth
         list.frame = NSRect(x: listX, y: height - listHeight, width: listWidth, height: listHeight)
 
         // The controls, just under the list. Those kept at the panel's right go at the list's.
@@ -87,6 +107,18 @@ final class EmbeddedPanelLayout {
             view.frame = frame.offsetBy(dx: shift, dy: dy)
         }
 
+        if isSideBySide {
+            // A line down between them, and the detail at the top of the right side.
+            let separatorX = list.frame.maxX + Self.separatorGap
+            separator.boxType = .separator
+            separator.frame = NSRect(x: separatorX, y: 0, width: 1, height: height)
+            let detailX = separatorX + 1 + Self.separatorGap
+            detail.frame = NSRect(x: detailX - detailInset,
+                                  y: height - detailHeight,
+                                  width: listX + innerWidth - detailX + 2 * detailInset,
+                                  height: detailHeight)
+            return
+        }
         let separatorY = barBounds.minY + dy - Self.separatorGap
         separator.frame = NSRect(x: listX, y: separatorY, width: listWidth, height: 1)
         detail.frame = NSRect(x: listX - detailInset,

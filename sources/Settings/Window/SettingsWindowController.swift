@@ -155,22 +155,21 @@ final class SettingsWindowController: NSWindowController {
         sidebarItem.minimumThickness = sidebarWidth
         sidebarItem.maximumThickness = sidebarWidth
         let contentItem = NSSplitViewItem(viewController: content)
+        // At least as wide as pages were made for; wider makes fields wider and wraps less.
         contentItem.minimumThickness = contentWidth
-        contentItem.maximumThickness = contentWidth
         split.addSplitViewItem(sidebarItem)
         split.addSplitViewItem(contentItem)
         window.contentViewController = split
-        // Fixed width, resizable height.
         let width = sidebarWidth + contentWidth
         window.setContentSize(NSSize(width: width, height: height))
         window.contentMinSize = NSSize(width: width, height: SettingsContentViewController.minimumContentHeight)
-        window.contentMaxSize = NSSize(width: width, height: .greatestFiniteMagnitude)
         window.center()
         if persistent {
             window.setFrameAutosaveName(kind.frameName)
-            // A frame saved when the window had another width keeps its place and height.
+            // A frame saved when the window was narrower (as it was once fixed) grows to the
+            // least width, keeping its place and height.
             let saved = window.contentRect(forFrameRect: window.frame)
-            if saved.width != width {
+            if saved.width < width {
                 DLog("Saved frame is \(saved.width) wide; using \(width)")
                 window.setContentSize(NSSize(width: width, height: saved.height))
             }
@@ -435,7 +434,9 @@ final class SettingsWindowController: NSWindowController {
         guard Self.allowsTitlebarAccessories else {
             return
         }
-        let vc = DonateViewController(maxTextWidth: Self.maxDonateTextWidth(windowWidth: window.frame.width,
+        // From the narrowest the window can be, since it can be made narrower than it is.
+        let narrowest = window.frameRect(forContentRect: NSRect(x: 0, y: 0, width: window.contentMinSize.width, height: 100)).width
+        let vc = DonateViewController(maxTextWidth: Self.maxDonateTextWidth(windowWidth: narrowest,
                                                                              title: window.title,
                                                                              paths: Self.titlePaths(in: tree),
                                                                              navigationWidth: navigationControl.fittingSize.width,
@@ -639,6 +640,10 @@ extension SettingsWindowController: NSToolbarDelegate {
 }
 
 extension SettingsWindowController: NSMenuItemValidation, NSWindowDelegate {
+    func windowDidEndLiveResize(_ notification: Notification) {
+        content.windowDidEndLiveResize()
+    }
+
     func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
         if menuItem.action == #selector(performFindPanelAction(_:)) {
             return canFocusSearchField(for: menuItem)
@@ -1864,7 +1869,25 @@ final class SettingsContentViewController: NSViewController {
             let separator = SettingsVerticalSeparator()
             separator.translatesAutoresizingMaskIntoConstraints = false
             separator.widthAnchor.constraint(equalToConstant: Self.separatorWidth).isActive = true
-            profileColumn.setViews([profileList.view, separator], in: .leading)
+            // Dragging it gives the list more room, or the page.
+            separator.willDrag = { [weak self] in
+                guard let self else {
+                    return
+                }
+                self.widthWhenDragStarted = self.profileColumn.frame.width
+            }
+            separator.didDrag = { [weak self] offset in
+                self?.resizeProfileColumn(offsetFromStart: offset)
+            }
+            separator.didFinishDragging = { [weak self] in
+                self?.saveProfileColumnWidth()
+            }
+            // The list takes the column's width, which the divider changes.
+            profileColumn.distribution = .fill
+            profileList.view.setContentHuggingPriority(.init(249), for: .horizontal)
+            separator.setContentHuggingPriority(.required, for: .horizontal)
+            profileColumn.addArrangedSubview(profileList.view)
+            profileColumn.addArrangedSubview(separator)
             profileList.didSelect = { [weak self] guid in
                 self?.profileDidChange(guid)
             }
@@ -1886,8 +1909,7 @@ final class SettingsContentViewController: NSViewController {
         pageAtLeadingEdge = pageArea.leadingAnchor.constraint(equalTo: view.leadingAnchor)
         NSLayoutConstraint.activate([
             profileColumn.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            // The list and its separator.
-            profileColumn.widthAnchor.constraint(equalToConstant: SettingsProfileListViewController.width + Self.separatorWidth),
+
             profileColumn.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
             profileColumn.bottomAnchor.constraint(equalTo: view.bottomAnchor),
             pageAtLeadingEdge!,
@@ -1897,7 +1919,57 @@ final class SettingsContentViewController: NSViewController {
             noProfile.centerXAnchor.constraint(equalTo: pageArea.centerXAnchor),
             noProfile.centerYAnchor.constraint(equalTo: pageArea.centerYAnchor),
         ])
+        // The list and its separator: as wide as it was made to be, or more, leaving room for a
+        // page at least as wide as profile pages were made to be. Only while it's shown.
+        profileColumnWidthAtMost = profileColumn.widthAnchor.constraint(lessThanOrEqualTo: view.widthAnchor,
+                                                                        constant: -SettingsWindowController.profilePageWidth)
         self.view = view
+    }
+
+    private var profileColumnWidthAtMost: NSLayoutConstraint?
+
+    /// The profile column's width constraints apply only while it's shown, so a hidden one
+    /// doesn't make the window wider.
+    private func setProfileColumnShown(_ shown: Bool) {
+        profileColumn.isHidden = !shown
+        profileColumnWidth.isActive = shown
+        profileColumnWidthAtMost?.isActive = shown
+    }
+
+    /// The profile list and its separator's least width (as it was made to be).
+    static let minimumProfileColumnWidth = SettingsProfileListViewController.width + separatorWidth
+    private static let profileColumnWidthKey = "NoSyncSettingsProfileListWidth"
+
+    /// The profile column's width, which dragging its separator changes.
+    private lazy var profileColumnWidth: NSLayoutConstraint = {
+        let saved = CGFloat(iTermUserDefaults.userDefaults().double(forKey: Self.profileColumnWidthKey))
+        let constraint = profileColumn.widthAnchor.constraint(equalToConstant: max(Self.minimumProfileColumnWidth, saved))
+        // The page keeps at least its own width, before the list gets what it asked for; and
+        // the list never makes the window wider or stops it getting narrower (window sizing
+        // wins above windowSizeStayPut).
+        constraint.priority = .init(NSLayoutConstraint.Priority.windowSizeStayPut.rawValue - 1)
+        return constraint
+    }()
+
+
+    /// The column's width when the divider's drag began.
+    private var widthWhenDragStarted: CGFloat?
+
+    /// From the width when the drag began, so the divider stays under the mouse, even after
+    /// going past either limit and back.
+    private func resizeProfileColumn(offsetFromStart offset: CGFloat) {
+        let start = widthWhenDragStarted ?? profileColumn.frame.width
+        let widest = view.bounds.width - SettingsWindowController.profilePageWidth
+        let width = min(max(Self.minimumProfileColumnWidth, start + offset),
+                        max(Self.minimumProfileColumnWidth, widest))
+        profileColumnWidth.constant = width
+    }
+
+    private func saveProfileColumnWidth() {
+        widthWhenDragStarted = nil
+        // What was asked for: the frame may not have caught up yet.
+        DLog("Profile list width \(profileColumnWidth.constant)")
+        iTermUserDefaults.userDefaults().set(Double(profileColumnWidth.constant), forKey: Self.profileColumnWidthKey)
     }
 
     /// A page asked to show a setting or node, perhaps on another page.
@@ -1987,7 +2059,7 @@ final class SettingsContentViewController: NSViewController {
         self.place = place
         if case .categories = place.content {
             isProfileScoped = false
-            profileColumn.isHidden = true
+            setProfileColumnShown(false)
             pageAtLeadingEdge?.isActive = true
             pageAfterProfiles?.isActive = false
             if let current {
@@ -2003,7 +2075,7 @@ final class SettingsContentViewController: NSViewController {
         }
         isProfileScoped = profileScoped
         let showsList = profileScoped && showsProfileList
-        profileColumn.isHidden = !showsList
+        setProfileColumnShown(showsList)
         pageAtLeadingEdge?.isActive = !showsList
         pageAfterProfiles?.isActive = showsList
         let next: NSViewController
@@ -2070,6 +2142,11 @@ final class SettingsContentViewController: NSViewController {
     /// The window's least height when it shows no page that needs more.
     static let minimumContentHeight: CGFloat = 300
 
+    /// After the user resized the window: what a list page needs may have changed with its width.
+    func windowDidEndLiveResize() {
+        updateMinimumHeight()
+    }
+
     private var minimumHeightUpdatePending = false
 
     /// A page that fills its height with a list doesn't scroll while it fits, so the window
@@ -2092,6 +2169,11 @@ final class SettingsContentViewController: NSViewController {
 
     private func applyMinimumHeight() {
         guard let window = view.window, let contentView = window.contentView else {
+            return
+        }
+        // Not while the user drags the window's edge: the height mustn't jump under them.
+        // (The window calls this again when the resize ends.)
+        guard !window.inLiveResize else {
             return
         }
         view.layoutSubtreeIfNeeded()
@@ -2208,9 +2290,60 @@ final class SettingsPlaceholderViewController: NSViewController {
 
 /// A vertical line the width of the view, in the system's separator color.
 final class SettingsVerticalSeparator: NSView {
+    /// With these, it's a divider that can be dragged sideways (by its line and a few points to
+    /// its left, which are inside its column), by this much from where the drag started.
+    var willDrag: (() -> Void)?
+    var didDrag: ((CGFloat) -> Void)?
+    var didFinishDragging: (() -> Void)?
+    private var dragStartX: CGFloat?
+
     override func draw(_ dirtyRect: NSRect) {
         NSColor.separatorColor.setFill()
         bounds.intersection(dirtyRect).fill(using: .sourceOver)
+    }
+
+    /// Wider than the line to grab: to its left, inside the column (the page is to its right).
+    private var grabRect: NSRect { NSRect(x: bounds.minX - 4, y: bounds.minY, width: bounds.width + 4, height: bounds.height) }
+
+    override func hitTest(_ point: NSPoint) -> NSView? {
+        guard didDrag != nil, let superview else {
+            return super.hitTest(point)
+        }
+        return grabRect.contains(convert(point, from: superview)) ? self : nil
+    }
+
+    override func resetCursorRects() {
+        if didDrag != nil {
+            addCursorRect(grabRect, cursor: .resizeLeftRight)
+        }
+    }
+
+    override func mouseDown(with event: NSEvent) {
+        guard didDrag != nil else {
+            super.mouseDown(with: event)
+            return
+        }
+        dragStartX = event.locationInWindow.x
+        willDrag?()
+        // Through the drag, wherever the pointer goes.
+        NSCursor.resizeLeftRight.push()
+    }
+
+    override func mouseDragged(with event: NSEvent) {
+        guard let dragStartX, let didDrag else {
+            return
+        }
+        didDrag(event.locationInWindow.x - dragStartX)
+    }
+
+    override func mouseUp(with event: NSEvent) {
+        guard dragStartX != nil else {
+            return
+        }
+        dragStartX = nil
+        NSCursor.pop()
+        didFinishDragging?()
+        window?.invalidateCursorRects(for: self)
     }
 }
 

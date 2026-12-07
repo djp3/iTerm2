@@ -95,6 +95,36 @@ final class ProfilesTriggersPageTests: XCTestCase {
         XCTAssertFalse(undoManager.canUndo, "Another profile's edits aren't undone here")
     }
 
+    /// In a wide window, the list and the selected trigger's editor go side by side, and the
+    /// page is shorter for it.
+    func testSideBySideWhenWide() throws {
+        let (controller, editor) = try show(makeModel())
+        let window = NSWindow(contentRect: NSRect(x: -10000, y: -10000, width: 514, height: 1400),
+                              styleMask: [.titled, .resizable], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        window.contentView = controller.view
+        window.layoutIfNeeded()
+        defer {
+            window.close()
+        }
+        let table = try XCTUnwrap(editor.triggerController?.tableView)
+        let list = try XCTUnwrap(table.enclosingScrollView)
+        func frame(_ view: NSView) -> NSRect {
+            view.convert(view.bounds, to: editor)
+        }
+        let stackedHeight = editor.frame.height
+        // The editor's container: a plain view, the panel's split view's right side.
+        let detail = try XCTUnwrap(list.superview?.subviews.first { type(of: $0) == NSView.self && !$0.isHidden })
+        XCTAssertLessThanOrEqual(frame(detail).maxY, frame(list).minY + 1, "Stacked: the editor is under the list")
+
+        window.setContentSize(NSSize(width: 1100, height: 1400))
+        window.layoutIfNeeded()
+        window.layoutIfNeeded()
+        XCTAssertLessThanOrEqual(frame(list).maxX, frame(detail).minX, "Side by side")
+        XCTAssertGreaterThan(frame(detail).maxY, frame(list).minY, "Beside the list, not under it")
+        XCTAssertLessThan(editor.frame.height, stackedHeight)
+    }
+
     /// The list, its controls just under it (with the panel's help button), a divider, and the
     /// selected trigger's editor.
     func testLayout() throws {

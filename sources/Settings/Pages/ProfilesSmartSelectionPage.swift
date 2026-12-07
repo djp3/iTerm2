@@ -239,6 +239,10 @@ final class SmartSelectionEditor: NSView, SettingsFormCustomView, SettingsFormSt
         }
         content.frame = bounds
         panelLayout?.layout(in: self)
+        // Side by side or stacked depends on the width.
+        if let panelLayout, heightConstraint.constant != panelLayout.height {
+            heightConstraint.constant = panelLayout.height
+        }
     }
 
     func refresh(in context: SettingsNodeContext, enabled: Bool) {

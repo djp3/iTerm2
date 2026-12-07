@@ -854,6 +854,55 @@ final class SettingsWindowTests: XCTestCase {
         XCTAssertEqual(controller.selectedPlace?.identifier, "a.b")
     }
 
+    /// The window can be made wider than pages were made for (not narrower), and the profile
+    /// list's divider can be dragged, within limits, and is remembered.
+    func testWiderWindowAndResizableProfileList() throws {
+        let key = "NoSyncSettingsProfileListWidth"
+        iTermUserDefaults.userDefaults().removeObject(forKey: key)
+        defer {
+            iTermUserDefaults.userDefaults().removeObject(forKey: key)
+        }
+        let controller = SettingsWindowController(tree: SettingsNavigation.tree, persistent: false,
+                                                  profileModel: SettingsTestPanel.makeProfileModel())
+        let window = try XCTUnwrap(controller.window)
+        controller.select(identifierPath: ["profiles", ProfilesGeneralPage.identifier])
+        window.layoutIfNeeded()
+        let minimumWidth = window.contentMinSize.width
+        let list = controller.content.profileList.view
+        let page = try XCTUnwrap(controller.content.shown).view
+        let pageWidth = page.frame.width
+        XCTAssertEqual(list.frame.width, SettingsProfileListViewController.width, accuracy: 1)
+
+        window.setContentSize(NSSize(width: minimumWidth + 300, height: 700))
+        window.layoutIfNeeded()
+        XCTAssertEqual(window.contentRect(forFrameRect: window.frame).width, minimumWidth + 300, accuracy: 1)
+        XCTAssertEqual(page.frame.width, pageWidth + 300, accuracy: 1, "The page gets the width")
+
+        func all(_ view: NSView) -> [NSView] {
+            view.subviews + view.subviews.flatMap(all)
+        }
+        let divider = try XCTUnwrap(all(controller.content.view).compactMap { $0 as? SettingsVerticalSeparator }.first)
+        divider.didDrag?(80)
+        divider.didFinishDragging?()
+        window.layoutIfNeeded()
+        XCTAssertEqual(list.frame.width, SettingsProfileListViewController.width + 80, accuracy: 1)
+        XCTAssertEqual(iTermUserDefaults.userDefaults().double(forKey: key),
+                       SettingsContentViewController.minimumProfileColumnWidth + 80, accuracy: 1)
+        // Never narrower than it was made, nor leaving the page narrower than it was made.
+        divider.didDrag?(-1000)
+        window.layoutIfNeeded()
+        XCTAssertEqual(list.frame.width, SettingsProfileListViewController.width, accuracy: 1)
+        divider.didDrag?(5000)
+        divider.didFinishDragging?()
+        window.layoutIfNeeded()
+        XCTAssertGreaterThanOrEqual(page.frame.width + 1, SettingsWindowController.profilePageWidth)
+        // A wide list doesn't stop the window getting narrow again: the list gives way.
+        window.setContentSize(NSSize(width: minimumWidth, height: 700))
+        window.layoutIfNeeded()
+        XCTAssertEqual(window.contentRect(forFrameRect: window.frame).width, minimumWidth, accuracy: 1)
+        XCTAssertGreaterThanOrEqual(page.frame.width + 1, SettingsWindowController.profilePageWidth)
+    }
+
     /// ⌘[ and ⌘] go back and forward, ahead of the main menu (whose items for them are about
     /// terminal windows).
     func testCommandBracketsGoBackAndForward() throws {

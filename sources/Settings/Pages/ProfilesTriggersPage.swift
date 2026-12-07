@@ -116,6 +116,10 @@ final class TriggersEditor: NSView, SettingsFormCustomView, SettingsFormStretchi
             adapt(content)
         }
         panelLayout?.layout(in: self)
+        // Side by side or stacked depends on the width.
+        if let panelLayout, heightConstraint.constant != panelLayout.height {
+            heightConstraint.constant = panelLayout.height
+        }
         // The note that nothing is selected, in the middle of the short space left for it,
         // wrapping if it must.
         if let note = controller?.value(forKey: "_noTriggerSelected") as? NSTextField, let detail = note.superview {
