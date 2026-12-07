@@ -2078,10 +2078,15 @@ final class SettingsFormTextField: NSTextField, NSTextFieldDelegate {
         guard bounds.width > 0 else {
             return NSSize(width: NSView.noIntrinsicMetric, height: oneLine)
         }
-        // Exactly that many lines, measured as the cell lays them out (so no sliver of the next
-        // line shows at the bottom).
-        cell.stringValue = Array(repeating: "X", count: Self.maximumLines).joined(separator: "\n")
-        let tallest = ceil(cell.cellSize(forBounds: NSRect(x: 0, y: 0, width: bounds.width, height: huge)).height)
+        // Exactly that many lines as the field editor lays them out, which is a little shorter
+        // than the cell does: measured from the cell, ten of the editor's lines left part of an
+        // eleventh showing while editing.
+        cell.stringValue = "X\nX"
+        let cellLine = ceil(cell.cellSize(forBounds: NSRect(x: 0, y: 0, width: huge, height: huge)).height) - oneLine
+        let font = self.font ?? .systemFont(ofSize: NSFont.systemFontSize)
+        let editorLine = (window?.fieldEditor(true, for: self) as? NSTextView)?.layoutManager?.defaultLineHeight(for: font)
+            ?? cellLine
+        let tallest = floor(oneLine - cellLine + editorLine * CGFloat(Self.maximumLines))
         // While editing, what's typed so far.
         cell.stringValue = currentEditor()?.string ?? stringValue
         let fits = ceil(cell.cellSize(forBounds: NSRect(x: 0, y: 0, width: bounds.width, height: huge)).height)
@@ -2100,6 +2105,15 @@ final class SettingsFormTextField: NSTextField, NSTextFieldDelegate {
         super.textDidChange(notification)
         if growsWithContent {
             invalidateIntrinsicContentSize()
+            // Once it has its new height, keep the insertion point in view (a paste of many lines
+            // otherwise leaves it scrolled to the middle).
+            DispatchQueue.main.async { [weak self] in
+                guard let editor = self?.currentEditor() as? NSTextView else {
+                    return
+                }
+                self?.superview?.layoutSubtreeIfNeeded()
+                editor.scrollRangeToVisible(editor.selectedRange())
+            }
         }
     }
 
