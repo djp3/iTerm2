@@ -339,6 +339,12 @@ enum BackgroundImageSettings {
             Int(iTermBackgroundImageSourceMode.folderRotation.rawValue)
     }
 
+    /// Whether an image or a folder has been chosen, whichever the source is. (With a folder
+    /// source and no folder, the image chosen before is still there to switch back to.)
+    static func hasImageOrFolder(in context: SettingsConditionContext) -> Bool {
+        [imagePath, folderPath].contains { (context.value(of: $0) as? String)?.isEmpty == false }
+    }
+
     /// The image's or folder's path, for the source chosen.
     static func path(in context: SettingsConditionContext) -> String? {
         context.value(of: usesFolder(in: context) ? folderPath : imagePath) as? String

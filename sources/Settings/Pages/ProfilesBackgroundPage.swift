@@ -76,9 +76,11 @@ final class ProfilesBackgroundPage: SettingsPage {
     private var backgroundImage: SettingsNode {
         let folder = SettingsCondition.setting(.backgroundImageSourceMode,
                                                .equals(Int(iTermBackgroundImageSourceMode.folderRotation.rawValue)))
-        let hasImage = SettingsCondition.custom(name: "has a background image",
+        // Either: choosing Folder Rotation with no folder yet mustn't leave Source disabled,
+        // with no way back to the image (as the classic window lets you).
+        let hasImage = SettingsCondition.custom(name: "has a background image or folder",
                                                 reads: Set(BackgroundImageSettings.edited)) { context in
-            BackgroundImageSettings.path(in: context)?.isEmpty == false
+            BackgroundImageSettings.hasImageOrFolder(in: context)
         }
         let minimumInterval = Int(iTermBackgroundImageRotationManager.minimumInterval)
         return .section(LocalizedStringResource("Settings.Profiles.Window.BackgroundImage",
