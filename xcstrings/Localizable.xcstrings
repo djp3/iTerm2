@@ -102054,266 +102054,266 @@
         }
       }
     },
-    "AdvancedSetting.debugShowPromptMarkRangesInLegacyRenderer" : {
-      "comment" : "Advanced setting: debugShowPromptMarkRangesInLegacyRenderer",
+    "AdvancedSetting.debugShowPromptMarkRangesInLegacyRenderer.WithPath" : {
+      "comment" : "Advanced setting: debugShowPromptMarkRangesInLegacyRenderer. The description is shown with the path in place of %@ (iTermSettingsPathReference): %@ is the path to a setting in Settings, such as “Settings › General › Performance › GPU rendering”, shown verbatim. Use words that take the grammatical case themselves so the path needn’t change form (as in German “unter „%@“” or Russian “в разделе «%@»”).",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "ca" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Depuració: ressalta els rangs d’indicador/ordre/exclosos de les marques d’indicador a la renderització heretada (sense GPU).\nSi està activat, el renderitzador heretat superposa un contorn blau al voltant del rang de l’indicador de cada marca d’indicador visible (OSC 133 A a B), un contorn verd al voltant del seu rang d’ordre (B a C) i un contorn vermell al voltant de cada subrang exclòs (prefixos PS2 i regions d’indicador dret registrades mitjançant OSC 133 k=). Desactiva el renderitzador Metal (Configuració > General > Màgia) per veure-ho. Pensat per al desenvolupament i els informes d’errors; deixa-ho desactivat en l’ús normal."
+            "value" : "Depuració: ressalta els rangs d’indicador/ordre/exclosos de les marques d’indicador a la renderització heretada (sense GPU).\nSi està activat, el renderitzador heretat superposa un contorn blau al voltant del rang de l’indicador de cada marca d’indicador visible (OSC 133 A a B), un contorn verd al voltant del seu rang d’ordre (B a C) i un contorn vermell al voltant de cada subrang exclòs (prefixos PS2 i regions d’indicador dret registrades mitjançant OSC 133 k=). Desactiva l’opció «%@» per veure-ho. Pensat per al desenvolupament i els informes d’errors; deixa-ho desactivat en l’ús normal."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ladění: zvýraznit rozsahy promptu/příkazu/vyloučené rozsahy značek výzvy ve starším (bez GPU) vykreslovacím modulu.\nPokud je zapnuto, starší vykreslovací modul překreslí modrý obrys kolem rozsahu výzvy každé viditelné značky výzvy (OSC 133 A až B), zelený obrys kolem jejího rozsahu příkazu (B až C) a červený obrys kolem každého vyloučeného podrozsahu (předpony PS2 a oblasti pravé výzvy zaznamenané přes OSC 133 k=). Pro zobrazení vypněte vykreslovací modul Metal („Nastavení > Obecné > Kouzla“). Určeno pro vývoj a hlášení chyb; při běžném používání ponechte vypnuto."
+            "value" : "Ladění: zvýraznit rozsahy promptu/příkazu/vyloučené rozsahy značek výzvy ve starším (bez GPU) vykreslovacím modulu.\nPokud je zapnuto, starší vykreslovací modul překreslí modrý obrys kolem rozsahu výzvy každé viditelné značky výzvy (OSC 133 A až B), zelený obrys kolem jejího rozsahu příkazu (B až C) a červený obrys kolem každého vyloučeného podrozsahu (předpony PS2 a oblasti pravé výzvy zaznamenané přes OSC 133 k=). Pro zobrazení vypněte volbu „%@“. Určeno pro vývoj a hlášení chyb; při běžném používání ponechte vypnuto."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fejlfinding: fremhæv områderne prompt/kommando/udeladt for promptmærker i den ældre (ikke-GPU) gengivelsesmotor.\nNår det er slået til, lægger den ældre gengivelsesmotor et blåt omrids omkring hvert synligt promptmærkes promptområde (OSC 133 A til B), et grønt omrids omkring dets kommandoområde (B til C) og et rødt omrids omkring hvert udeladt delområde (PS2-præfikser og højre promptområder registreret via OSC 133 k=). Slå Metal-gengivelsesmotoren fra (Indstillinger → Generelt → Magi) for at se det. Beregnet til udvikling og fejlrapporter; lad det stå slået fra ved normal brug."
+            "value" : "Fejlfinding: fremhæv områderne prompt/kommando/udeladt for promptmærker i den ældre (ikke-GPU) gengivelsesmotor.\nNår det er slået til, lægger den ældre gengivelsesmotor et blåt omrids omkring hvert synligt promptmærkes promptområde (OSC 133 A til B), et grønt omrids omkring dets kommandoområde (B til C) og et rødt omrids omkring hvert udeladt delområde (PS2-præfikser og højre promptområder registreret via OSC 133 k=). Slå “%@” fra for at se det. Beregnet til udvikling og fejlrapporter; lad det stå slået fra ved normal brug."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Debug: Prompt-, Befehls- und ausgeschlossene Bereiche von Prompt-Marken im klassischen (Nicht-GPU-)Renderer hervorheben.\nWenn aktiviert, überlagert der klassische Renderer jede sichtbare Prompt-Marke mit einer blauen Umrandung um ihren Prompt-Bereich (OSC 133 A bis B), einer grünen Umrandung um ihren Befehlsbereich (B bis C) und einer roten Umrandung um jeden ausgeschlossenen Teilbereich (PS2-Präfixe und über OSC 133 k= erfasste Rechts-Prompt-Bereiche). Deaktivieren Sie den Metal-Renderer (Einstellungen → Allgemein → Magic), um dies zu sehen. Für Entwicklung und Fehlerberichte gedacht; im normalen Gebrauch deaktiviert lassen."
+            "value" : "Debug: Prompt-, Befehls- und ausgeschlossene Bereiche von Prompt-Marken im klassischen (Nicht-GPU-)Renderer hervorheben.\nWenn aktiviert, überlagert der klassische Renderer jede sichtbare Prompt-Marke mit einer blauen Umrandung um ihren Prompt-Bereich (OSC 133 A bis B), einer grünen Umrandung um ihren Befehlsbereich (B bis C) und einer roten Umrandung um jeden ausgeschlossenen Teilbereich (PS2-Präfixe und über OSC 133 k= erfasste Rechts-Prompt-Bereiche). Deaktivieren Sie die Einstellung „%@“, um dies zu sehen. Für Entwicklung und Fehlerberichte gedacht; im normalen Gebrauch deaktiviert lassen."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Εκσφαλμάτωση: επισήμανση των περιοχών προτροπής/εντολής/εξαιρούμενων των σημαδιών γραμμής προτροπής στον παλαιού τύπου μηχανισμό απόδοσης (χωρίς GPU).\nΌταν είναι ενεργό, ο παλαιού τύπου μηχανισμός απόδοσης επικαλύπτει ένα μπλε περίγραμμα γύρω από την περιοχή προτροπής κάθε ορατού σημαδιού γραμμής προτροπής (OSC 133 A έως B), ένα πράσινο περίγραμμα γύρω από την περιοχή εντολής του (B έως C) και ένα κόκκινο περίγραμμα γύρω από κάθε εξαιρούμενη υποπεριοχή (προθέματα PS2 και περιοχές δεξιάς γραμμής προτροπής που καταγράφονται μέσω OSC 133 k=). Απενεργοποιήστε την «Απόδοση με GPU» («Ρυθμίσεις» > «Γενικά» > «Μαγεία») για να το δείτε. Προορίζεται για ανάπτυξη και αναφορές σφαλμάτων· αφήστε το απενεργοποιημένο στην κανονική χρήση."
+            "value" : "Εκσφαλμάτωση: επισήμανση των περιοχών προτροπής/εντολής/εξαιρούμενων των σημαδιών γραμμής προτροπής στον παλαιού τύπου μηχανισμό απόδοσης (χωρίς GPU).\nΌταν είναι ενεργό, ο παλαιού τύπου μηχανισμός απόδοσης επικαλύπτει ένα μπλε περίγραμμα γύρω από την περιοχή προτροπής κάθε ορατού σημαδιού γραμμής προτροπής (OSC 133 A έως B), ένα πράσινο περίγραμμα γύρω από την περιοχή εντολής του (B έως C) και ένα κόκκινο περίγραμμα γύρω από κάθε εξαιρούμενη υποπεριοχή (προθέματα PS2 και περιοχές δεξιάς γραμμής προτροπής που καταγράφονται μέσω OSC 133 k=). Απενεργοποιήστε τη ρύθμιση «%@» για να το δείτε. Προορίζεται για ανάπτυξη και αναφορές σφαλμάτων· αφήστε το απενεργοποιημένο στην κανονική χρήση."
           }
         },
         "en" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "Debug: highlight prompt mark prompt/command/excluded ranges in the legacy (non-GPU) renderer.\nWhen enabled, the legacy renderer overlays a blue outline around each visible prompt mark’s prompt range (OSC 133 A to B), a green outline around its command range (B to C), and a red outline around each excluded subrange (PS2 prefixes and right-prompt regions recorded via OSC 133 k=). Disable the Metal renderer (Settings → General → Magic) to see this. Intended for development and bug reports; leave off in normal use."
+            "state" : "translated",
+            "value" : "Debug: highlight prompt mark prompt/command/excluded ranges in the legacy (non-GPU) renderer.\nWhen enabled, the legacy renderer overlays a blue outline around each visible prompt mark’s prompt range (OSC 133 A to B), a green outline around its command range (B to C), and a red outline around each excluded subrange (PS2 prefixes and right-prompt regions recorded via OSC 133 k=). Turn off “%@” to see this. Intended for development and bug reports; leave off in normal use."
           }
         },
         "en-AU" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Debug: highlight prompt mark prompt/command/excluded ranges in the legacy (non-GPU) renderer.\nWhen enabled, the legacy renderer overlays a blue outline around each visible prompt mark’s prompt range (OSC 133 A to B), a green outline around its command range (B to C), and a red outline around each excluded subrange (PS2 prefixes and right-prompt regions recorded via OSC 133 k=). Disable the Metal renderer (Settings → General → Magic) to see this. Intended for development and bug reports; leave off in normal use."
+            "value" : "Debug: highlight prompt mark prompt/command/excluded ranges in the legacy (non-GPU) renderer.\nWhen enabled, the legacy renderer overlays a blue outline around each visible prompt mark’s prompt range (OSC 133 A to B), a green outline around its command range (B to C), and a red outline around each excluded subrange (PS2 prefixes and right-prompt regions recorded via OSC 133 k=). Turn off “%@” to see this. Intended for development and bug reports; leave off in normal use."
           }
         },
         "en-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Debug: highlight prompt mark prompt/command/excluded ranges in the legacy (non-GPU) renderer.\nWhen enabled, the legacy renderer overlays a blue outline around each visible prompt mark’s prompt range (OSC 133 A to B), a green outline around its command range (B to C), and a red outline around each excluded subrange (PS2 prefixes and right-prompt regions recorded via OSC 133 k=). Disable the Metal renderer (Settings → General → Magic) to see this. Intended for development and bug reports; leave off in normal use."
+            "value" : "Debug: highlight prompt mark prompt/command/excluded ranges in the legacy (non-GPU) renderer.\nWhen enabled, the legacy renderer overlays a blue outline around each visible prompt mark’s prompt range (OSC 133 A to B), a green outline around its command range (B to C), and a red outline around each excluded subrange (PS2 prefixes and right-prompt regions recorded via OSC 133 k=). Turn off “%@” to see this. Intended for development and bug reports; leave off in normal use."
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Debug: highlight prompt mark prompt/command/excluded ranges in the legacy (non-GPU) renderer.\nWhen enabled, the legacy renderer overlays a blue outline around each visible prompt mark’s prompt range (OSC 133 A to B), a green outline around its command range (B to C), and a red outline around each excluded subrange (PS2 prefixes and right-prompt regions recorded via OSC 133 k=). Disable the Metal renderer (Settings → General → Magic) to see this. Intended for development and bug reports; leave off in normal use."
+            "value" : "Debug: highlight prompt mark prompt/command/excluded ranges in the legacy (non-GPU) renderer.\nWhen enabled, the legacy renderer overlays a blue outline around each visible prompt mark’s prompt range (OSC 133 A to B), a green outline around its command range (B to C), and a red outline around each excluded subrange (PS2 prefixes and right-prompt regions recorded via OSC 133 k=). Turn off “%@” to see this. Intended for development and bug reports; leave off in normal use."
           }
         },
         "en-IN" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Debug: highlight prompt mark prompt/command/excluded ranges in the legacy (non-GPU) renderer.\nWhen enabled, the legacy renderer overlays a blue outline around each visible prompt mark’s prompt range (OSC 133 A to B), a green outline around its command range (B to C), and a red outline around each excluded subrange (PS2 prefixes and right-prompt regions recorded via OSC 133 k=). Disable the Metal renderer (Settings → General → Magic) to see this. Intended for development and bug reports; leave off in normal use."
+            "value" : "Debug: highlight prompt mark prompt/command/excluded ranges in the legacy (non-GPU) renderer.\nWhen enabled, the legacy renderer overlays a blue outline around each visible prompt mark’s prompt range (OSC 133 A to B), a green outline around its command range (B to C), and a red outline around each excluded subrange (PS2 prefixes and right-prompt regions recorded via OSC 133 k=). Turn off “%@” to see this. Intended for development and bug reports; leave off in normal use."
           }
         },
         "en-PH" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Debug: highlight prompt mark prompt/command/excluded ranges in the legacy (non-GPU) renderer.\nWhen enabled, the legacy renderer overlays a blue outline around each visible prompt mark’s prompt range (OSC 133 A to B), a green outline around its command range (B to C), and a red outline around each excluded subrange (PS2 prefixes and right-prompt regions recorded via OSC 133 k=). Disable the Metal renderer (Settings → General → Magic) to see this. Intended for development and bug reports; leave off in normal use."
+            "value" : "Debug: highlight prompt mark prompt/command/excluded ranges in the legacy (non-GPU) renderer.\nWhen enabled, the legacy renderer overlays a blue outline around each visible prompt mark’s prompt range (OSC 133 A to B), a green outline around its command range (B to C), and a red outline around each excluded subrange (PS2 prefixes and right-prompt regions recorded via OSC 133 k=). Turn off “%@” to see this. Intended for development and bug reports; leave off in normal use."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Depuración: resalta los rangos de prompt/comando/excluidos de las marcas de prompt en el renderizador heredado (sin GPU).\nSi se activa, el renderizador heredado superpone un contorno azul alrededor del rango del prompt de cada marca de prompt visible (OSC 133 A a B), un contorno verde alrededor de su rango de comando (B a C) y un contorno rojo alrededor de cada subrango excluido (prefijos PS2 y regiones de prompt derecho registradas mediante OSC 133 k=). Desactiva el renderizador Metal (Ajustes → General → Magia) para verlo. Pensado para desarrollo e informes de errores; déjalo desactivado en el uso normal."
+            "value" : "Depuración: resalta los rangos de prompt/comando/excluidos de las marcas de prompt en el renderizador heredado (sin GPU).\nSi se activa, el renderizador heredado superpone un contorno azul alrededor del rango del prompt de cada marca de prompt visible (OSC 133 A a B), un contorno verde alrededor de su rango de comando (B a C) y un contorno rojo alrededor de cada subrango excluido (prefijos PS2 y regiones de prompt derecho registradas mediante OSC 133 k=). Desactiva la opción “%@” para verlo. Pensado para desarrollo e informes de errores; déjalo desactivado en el uso normal."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Depuración: resalta los rangos de prompt/comando/excluidos de las marcas de prompt en el renderizador heredado (sin GPU).\nSi se activa, el renderizador heredado superpone un contorno azul alrededor del rango del prompt de cada marca de prompt visible (OSC 133 A a B), un contorno verde alrededor de su rango de comando (B a C) y un contorno rojo alrededor de cada subrango excluido (prefijos PS2 y regiones de prompt derecho registradas mediante OSC 133 k=). Desactiva el renderizador Metal (Configuración → General → Magia) para verlo. Pensado para desarrollo e reportes de errores; déjalo desactivado en el uso normal."
+            "value" : "Depuración: resalta los rangos de prompt/comando/excluidos de las marcas de prompt en el renderizador heredado (sin GPU).\nSi se activa, el renderizador heredado superpone un contorno azul alrededor del rango del prompt de cada marca de prompt visible (OSC 133 A a B), un contorno verde alrededor de su rango de comando (B a C) y un contorno rojo alrededor de cada subrango excluido (prefijos PS2 y regiones de prompt derecho registradas mediante OSC 133 k=). Desactiva la opción “%@” para verlo. Pensado para desarrollo e reportes de errores; déjalo desactivado en el uso normal."
           }
         },
         "es-US" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Depuración: resalta los rangos de prompt/comando/excluidos de las marcas de prompt en el renderizador heredado (sin GPU).\nSi se activa, el renderizador heredado superpone un contorno azul alrededor del rango del prompt de cada marca de prompt visible (OSC 133 A a B), un contorno verde alrededor de su rango de comando (B a C) y un contorno rojo alrededor de cada subrango excluido (prefijos PS2 y regiones de prompt derecho registradas mediante OSC 133 k=). Desactiva el renderizador Metal (Configuración → General → Magia) para verlo. Pensado para desarrollo e reportes de errores; déjalo desactivado en el uso normal."
+            "value" : "Depuración: resalta los rangos de prompt/comando/excluidos de las marcas de prompt en el renderizador heredado (sin GPU).\nSi se activa, el renderizador heredado superpone un contorno azul alrededor del rango del prompt de cada marca de prompt visible (OSC 133 A a B), un contorno verde alrededor de su rango de comando (B a C) y un contorno rojo alrededor de cada subrango excluido (prefijos PS2 y regiones de prompt derecho registradas mediante OSC 133 k=). Desactiva la opción “%@” para verlo. Pensado para desarrollo e reportes de errores; déjalo desactivado en el uso normal."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vianmääritys: korosta kehotemerkin kehote-, komento- ja poissuljetut alueet vanhassa (ei-GPU) renderöijässä.\nKun tämä on käytössä, vanha renderöijä piirtää sinisen ääriviivan jokaisen näkyvän kehotemerkin kehotealueen ympärille (OSC 133 A–B), vihreän ääriviivan sen komentoalueen ympärille (B–C) ja punaisen ääriviivan jokaisen poissuljetun osa-alueen ympärille (PS2-etuliitteet ja oikeanpuoleiset kehotealueet, jotka on tallennettu OSC 133 k= -sarjalla). Poista Metal-renderöijä käytöstä (Asetukset → Yleiset → Taikuus) nähdäksesi tämän. Tarkoitettu kehitykseen ja virheraportteihin; jätä pois päältä normaalikäytössä."
+            "value" : "Vianmääritys: korosta kehotemerkin kehote-, komento- ja poissuljetut alueet vanhassa (ei-GPU) renderöijässä.\nKun tämä on käytössä, vanha renderöijä piirtää sinisen ääriviivan jokaisen näkyvän kehotemerkin kehotealueen ympärille (OSC 133 A–B), vihreän ääriviivan sen komentoalueen ympärille (B–C) ja punaisen ääriviivan jokaisen poissuljetun osa-alueen ympärille (PS2-etuliitteet ja oikeanpuoleiset kehotealueet, jotka on tallennettu OSC 133 k= -sarjalla). Poista asetus ”%@” käytöstä nähdäksesi tämän. Tarkoitettu kehitykseen ja virheraportteihin; jätä pois päältä normaalikäytössä."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Débogage : mettre en évidence les plages invite/commande/exclues des marques d’invite dans le moteur de rendu hérité (non GPU).\nSi cette option est activée, le moteur de rendu hérité superpose un contour bleu à la plage d’invite de chaque marque d’invite visible (OSC 133 A à B), un contour vert à sa plage de commande (B à C) et un contour rouge à chaque sous-plage exclue (préfixes PS2 et zones d’invite à droite enregistrés via OSC 133 k=). Désactivez le moteur de rendu Metal (Réglages > Général > Magie) pour le voir. Destiné au développement et aux rapports de bug ; laissez désactivé en usage normal."
+            "value" : "Débogage : mettre en évidence les plages invite/commande/exclues des marques d’invite dans le moteur de rendu hérité (non GPU).\nSi cette option est activée, le moteur de rendu hérité superpose un contour bleu à la plage d’invite de chaque marque d’invite visible (OSC 133 A à B), un contour vert à sa plage de commande (B à C) et un contour rouge à chaque sous-plage exclue (préfixes PS2 et zones d’invite à droite enregistrés via OSC 133 k=). Désactivez l’option « %@ » pour le voir. Destiné au développement et aux rapports de bug ; laissez désactivé en usage normal."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Débogage : mettre en évidence les plages invite/commande/exclues des marques d’invite dans le moteur de rendu hérité (non GPU).\nSi cette option est activée, le moteur de rendu hérité superpose un contour bleu à la plage d’invite de chaque marque d’invite visible (OSC 133 A à B), un contour vert à sa plage de commande (B à C) et un contour rouge à chaque sous-plage exclue (préfixes PS2 et zones d’invite à droite enregistrés via OSC 133 k=). Désactivez le moteur de rendu Metal (Réglages > Général > Magie) pour le voir. Destiné au développement et aux rapports de bug; laissez désactivé en usage normal."
+            "value" : "Débogage : mettre en évidence les plages invite/commande/exclues des marques d’invite dans le moteur de rendu hérité (non GPU).\nSi cette option est activée, le moteur de rendu hérité superpose un contour bleu à la plage d’invite de chaque marque d’invite visible (OSC 133 A à B), un contour vert à sa plage de commande (B à C) et un contour rouge à chaque sous-plage exclue (préfixes PS2 et zones d’invite à droite enregistrés via OSC 133 k=). Désactivez l’option « %@ » pour le voir. Destiné au développement et aux rapports de bug; laissez désactivé en usage normal."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "डीबग : लेगेसी (गैर-GPU) रेंडरर में प्रॉम्प्ट मार्क की प्रॉम्प्ट/कमांड/बहिष्कृत रेंज हाइलाइट करें।\nसक्षम होने पर लेगेसी रेंडरर हर दिखाई दे रहे प्रॉम्प्ट मार्क की प्रॉम्प्ट रेंज (OSC 133 A से B) के चारों ओर नीली रूपरेखा, उसकी कमांड रेंज (B से C) के चारों ओर हरी रूपरेखा और हर बहिष्कृत उप-रेंज (OSC 133 k= से दर्ज PS2 प्रीफ़िक्स और राइट-प्रॉम्प्ट क्षेत्र) के चारों ओर लाल रूपरेखा बनाता है। इसे देखने के लिए Metal रेंडरर अक्षम करें (सेटिंग → सामान्य → मैजिक)। विकास और बग रिपोर्ट के लिए; सामान्य उपयोग में बंद रखें।"
+            "value" : "डीबग : लेगेसी (गैर-GPU) रेंडरर में प्रॉम्प्ट मार्क की प्रॉम्प्ट/कमांड/बहिष्कृत रेंज हाइलाइट करें।\nसक्षम होने पर लेगेसी रेंडरर हर दिखाई दे रहे प्रॉम्प्ट मार्क की प्रॉम्प्ट रेंज (OSC 133 A से B) के चारों ओर नीली रूपरेखा, उसकी कमांड रेंज (B से C) के चारों ओर हरी रूपरेखा और हर बहिष्कृत उप-रेंज (OSC 133 k= से दर्ज PS2 प्रीफ़िक्स और राइट-प्रॉम्प्ट क्षेत्र) के चारों ओर लाल रूपरेखा बनाता है। इसे देखने के लिए “%@” बंद करें। विकास और बग रिपोर्ट के लिए; सामान्य उपयोग में बंद रखें।"
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Uklanjanje grešaka: istakni raspone odzivnika/naredbe/isključene raspone oznaka odzivnika u starijem (ne-GPU) alatu za renderiranje.\nKada je omogućeno, stariji alat za renderiranje iscrtava plavi obrub oko raspona odzivnika svake vidljive oznake odzivnika (OSC 133 A do B), zeleni obrub oko raspona naredbe (B do C) i crveni obrub oko svakog isključenog podraspona (PS2 prefiksi i područja desnog odzivnika zabilježena putem OSC 133 k=). Onemogućite Metal alat za renderiranje (Postavke > Općenito > Magija) da biste to vidjeli. Namijenjeno razvoju i izvješćima o greškama; u uobičajenoj upotrebi ostavite isključeno."
+            "value" : "Uklanjanje grešaka: istakni raspone odzivnika/naredbe/isključene raspone oznaka odzivnika u starijem (ne-GPU) alatu za renderiranje.\nKada je omogućeno, stariji alat za renderiranje iscrtava plavi obrub oko raspona odzivnika svake vidljive oznake odzivnika (OSC 133 A do B), zeleni obrub oko raspona naredbe (B do C) i crveni obrub oko svakog isključenog podraspona (PS2 prefiksi i područja desnog odzivnika zabilježena putem OSC 133 k=). Isključite postavku „%@” da biste to vidjeli. Namijenjeno razvoju i izvješćima o greškama; u uobičajenoj upotrebi ostavite isključeno."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hibakeresés: a prompt-/parancs-/kizárt tartományok kiemelése a prompt jelölőkben a régi (nem GPU-s) renderelőben.\nBekapcsolva a régi renderelő kék körvonalat rajzol minden látható promptjelölő prompttartománya (OSC 133 A–B) köré, zöld körvonalat a parancstartománya (B–C) köré, és pirosat minden kizárt résztartomány köré (PS2 előtagok és jobb oldali promptrégiók, amelyeket az OSC 133 k= rögzít). Ennek megtekintéséhez kapcsolja ki a Metal renderelőt („Beállítások > Általános > Varázslat”). Fejlesztéshez és hibajelentésekhez szolgál; normál használat közben hagyja kikapcsolva."
+            "value" : "Hibakeresés: a prompt-/parancs-/kizárt tartományok kiemelése a prompt jelölőkben a régi (nem GPU-s) renderelőben.\nBekapcsolva a régi renderelő kék körvonalat rajzol minden látható promptjelölő prompttartománya (OSC 133 A–B) köré, zöld körvonalat a parancstartománya (B–C) köré, és pirosat minden kizárt résztartomány köré (PS2 előtagok és jobb oldali promptrégiók, amelyeket az OSC 133 k= rögzít). Ennek megtekintéséhez kapcsolja ki ezt a beállítást: „%@”. Fejlesztéshez és hibajelentésekhez szolgál; normál használat közben hagyja kikapcsolva."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Debug: sorot rentang prompt/perintah/yang dikecualikan pada tanda prompt di perender lama (non-GPU).\nJika diaktifkan, perender lama menempatkan kontur biru di sekitar rentang prompt setiap tanda prompt yang terlihat (OSC 133 A sampai B), kontur hijau di sekitar rentang perintahnya (B sampai C), dan kontur merah di sekitar setiap subrentang yang dikecualikan (awalan PS2 dan wilayah prompt kanan yang dicatat melalui OSC 133 k=). Nonaktifkan perender Metal (Pengaturan > Umum > Ajaib) untuk melihatnya. Ditujukan untuk pengembangan dan laporan bug; biarkan nonaktif dalam penggunaan normal."
+            "value" : "Debug: sorot rentang prompt/perintah/yang dikecualikan pada tanda prompt di perender lama (non-GPU).\nJika diaktifkan, perender lama menempatkan kontur biru di sekitar rentang prompt setiap tanda prompt yang terlihat (OSC 133 A sampai B), kontur hijau di sekitar rentang perintahnya (B sampai C), dan kontur merah di sekitar setiap subrentang yang dikecualikan (awalan PS2 dan wilayah prompt kanan yang dicatat melalui OSC 133 k=). Nonaktifkan “%@” untuk melihatnya. Ditujukan untuk pengembangan dan laporan bug; biarkan nonaktif dalam penggunaan normal."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Debug: evidenzia gli intervalli prompt/comando/esclusi dei contrassegni di prompt nel renderer legacy (non GPU).\nSe abilitato, il renderer legacy sovrappone un contorno blu all’intervallo del prompt di ogni contrassegno di prompt visibile (OSC 133 da A a B), un contorno verde al suo intervallo di comando (da B a C) e un contorno rosso a ogni sotto-intervallo escluso (prefissi PS2 e aree del prompt destro registrate tramite OSC 133 k=). Disabilita il renderer Metal (Impostazioni → Generali → Magia) per vederlo. Pensato per lo sviluppo e le segnalazioni di bug; lascialo disattivato nell’uso normale."
+            "value" : "Debug: evidenzia gli intervalli prompt/comando/esclusi dei contrassegni di prompt nel renderer legacy (non GPU).\nSe abilitato, il renderer legacy sovrappone un contorno blu all’intervallo del prompt di ogni contrassegno di prompt visibile (OSC 133 da A a B), un contorno verde al suo intervallo di comando (da B a C) e un contorno rosso a ogni sotto-intervallo escluso (prefissi PS2 e aree del prompt destro registrate tramite OSC 133 k=). Disabilita l’opzione “%@” per vederlo. Pensato per lo sviluppo e le segnalazioni di bug; lascialo disattivato nell’uso normale."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "デバッグ: レガシー (非 GPU) レンダラーで、プロンプトマークのプロンプト/コマンド/除外範囲を強調表示します。\n有効にすると、レガシーレンダラーは、表示されている各プロンプトマークのプロンプト範囲 (OSC 133 A から B) の周囲に青い輪郭線を、コマンド範囲 (B から C) の周囲に緑の輪郭線を、除外されたサブ範囲 (PS2 プレフィックスと OSC 133 k= で記録された右プロンプト領域) の周囲に赤い輪郭線を重ねて表示します。これを確認するには Metal レンダラー (設定 → 一般 → Magic) を無効にしてください。開発とバグレポートを目的としており、通常の使用ではオフのままにしてください。"
+            "value" : "デバッグ: レガシー (非 GPU) レンダラーで、プロンプトマークのプロンプト/コマンド/除外範囲を強調表示します。\n有効にすると、レガシーレンダラーは、表示されている各プロンプトマークのプロンプト範囲 (OSC 133 A から B) の周囲に青い輪郭線を、コマンド範囲 (B から C) の周囲に緑の輪郭線を、除外されたサブ範囲 (PS2 プレフィックスと OSC 133 k= で記録された右プロンプト領域) の周囲に赤い輪郭線を重ねて表示します。これを確認するには「%@」をオフにしてください。開発とバグレポートを目的としており、通常の使用ではオフのままにしてください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "디버그: 레거시(비GPU) 렌더러에서 프롬프트 마크의 프롬프트/명령/제외 범위 하이라이트\n켜면 레거시 렌더러가 보이는 각 프롬프트 마크의 프롬프트 범위(OSC 133 A~B)에 파란색 윤곽선, 명령 범위(B~C)에 녹색 윤곽선, 제외된 각 하위 범위(OSC 133 k=로 기록된 PS2 접두사 및 오른쪽 프롬프트 영역)에 빨간색 윤곽선을 겹쳐 그립니다. 이를 보려면 Metal 렌더러를 끄십시오(설정 → 일반 → 매직). 개발 및 버그 보고용이므로 평소에는 꺼 두십시오."
+            "value" : "디버그: 레거시(비GPU) 렌더러에서 프롬프트 마크의 프롬프트/명령/제외 범위 하이라이트\n켜면 레거시 렌더러가 보이는 각 프롬프트 마크의 프롬프트 범위(OSC 133 A~B)에 파란색 윤곽선, 명령 범위(B~C)에 녹색 윤곽선, 제외된 각 하위 범위(OSC 133 k=로 기록된 PS2 접두사 및 오른쪽 프롬프트 영역)에 빨간색 윤곽선을 겹쳐 그립니다. 이를 보려면 ‘%@’ 설정을 끄십시오. 개발 및 버그 보고용이므로 평소에는 꺼 두십시오."
           }
         },
         "ms" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nyahpepijat: serlahkan julat gesaan/perintah/dikecualikan tanda gesaan dalam pemapar warisan (bukan GPU).\nApabila didayakan, pemapar warisan melapisi garis tepi biru di sekeliling julat gesaan setiap tanda gesaan yang kelihatan (OSC 133 A hingga B), garis tepi hijau di sekeliling julat perintahnya (B hingga C), dan garis tepi merah di sekeliling setiap subjulat yang dikecualikan (awalan PS2 dan kawasan gesaan kanan yang direkodkan melalui OSC 133 k=). Nyahdayakan pemapar Metal (Seting → Umum → Ajaib) untuk melihat ini. Bertujuan untuk pembangunan dan laporan pepijat; biarkan mati dalam penggunaan biasa."
+            "value" : "Nyahpepijat: serlahkan julat gesaan/perintah/dikecualikan tanda gesaan dalam pemapar warisan (bukan GPU).\nApabila didayakan, pemapar warisan melapisi garis tepi biru di sekeliling julat gesaan setiap tanda gesaan yang kelihatan (OSC 133 A hingga B), garis tepi hijau di sekeliling julat perintahnya (B hingga C), dan garis tepi merah di sekeliling setiap subjulat yang dikecualikan (awalan PS2 dan kawasan gesaan kanan yang direkodkan melalui OSC 133 k=). Nyahdayakan “%@” untuk melihat ini. Bertujuan untuk pembangunan dan laporan pepijat; biarkan mati dalam penggunaan biasa."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Feilsøking: uthev områdene for ledetekst/kommando/ekskluderte områder i ledetekstmerker i den eldre (ikke-GPU) gjengiveren.\nNår dette er aktivert, tegner den eldre gjengiveren et blått omriss rundt ledetekstområdet til hvert synlige ledetekstmerke (OSC 133 A til B), et grønt omriss rundt kommandoområdet (B til C) og et rødt omriss rundt hvert ekskludert delområde (PS2-prefikser og høyre ledetekstområder registrert via OSC 133 k=). Deaktiver Metal-gjengiveren («Innstillinger > Generelt > Magi») for å se dette. Beregnet på utvikling og feilrapporter. La det være av ved vanlig bruk."
+            "value" : "Feilsøking: uthev områdene for ledetekst/kommando/ekskluderte områder i ledetekstmerker i den eldre (ikke-GPU) gjengiveren.\nNår dette er aktivert, tegner den eldre gjengiveren et blått omriss rundt ledetekstområdet til hvert synlige ledetekstmerke (OSC 133 A til B), et grønt omriss rundt kommandoområdet (B til C) og et rødt omriss rundt hvert ekskludert delområde (PS2-prefikser og høyre ledetekstområder registrert via OSC 133 k=). Slå av «%@» for å se dette. Beregnet på utvikling og feilrapporter. La det være av ved vanlig bruk."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Debug: markeer de bereiken voor prompt/commando/uitgesloten van promptmarkeringen in de verouderde weergavemodule (zonder GPU).\nAls dit is ingeschakeld, tekent de verouderde weergavemodule een blauwe omlijning rond het promptbereik van elke zichtbare promptmarkering (OSC 133 A tot B), een groene omlijning rond het commandobereik (B tot C) en een rode omlijning rond elk uitgesloten subbereik (PS2-prefixen en rechterpromptgebieden die via OSC 133 k= zijn vastgelegd). Schakel de Metal-weergavemodule uit (Instellingen → Algemeen → Magie) om dit te zien. Bedoeld voor ontwikkeling en bugrapporten; laat het uit bij normaal gebruik."
+            "value" : "Debug: markeer de bereiken voor prompt/commando/uitgesloten van promptmarkeringen in de verouderde weergavemodule (zonder GPU).\nAls dit is ingeschakeld, tekent de verouderde weergavemodule een blauwe omlijning rond het promptbereik van elke zichtbare promptmarkering (OSC 133 A tot B), een groene omlijning rond het commandobereik (B tot C) en een rode omlijning rond elk uitgesloten subbereik (PS2-prefixen en rechterpromptgebieden die via OSC 133 k= zijn vastgelegd). Schakel “%@” uit om dit te zien. Bedoeld voor ontwikkeling en bugrapporten; laat het uit bij normaal gebruik."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Debugowanie: podświetlaj zakresy znacznika znaku zachęty (znak zachęty/polecenie/wykluczone) w starszym (niekorzystającym z GPU) mechanizmie renderowania.\nPo włączeniu starszy mechanizm renderowania nakłada niebieski obrys wokół zakresu znaku zachęty każdego widocznego znacznika (OSC 133 od A do B), zielony obrys wokół zakresu polecenia (od B do C) i czerwony obrys wokół każdego wykluczonego podzakresu (prefiksy PS2 i obszary prawego znaku zachęty zapisane przez OSC 133 k=). Aby to zobaczyć, wyłącz mechanizm renderowania Metal (Ustawienia > Ogólne > Magia). Przeznaczone do rozwoju i zgłoszeń błędów; w normalnym użyciu pozostaw wyłączone."
+            "value" : "Debugowanie: podświetlaj zakresy znacznika znaku zachęty (znak zachęty/polecenie/wykluczone) w starszym (niekorzystającym z GPU) mechanizmie renderowania.\nPo włączeniu starszy mechanizm renderowania nakłada niebieski obrys wokół zakresu znaku zachęty każdego widocznego znacznika (OSC 133 od A do B), zielony obrys wokół zakresu polecenia (od B do C) i czerwony obrys wokół każdego wykluczonego podzakresu (prefiksy PS2 i obszary prawego znaku zachęty zapisane przez OSC 133 k=). Aby to zobaczyć, wyłącz opcję „%@”. Przeznaczone do rozwoju i zgłoszeń błędów; w normalnym użyciu pozostaw wyłączone."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Depuração: destacar os intervalos de prompt/comando/excluídos das marcas de prompt no renderizador legado (não-GPU).\nQuando ativado, o renderizador legado sobrepõe um contorno azul ao redor do intervalo de prompt de cada marca de prompt visível (OSC 133 A a B), um contorno verde ao redor de seu intervalo de comando (B a C) e um contorno vermelho ao redor de cada subintervalo excluído (prefixos PS2 e regiões de prompt à direita registradas via OSC 133 k=). Desative o renderizador Metal (Ajustes → Geral → Magic) para ver isto. Destinado a desenvolvimento e relatórios de bug; deixe desativado no uso normal."
+            "value" : "Depuração: destacar os intervalos de prompt/comando/excluídos das marcas de prompt no renderizador legado (não-GPU).\nQuando ativado, o renderizador legado sobrepõe um contorno azul ao redor do intervalo de prompt de cada marca de prompt visível (OSC 133 A a B), um contorno verde ao redor de seu intervalo de comando (B a C) e um contorno vermelho ao redor de cada subintervalo excluído (prefixos PS2 e regiões de prompt à direita registradas via OSC 133 k=). Desative a opção “%@” para ver isto. Destinado a desenvolvimento e relatórios de bug; deixe desativado no uso normal."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Depuração: destacar os intervalos de prompt/comando/excluídos das marcas de prompt no renderizador legado (não GPU).\nQuando ativado, o renderizador legado sobrepõe um contorno azul à volta do intervalo de prompt de cada marca de prompt visível (OSC 133 A a B), um contorno verde à volta do seu intervalo de comando (B a C) e um contorno vermelho à volta de cada subintervalo excluído (prefixos PS2 e regiões de prompt à direita registadas através de OSC 133 k=). Desative o renderizador Metal (Definições → Geral → Magic) para ver isto. Destinado ao desenvolvimento e a relatórios de erros; deixe desativado na utilização normal."
+            "value" : "Depuração: destacar os intervalos de prompt/comando/excluídos das marcas de prompt no renderizador legado (não GPU).\nQuando ativado, o renderizador legado sobrepõe um contorno azul à volta do intervalo de prompt de cada marca de prompt visível (OSC 133 A a B), um contorno verde à volta do seu intervalo de comando (B a C) e um contorno vermelho à volta de cada subintervalo excluído (prefixos PS2 e regiões de prompt à direita registadas através de OSC 133 k=). Desative a opção “%@” para ver isto. Destinado ao desenvolvimento e a relatórios de erros; deixe desativado na utilização normal."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Depanare: evidențiază intervalele de prompt/comandă/excluse ale marcajelor de prompt în randarea veche (non-GPU).\nCând este activat, randarea veche suprapune un contur albastru în jurul intervalului de prompt al fiecărui marcaj de prompt vizibil (OSC 133 A la B), un contur verde în jurul intervalului de comandă (B la C) și un contur roșu în jurul fiecărui subinterval exclus (prefixele PS2 și regiunile de prompt din dreapta înregistrate prin OSC 133 k=). Dezactivați motorul de randare Metal (Configurări → General → Magie) pentru a vedea aceasta. Destinat dezvoltării și rapoartelor de erori; lăsați dezactivat în utilizarea normală."
+            "value" : "Depanare: evidențiază intervalele de prompt/comandă/excluse ale marcajelor de prompt în randarea veche (non-GPU).\nCând este activat, randarea veche suprapune un contur albastru în jurul intervalului de prompt al fiecărui marcaj de prompt vizibil (OSC 133 A la B), un contur verde în jurul intervalului de comandă (B la C) și un contur roșu în jurul fiecărui subinterval exclus (prefixele PS2 și regiunile de prompt din dreapta înregistrate prin OSC 133 k=). Dezactivați opțiunea „%@” pentru a vedea aceasta. Destinat dezvoltării și rapoartelor de erori; lăsați dezactivat în utilizarea normală."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Отладка: подсвечивать диапазоны приглашения/команды/исключений маркера приглашения в устаревшем (не GPU) рендерере.\nПри включении устаревший рендерер накладывает синюю обводку вокруг диапазона приглашения (OSC 133 A—B) каждого видимого маркера приглашения, зелёную обводку вокруг диапазона команды (B—C) и красную обводку вокруг каждого исключённого поддиапазона (префиксы PS2 и области правого приглашения, записанные через OSC 133 k=). Отключите рендерер Metal (Настройки → Основные → Магия), чтобы это увидеть. Предназначено для разработки и отчётов об ошибках; при обычном использовании держите выключенным."
+            "value" : "Отладка: подсвечивать диапазоны приглашения/команды/исключений маркера приглашения в устаревшем (не GPU) рендерере.\nПри включении устаревший рендерер накладывает синюю обводку вокруг диапазона приглашения (OSC 133 A–B) каждого видимого маркера приглашения, зелёную обводку вокруг диапазона команды (B–C) и красную обводку вокруг каждого исключённого поддиапазона (префиксы PS2 и области правого приглашения, записанные через OSC 133 k=). Отключите параметр «%@», чтобы это увидеть. Предназначено для разработки и отчётов об ошибках; при обычном использовании держите выключенным."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ladenie: zvýrazniť rozsahy výzvy/príkazu/vylúčených rozsahov značiek výzvy v staršom (nie GPU) vykresľovači.\nAk je zapnuté, starší vykresľovač prekryje modrým obrysom rozsah výzvy každej viditeľnej značky výzvy (OSC 133 A až B), zeleným obrysom jej rozsah príkazu (B až C) a červeným obrysom každý vylúčený podrozsah (prefixy PS2 a oblasti pravej výzvy zaznamenané cez OSC 133 k=). Aby ste to videli, vypnite vykresľovač Metal (Nastavenia → Všeobecné → Mágia). Určené pre vývoj a hlásenia chýb; v bežnom používaní ponechajte vypnuté."
+            "value" : "Ladenie: zvýrazniť rozsahy výzvy/príkazu/vylúčených rozsahov značiek výzvy v staršom (nie GPU) vykresľovači.\nAk je zapnuté, starší vykresľovač prekryje modrým obrysom rozsah výzvy každej viditeľnej značky výzvy (OSC 133 A až B), zeleným obrysom jej rozsah príkazu (B až C) a červeným obrysom každý vylúčený podrozsah (prefixy PS2 a oblasti pravej výzvy zaznamenané cez OSC 133 k=). Aby ste to videli, vypnite voľbu „%@“. Určené pre vývoj a hlásenia chýb; v bežnom používaní ponechajte vypnuté."
           }
         },
         "sl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Odpravljanje napak: poudari obsege poziva/ukaza/izključene obsege označb ukaznega poziva v podedovanem upodabljalniku (brez GPU).\nČe je omogočeno, podedovani upodabljalnik prekrije modro obrobo okoli obsega poziva vsake vidne označbe ukaznega poziva (OSC 133 A do B), zeleno okoli obsega ukaza (B do C) in rdečo okoli vsakega izključenega podobsega (predpone PS2 in območja desnega poziva, zabeležena prek OSC 133 k=). Za ogled onemogočite upodabljalnik Metal (»Nastavitve > Splošno > Čarovnija«). Namenjeno razvoju in poročilom o napakah; pri običajni uporabi pustite izklopljeno."
+            "value" : "Odpravljanje napak: poudari obsege poziva/ukaza/izključene obsege označb ukaznega poziva v podedovanem upodabljalniku (brez GPU).\nČe je omogočeno, podedovani upodabljalnik prekrije modro obrobo okoli obsega poziva vsake vidne označbe ukaznega poziva (OSC 133 A do B), zeleno okoli obsega ukaza (B do C) in rdečo okoli vsakega izključenega podobsega (predpone PS2 in območja desnega poziva, zabeležena prek OSC 133 k=). Za ogled izklopite nastavitev »%@«. Namenjeno razvoju in poročilom o napakah; pri običajni uporabi pustite izklopljeno."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Felsökning: markera promptmärkens intervall för prompt/kommando/undantag i den äldre renderaren (utan GPU).\nNär detta är aktiverat lägger den äldre renderaren en blå kontur runt varje synligt promptmärkes promptintervall (OSC 133 A till B), en grön kontur runt dess kommandointervall (B till C) och en röd kontur runt varje undantaget delintervall (PS2-prefix och högerpromptområden som registrerats via OSC 133 k=). Avaktivera Metal-renderaren (Inställningar → Allmänt → Magi) för att se detta. Avsett för utveckling och felrapporter; lämna av vid normal användning."
+            "value" : "Felsökning: markera promptmärkens intervall för prompt/kommando/undantag i den äldre renderaren (utan GPU).\nNär detta är aktiverat lägger den äldre renderaren en blå kontur runt varje synligt promptmärkes promptintervall (OSC 133 A till B), en grön kontur runt dess kommandointervall (B till C) och en röd kontur runt varje undantaget delintervall (PS2-prefix och högerpromptområden som registrerats via OSC 133 k=). Stäng av ”%@” för att se detta. Avsett för utveckling och felrapporter; lämna av vid normal användning."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ดีบั๊ก: ไฮไลท์ช่วงพร้อมท์/คำสั่ง/ที่ยกเว้นของเครื่องหมายพร้อมท์ในตัวเรนเดอร์แบบเดิม (ไม่ใช้ GPU)\nเมื่อเปิดใช้ ตัวเรนเดอร์แบบเดิมจะวางเส้นขอบสีน้ำเงินรอบช่วงพร้อมท์ของเครื่องหมายพร้อมท์ที่มองเห็นแต่ละรายการ (OSC 133 A ถึง B) เส้นขอบสีเขียวรอบช่วงคำสั่ง (B ถึง C) และเส้นขอบสีแดงรอบช่วงย่อยที่ยกเว้นแต่ละช่วง (คำนำหน้า PS2 และบริเวณพร้อมท์ด้านขวาที่บันทึกผ่าน OSC 133 k=) ปิดตัวเรนเดอร์ Metal (การตั้งค่า > ทั่วไป > เวทมนตร์) เพื่อดู ใช้สำหรับการพัฒนาและรายงานข้อบกพร่อง ปิดไว้ในการใช้งานปกติ"
+            "value" : "ดีบั๊ก: ไฮไลท์ช่วงพร้อมท์/คำสั่ง/ที่ยกเว้นของเครื่องหมายพร้อมท์ในตัวเรนเดอร์แบบเดิม (ไม่ใช้ GPU)\nเมื่อเปิดใช้ ตัวเรนเดอร์แบบเดิมจะวางเส้นขอบสีน้ำเงินรอบช่วงพร้อมท์ของเครื่องหมายพร้อมท์ที่มองเห็นแต่ละรายการ (OSC 133 A ถึง B) เส้นขอบสีเขียวรอบช่วงคำสั่ง (B ถึง C) และเส้นขอบสีแดงรอบช่วงย่อยที่ยกเว้นแต่ละช่วง (คำนำหน้า PS2 และบริเวณพร้อมท์ด้านขวาที่บันทึกผ่าน OSC 133 k=) ปิด “%@” เพื่อดู ใช้สำหรับการพัฒนาและรายงานข้อบกพร่อง ปิดไว้ในการใช้งานปกติ"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hata ayıklama: eski (GPU olmayan) işleyicide istem işareti istem/komut/hariç tutulan aralıklarını vurgula.\nEtkinleştirildiğinde eski işleyici, görünen her istem işaretinin istem aralığının (OSC 133 A - B) çevresine mavi, komut aralığının (B - C) çevresine yeşil ve hariç tutulan her alt aralığın (OSC 133 k= ile kaydedilen PS2 önekleri ve sağ istem bölgeleri) çevresine kırmızı bir ana hat çizer. Bunu görmek için Metal işleyiciyi devre dışı bırakın (Ayarlar → Genel → Sihir). Geliştirme ve hata raporları içindir; normal kullanımda kapalı bırakın."
+            "value" : "Hata ayıklama: eski (GPU olmayan) işleyicide istem işareti istem/komut/hariç tutulan aralıklarını vurgula.\nEtkinleştirildiğinde eski işleyici, görünen her istem işaretinin istem aralığının (OSC 133 A - B) çevresine mavi, komut aralığının (B - C) çevresine yeşil ve hariç tutulan her alt aralığın (OSC 133 k= ile kaydedilen PS2 önekleri ve sağ istem bölgeleri) çevresine kırmızı bir ana hat çizer. Bunu görmek için “%@” ayarını kapatın. Geliştirme ve hata raporları içindir; normal kullanımda kapalı bırakın."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Налагодження: підсвічувати діапазони запрошення/команди/виключені діапазони позначок запрошення в застарілому (не GPU) рушії рендерингу.\nКоли ввімкнено, застарілий рушій малює синій контур навколо діапазону запрошення кожної видимої позначки запрошення (OSC 133 від A до B), зелений контур навколо діапазону команди (від B до C) і червоний контур навколо кожного виключеного піддіапазону (префікси PS2 і ділянки правого запрошення, записані через OSC 133 k=). Вимкніть рушій Metal («Параметри > Загальні > Магія»), щоб це побачити. Призначено для розробки та звітів про помилки; у звичайній роботі залишайте вимкненим."
+            "value" : "Налагодження: підсвічувати діапазони запрошення/команди/виключені діапазони позначок запрошення в застарілому (не GPU) рушії рендерингу.\nКоли ввімкнено, застарілий рушій малює синій контур навколо діапазону запрошення кожної видимої позначки запрошення (OSC 133 від A до B), зелений контур навколо діапазону команди (від B до C) і червоний контур навколо кожного виключеного піддіапазону (префікси PS2 і ділянки правого запрошення, записані через OSC 133 k=). Вимкніть параметр «%@», щоб це побачити. Призначено для розробки та звітів про помилки; у звичайній роботі залишайте вимкненим."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gỡ lỗi: tô sáng các vùng dấu nhắc/lệnh/loại trừ của dấu nhắc trong trình kết xuất cũ (không dùng GPU).\nKhi bật, trình kết xuất cũ phủ một viền xanh lam quanh vùng dấu nhắc của mỗi dấu nhắc hiển thị (OSC 133 A đến B), một viền xanh lục quanh vùng lệnh (B đến C) và một viền đỏ quanh mỗi vùng con bị loại trừ (tiền tố PS2 và vùng dấu nhắc bên phải được ghi qua OSC 133 k=). Hãy tắt trình kết xuất Metal (Cài đặt → Chung → Phép thuật) để xem. Dành cho phát triển và báo cáo lỗi; để tắt khi dùng bình thường."
+            "value" : "Gỡ lỗi: tô sáng các vùng dấu nhắc/lệnh/loại trừ của dấu nhắc trong trình kết xuất cũ (không dùng GPU).\nKhi bật, trình kết xuất cũ phủ một viền xanh lam quanh vùng dấu nhắc của mỗi dấu nhắc hiển thị (OSC 133 A đến B), một viền xanh lục quanh vùng lệnh (B đến C) và một viền đỏ quanh mỗi vùng con bị loại trừ (tiền tố PS2 và vùng dấu nhắc bên phải được ghi qua OSC 133 k=). Hãy tắt “%@” để xem. Dành cho phát triển và báo cáo lỗi; để tắt khi dùng bình thường."
           }
         },
         "yue-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "调试：在旧版（非GPU）渲染器中高亮显示提示符标记的提示符/命令/排除范围。\n启用后，旧版渲染器会在每个可见提示符标记的提示符范围（OSC 133 A到B）周围叠加蓝色轮廓，在其命令范围（B到C）周围叠加绿色轮廓，并在每个排除的子范围（通过OSC 133 k=记录的PS2前缀和右侧提示符区域）周围叠加红色轮廓。请停用Metal渲染器（设置 > 通用 > 魔法）以查看效果。仅供开发和错误报告使用；日常使用时请保持关闭。"
+            "value" : "调试：在旧版（非GPU）渲染器中高亮显示提示符标记的提示符/命令/排除范围。\n启用后，旧版渲染器会在每个可见提示符标记的提示符范围（OSC 133 A到B）周围叠加蓝色轮廓，在其命令范围（B到C）周围叠加绿色轮廓，并在每个排除的子范围（通过OSC 133 k=记录的PS2前缀和右侧提示符区域）周围叠加红色轮廓。请关闭“%@”以查看效果。仅供开发和错误报告使用；日常使用时请保持关闭。"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "除錯：在舊版（非 GPU）繪製器中，醒目標示提示符號標記的提示符號／指令／排除範圍。\n啟用後，舊版繪製器會在每個可見提示符號標記的提示符號範圍（OSC 133 A 到 B）外畫藍色外框，在其指令範圍（B 到 C）外畫綠色外框，並在每個排除的子範圍（經由 OSC 133 k= 記錄的 PS2 前置字元和右側提示符號區域）外畫紅色外框。請停用 Metal 繪製器（「設定 > 一般 > 魔法」）才能看到。供開發和錯誤回報使用；一般使用時請保持關閉。"
+            "value" : "除錯：在舊版（非 GPU）繪製器中，醒目標示提示符號標記的提示符號／指令／排除範圍。\n啟用後，舊版繪製器會在每個可見提示符號標記的提示符號範圍（OSC 133 A 到 B）外畫藍色外框，在其指令範圍（B 到 C）外畫綠色外框，並在每個排除的子範圍（經由 OSC 133 k= 記錄的 PS2 前置字元和右側提示符號區域）外畫紅色外框。請關閉「%@」才能看到。供開發和錯誤回報使用；一般使用時請保持關閉。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "调试：在旧版（非GPU）渲染器中，高亮显示提示符标记、提示词/命令或被排除的区间。\n当启用时，旧版渲染器会在每个可见提示符标记的提示词区间内添加蓝色轮廓（OSC 133 A到B），在命令区间添加绿色轮廓（B到C），在被排除的子区间内添加红色轮廓（通过OSC 133 k=记录的PS2前缀和右提示区域）。关闭Metal渲染器（设置→通用→Magic）即可看到效果。适用于开发与错误报告，正常使用时可关闭。"
+            "value" : "调试：在旧版（非GPU）渲染器中，高亮显示提示符标记、提示词/命令或被排除的区间。\n当启用时，旧版渲染器会在每个可见提示符标记的提示词区间内添加蓝色轮廓（OSC 133 A到B），在命令区间添加绿色轮廓（B到C），在被排除的子区间内添加红色轮廓（通过OSC 133 k=记录的PS2前缀和右提示区域）。关闭“%@”即可看到效果。适用于开发与错误报告，正常使用时可关闭。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "除錯：在舊版（非 GPU）繪製器中，醒目標示提示符號標記的提示符號／指令／排除範圍。\n啟用後，舊版繪製器會在每個可見提示符號標記的提示符號範圍（OSC 133 A 到 B）外畫藍色外框，在其指令範圍（B 到 C）外畫綠色外框，並在每個排除的子範圍（經由 OSC 133 k= 記錄的 PS2 前置字元和右側提示符號區域）外畫紅色外框。請停用 Metal 繪製器（「設定 > 一般 > 魔法」）才能看到。供開發和錯誤回報使用；一般使用時請保持關閉。"
+            "value" : "除錯：在舊版（非 GPU）繪製器中，醒目標示提示符號標記的提示符號／指令／排除範圍。\n啟用後，舊版繪製器會在每個可見提示符號標記的提示符號範圍（OSC 133 A 到 B）外畫藍色外框，在其指令範圍（B 到 C）外畫綠色外框，並在每個排除的子範圍（經由 OSC 133 k= 記錄的 PS2 前置字元和右側提示符號區域）外畫紅色外框。請關閉「%@」才能看到。供開發和錯誤回報使用；一般使用時請保持關閉。"
           }
         }
       }
@@ -175752,266 +175752,266 @@
         }
       }
     },
-    "AdvancedSetting.showDirtyRectsInLegacyRenderer" : {
-      "comment" : "Advanced setting: showDirtyRectsInLegacyRenderer",
+    "AdvancedSetting.showDirtyRectsInLegacyRenderer.WithPath" : {
+      "comment" : "Advanced setting: showDirtyRectsInLegacyRenderer. The description is shown with the path in place of %@ (iTermSettingsPathReference): %@ is the path to a setting in Settings, such as “Settings › General › Performance › GPU rendering”, shown verbatim. Use words that take the grammatical case themselves so the path needn’t change form (as in German “unter „%@“” or Russian “в разделе «%@»”).",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "ca" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Delimita amb colors aleatoris els rectangles bruts al renderitzador heretat.\nServeix per verificar visualment quines regions de la vista de text es tornen a pintar a cada fotograma. Afecta només el renderitzador heretat (sense GPU) i no fa res quan el renderitzador de GPU (Metal) està actiu, així que no serveix per saber si el renderitzador de GPU està en ús. Per utilitzar-ho, primer desactiva el renderitzador de GPU a Configuració → General → Màgia."
+            "value" : "Delimita amb colors aleatoris els rectangles bruts al renderitzador heretat.\nServeix per verificar visualment quines regions de la vista de text es tornen a pintar a cada fotograma. Afecta només el renderitzador heretat (sense GPU) i no fa res quan el renderitzador de GPU (Metal) està actiu, així que no serveix per saber si el renderitzador de GPU està en ús. Per utilitzar-ho, primer desactiva l’opció «%@»."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Orámovat v starším vykreslovacím modulu změněné oblasti náhodnými barvami.\nUžitečné pro vizuální ověření, které oblasti textového zobrazení se v každém snímku překreslují. Týká se jen staršího vykreslovacího modulu (bez GPU) a nic nedělá, když je aktivní vykreslovací modul GPU (Metal), takže to není způsob, jak zjistit, zda je vykreslovací modul GPU zapojen. Chcete-li to použít, nejprve vypněte vykreslovací modul GPU v „Nastavení > Obecné > Kouzla“."
+            "value" : "Orámovat v starším vykreslovacím modulu změněné oblasti náhodnými barvami.\nUžitečné pro vizuální ověření, které oblasti textového zobrazení se v každém snímku překreslují. Týká se jen staršího vykreslovacího modulu (bez GPU) a nic nedělá, když je aktivní vykreslovací modul GPU (Metal), takže to není způsob, jak zjistit, zda je vykreslovací modul GPU zapojen. Chcete-li to použít, nejprve vypněte volbu „%@“."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Omrids beskidte rektangler i den ældre gengivelsesmotor med tilfældige farver.\nNyttigt til visuelt at kontrollere, hvilke områder af tekstvisningen der gentegnes i hvert billede. Påvirker kun den ældre (ikke-GPU) gengivelsesmotor og gør intet, når GPU-gengivelsesmotoren (Metal) er aktiv, så det er ikke en måde at se, om GPU-gengivelsesmotoren er i brug. For at bruge det skal du først slå GPU-gengivelsesmotoren fra i Indstillinger > Generelt > Magi."
+            "value" : "Omrids beskidte rektangler i den ældre gengivelsesmotor med tilfældige farver.\nNyttigt til visuelt at kontrollere, hvilke områder af tekstvisningen der gentegnes i hvert billede. Påvirker kun den ældre (ikke-GPU) gengivelsesmotor og gør intet, når GPU-gengivelsesmotoren (Metal) er aktiv, så det er ikke en måde at se, om GPU-gengivelsesmotoren er i brug. For at bruge det skal du først slå “%@” fra."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Veränderte Bereiche (Dirty Rects) im Legacy-Renderer mit zufälligen Farben umranden.\nNützlich, um visuell zu überprüfen, welche Bereiche der Textansicht bei jedem Frame neu gezeichnet werden. Dies betrifft nur den Legacy-Renderer (nicht GPU) und hat keine Wirkung, wenn der GPU-Renderer (Metal) aktiv ist. Es lässt sich damit also nicht feststellen, ob der GPU-Renderer verwendet wird. Um es zu verwenden, deaktivieren Sie zunächst den GPU-Renderer unter Einstellungen → Allgemein → Magic."
+            "value" : "Veränderte Bereiche (Dirty Rects) im Legacy-Renderer mit zufälligen Farben umranden.\nNützlich, um visuell zu überprüfen, welche Bereiche der Textansicht bei jedem Frame neu gezeichnet werden. Dies betrifft nur den Legacy-Renderer (nicht GPU) und hat keine Wirkung, wenn der GPU-Renderer (Metal) aktiv ist. Es lässt sich damit also nicht feststellen, ob der GPU-Renderer verwendet wird. Um es zu verwenden, deaktivieren Sie zunächst die Einstellung „%@“."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Περιγράμματα με τυχαία χρώματα στα «βρώμικα» ορθογώνια του παλαιού μηχανισμού απόδοσης.\nΧρήσιμο για οπτικό έλεγχο των περιοχών της προβολής κειμένου που επανασχεδιάζονται σε κάθε καρέ. Επηρεάζει μόνο τον παλαιό μηχανισμό απόδοσης (χωρίς GPU) και δεν κάνει τίποτα όταν είναι ενεργός ο μηχανισμός απόδοσης GPU (Metal), οπότε δεν αποτελεί τρόπο να διαπιστώσετε αν χρησιμοποιείται ο μηχανισμός GPU. Για να το χρησιμοποιήσετε, απενεργοποιήστε πρώτα τον μηχανισμό απόδοσης GPU στις Ρυθμίσεις > Γενικά > Μαγεία."
+            "value" : "Περιγράμματα με τυχαία χρώματα στα «βρώμικα» ορθογώνια του παλαιού μηχανισμού απόδοσης.\nΧρήσιμο για οπτικό έλεγχο των περιοχών της προβολής κειμένου που επανασχεδιάζονται σε κάθε καρέ. Επηρεάζει μόνο τον παλαιό μηχανισμό απόδοσης (χωρίς GPU) και δεν κάνει τίποτα όταν είναι ενεργός ο μηχανισμός απόδοσης GPU (Metal), οπότε δεν αποτελεί τρόπο να διαπιστώσετε αν χρησιμοποιείται ο μηχανισμός GPU. Για να το χρησιμοποιήσετε, απενεργοποιήστε πρώτα τη ρύθμιση «%@»."
           }
         },
         "en" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "Outline dirty rects in the legacy renderer with random colors.\nUseful for visually verifying which regions of the text view are being repainted each frame. This affects only the legacy (non-GPU) renderer and does nothing when the GPU (Metal) renderer is active, so it is not a way to tell whether the GPU renderer is engaged. To use it, first turn off the GPU renderer in Settings → General → Magic."
+            "state" : "translated",
+            "value" : "Outline dirty rects in the legacy renderer with random colors.\nUseful for visually verifying which regions of the text view are being repainted each frame. This affects only the legacy (non-GPU) renderer and does nothing when the GPU (Metal) renderer is active, so it is not a way to tell whether the GPU renderer is engaged. To use it, first turn off “%@”."
           }
         },
         "en-AU" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Outline dirty rects in the legacy renderer with random colours.\nUseful for visually verifying which regions of the text view are being repainted each frame. This affects only the legacy (non-GPU) renderer and does nothing when the GPU (Metal) renderer is active, so it is not a way to tell whether the GPU renderer is engaged. To use it, first turn off the GPU renderer in Settings → General → Magic."
+            "value" : "Outline dirty rects in the legacy renderer with random colours.\nUseful for visually verifying which regions of the text view are being repainted each frame. This affects only the legacy (non-GPU) renderer and does nothing when the GPU (Metal) renderer is active, so it is not a way to tell whether the GPU renderer is engaged. To use it, first turn off “%@”."
           }
         },
         "en-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Outline dirty rects in the legacy renderer with random colours.\nUseful for visually verifying which regions of the text view are being repainted each frame. This affects only the legacy (non-GPU) renderer and does nothing when the GPU (Metal) renderer is active, so it is not a way to tell whether the GPU renderer is engaged. To use it, first turn off the GPU renderer in Settings → General → Magic."
+            "value" : "Outline dirty rects in the legacy renderer with random colours.\nUseful for visually verifying which regions of the text view are being repainted each frame. This affects only the legacy (non-GPU) renderer and does nothing when the GPU (Metal) renderer is active, so it is not a way to tell whether the GPU renderer is engaged. To use it, first turn off “%@”."
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Outline dirty rects in the legacy renderer with random colours.\nUseful for visually verifying which regions of the text view are being repainted each frame. This affects only the legacy (non-GPU) renderer and does nothing when the GPU (Metal) renderer is active, so it is not a way to tell whether the GPU renderer is engaged. To use it, first turn off the GPU renderer in Settings → General → Magic."
+            "value" : "Outline dirty rects in the legacy renderer with random colours.\nUseful for visually verifying which regions of the text view are being repainted each frame. This affects only the legacy (non-GPU) renderer and does nothing when the GPU (Metal) renderer is active, so it is not a way to tell whether the GPU renderer is engaged. To use it, first turn off “%@”."
           }
         },
         "en-IN" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Outline dirty rects in the legacy renderer with random colours.\nUseful for visually verifying which regions of the text view are being repainted each frame. This affects only the legacy (non-GPU) renderer and does nothing when the GPU (Metal) renderer is active, so it is not a way to tell whether the GPU renderer is engaged. To use it, first turn off the GPU renderer in Settings → General → Magic."
+            "value" : "Outline dirty rects in the legacy renderer with random colours.\nUseful for visually verifying which regions of the text view are being repainted each frame. This affects only the legacy (non-GPU) renderer and does nothing when the GPU (Metal) renderer is active, so it is not a way to tell whether the GPU renderer is engaged. To use it, first turn off “%@”."
           }
         },
         "en-PH" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Outline dirty rects in the legacy renderer with random colors.\nUseful for visually verifying which regions of the text view are being repainted each frame. This affects only the legacy (non-GPU) renderer and does nothing when the GPU (Metal) renderer is active, so it is not a way to tell whether the GPU renderer is engaged. To use it, first turn off the GPU renderer in Settings → General → Magic."
+            "value" : "Outline dirty rects in the legacy renderer with random colors.\nUseful for visually verifying which regions of the text view are being repainted each frame. This affects only the legacy (non-GPU) renderer and does nothing when the GPU (Metal) renderer is active, so it is not a way to tell whether the GPU renderer is engaged. To use it, first turn off “%@”."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Delimita con colores aleatorios los rectángulos sucios en el renderizador heredado.\nSirve para verificar visualmente qué regiones de la vista de texto se repintan en cada fotograma. Afecta solo al renderizador heredado (sin GPU) y no hace nada cuando el renderizador de GPU (Metal) está activo, así que no sirve para saber si el renderizador de GPU está en uso. Para usarlo, primero desactiva el renderizador de GPU en Ajustes → General → Magia."
+            "value" : "Delimita con colores aleatorios los rectángulos sucios en el renderizador heredado.\nSirve para verificar visualmente qué regiones de la vista de texto se repintan en cada fotograma. Afecta solo al renderizador heredado (sin GPU) y no hace nada cuando el renderizador de GPU (Metal) está activo, así que no sirve para saber si el renderizador de GPU está en uso. Para usarlo, primero desactiva la opción “%@”."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Delimita con colores aleatorios los rectángulos sucios en el renderizador heredado.\nSirve para verificar visualmente qué regiones de la vista de texto se repintan en cada fotograma. Afecta solo al renderizador heredado (sin GPU) y no hace nada cuando el renderizador de GPU (Metal) está activo, así que no sirve para saber si el renderizador de GPU está en uso. Para usarlo, primero desactiva el renderizador de GPU en Configuración → General → Magia."
+            "value" : "Delimita con colores aleatorios los rectángulos sucios en el renderizador heredado.\nSirve para verificar visualmente qué regiones de la vista de texto se repintan en cada fotograma. Afecta solo al renderizador heredado (sin GPU) y no hace nada cuando el renderizador de GPU (Metal) está activo, así que no sirve para saber si el renderizador de GPU está en uso. Para usarlo, primero desactiva la opción “%@”."
           }
         },
         "es-US" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Delimita con colores aleatorios los rectángulos sucios en el renderizador heredado.\nSirve para verificar visualmente qué regiones de la vista de texto se repintan en cada fotograma. Afecta solo al renderizador heredado (sin GPU) y no hace nada cuando el renderizador de GPU (Metal) está activo, así que no sirve para saber si el renderizador de GPU está en uso. Para usarlo, primero desactiva el renderizador de GPU en Configuración → General → Magia."
+            "value" : "Delimita con colores aleatorios los rectángulos sucios en el renderizador heredado.\nSirve para verificar visualmente qué regiones de la vista de texto se repintan en cada fotograma. Afecta solo al renderizador heredado (sin GPU) y no hace nada cuando el renderizador de GPU (Metal) está activo, así que no sirve para saber si el renderizador de GPU está en uso. Para usarlo, primero desactiva la opción “%@”."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Korosta likaiset suorakulmiot satunnaisilla väreillä vanhassa renderöijässä.\nHyödyllinen sen visuaaliseen varmistamiseen, mitkä tekstinäkymän alueet piirretään uudelleen joka ruudulla. Vaikuttaa vain vanhaan (ei-GPU) renderöijään eikä tee mitään, kun GPU-renderöijä (Metal) on aktiivinen, joten se ei kerro, onko GPU-renderöijä käytössä. Käyttääksesi tätä laita ensin GPU-renderöijä pois päältä kohdassa Asetukset > Yleiset > Taikuus."
+            "value" : "Korosta likaiset suorakulmiot satunnaisilla väreillä vanhassa renderöijässä.\nHyödyllinen sen visuaaliseen varmistamiseen, mitkä tekstinäkymän alueet piirretään uudelleen joka ruudulla. Vaikuttaa vain vanhaan (ei-GPU) renderöijään eikä tee mitään, kun GPU-renderöijä (Metal) on aktiivinen, joten se ei kerro, onko GPU-renderöijä käytössä. Käyttääksesi tätä laita ensin asetus ”%@” pois päältä."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Entourer les rectangles modifiés du moteur de rendu hérité de couleurs aléatoires.\nUtile pour vérifier visuellement quelles zones de la vue de texte sont redessinées à chaque image. Cela n’affecte que le moteur de rendu hérité (sans GPU) et ne fait rien lorsque le moteur de rendu GPU (Metal) est actif ; ce n’est donc pas un moyen de savoir si le moteur GPU est engagé. Pour l’utiliser, désactivez d’abord le moteur de rendu GPU dans Réglages → Général → Magie."
+            "value" : "Entourer les rectangles modifiés du moteur de rendu hérité de couleurs aléatoires.\nUtile pour vérifier visuellement quelles zones de la vue de texte sont redessinées à chaque image. Cela n’affecte que le moteur de rendu hérité (sans GPU) et ne fait rien lorsque le moteur de rendu GPU (Metal) est actif ; ce n’est donc pas un moyen de savoir si le moteur GPU est engagé. Pour l’utiliser, désactivez d’abord l’option « %@ »."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Entourer les rectangles modifiés du moteur de rendu hérité de couleurs aléatoires.\nUtile pour vérifier visuellement quelles zones de la vue de texte sont redessinées à chaque image. Cela n’affecte que le moteur de rendu hérité (sans GPU) et ne fait rien lorsque le moteur de rendu GPU (Metal) est actif; ce n’est donc pas un moyen de savoir si le moteur GPU est engagé. Pour l’utiliser, désactivez d’abord le moteur de rendu GPU dans Réglages → Général → Magie."
+            "value" : "Entourer les rectangles modifiés du moteur de rendu hérité de couleurs aléatoires.\nUtile pour vérifier visuellement quelles zones de la vue de texte sont redessinées à chaque image. Cela n’affecte que le moteur de rendu hérité (sans GPU) et ne fait rien lorsque le moteur de rendu GPU (Metal) est actif; ce n’est donc pas un moyen de savoir si le moteur GPU est engagé. Pour l’utiliser, désactivez d’abord l’option « %@ »."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "लीगेसी रेंडरर में डर्टी रेक्ट को यादृच्छिक रंगों से रेखांकित करें।\nयह दृश्य रूप से जाँचने के लिए उपयोगी है कि टेक्स्ट व्यू के कौन से क्षेत्र हर फ़्रेम में दोबारा पेंट हो रहे हैं। यह केवल लीगेसी (गैर-GPU) रेंडरर को प्रभावित करता है और GPU (Metal) रेंडरर सक्रिय होने पर कुछ नहीं करता, इसलिए यह जानने का तरीका नहीं है कि GPU रेंडरर लगा है या नहीं। इसे उपयोग करने के लिए, पहले सेटिंग → सामान्य → मैजिक में GPU रेंडरर बंद करें।"
+            "value" : "लीगेसी रेंडरर में डर्टी रेक्ट को यादृच्छिक रंगों से रेखांकित करें।\nयह दृश्य रूप से जाँचने के लिए उपयोगी है कि टेक्स्ट व्यू के कौन से क्षेत्र हर फ़्रेम में दोबारा पेंट हो रहे हैं। यह केवल लीगेसी (गैर-GPU) रेंडरर को प्रभावित करता है और GPU (Metal) रेंडरर सक्रिय होने पर कुछ नहीं करता, इसलिए यह जानने का तरीका नहीं है कि GPU रेंडरर लगा है या नहीं। इसे उपयोग करने के लिए, पहले “%@” बंद करें।"
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Obrubi prljave pravokutnike u starom alatu za renderiranje nasumičnim bojama.\nKorisno za vizualnu provjeru koja se područja tekstualnog prikaza ponovno crtaju u svakoj sličici. Utječe samo na stari (ne-GPU) alat za renderiranje i ne radi ništa kad je aktivan alat za renderiranje pomoću GPU-a (Metal), pa nije način da se provjeri je li alat za renderiranje pomoću GPU-a uključen. Da biste ovo koristili, najprije isključite alat za renderiranje pomoću GPU-a u Postavke → Općenito → Magija."
+            "value" : "Obrubi prljave pravokutnike u starom alatu za renderiranje nasumičnim bojama.\nKorisno za vizualnu provjeru koja se područja tekstualnog prikaza ponovno crtaju u svakoj sličici. Utječe samo na stari (ne-GPU) alat za renderiranje i ne radi ništa kad je aktivan alat za renderiranje pomoću GPU-a (Metal), pa nije način da se provjeri je li alat za renderiranje pomoću GPU-a uključen. Da biste ovo koristili, najprije isključite postavku „%@”."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A régi renderelőben a módosult téglalapok körvonalazása véletlenszerű színekkel.\nHasznos annak szemrevételezéséhez, hogy a szövegnézet mely területei kerülnek újrafestésre képkockánként. Csak a régi (nem GPU-s) renderelőt érinti, és nem csinál semmit, ha a GPU-s (Metal) renderelő aktív, így nem alkalmas annak megállapítására, hogy a GPU-s renderelő működik-e. Használatához előbb kapcsolja ki a GPU-s renderelőt a „Beállítások > Általános > Varázslat” helyen."
+            "value" : "A régi renderelőben a módosult téglalapok körvonalazása véletlenszerű színekkel.\nHasznos annak szemrevételezéséhez, hogy a szövegnézet mely területei kerülnek újrafestésre képkockánként. Csak a régi (nem GPU-s) renderelőt érinti, és nem csinál semmit, ha a GPU-s (Metal) renderelő aktív, így nem alkalmas annak megállapítására, hogy a GPU-s renderelő működik-e. Használatához előbb kapcsolja ki ezt a beállítást: „%@”."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Garis tepi dirty rect di perender lama dengan warna acak.\nBerguna untuk memverifikasi secara visual wilayah tampilan teks mana yang digambar ulang di setiap frame. Ini hanya memengaruhi perender lama (non-GPU) dan tidak berpengaruh saat perender GPU (Metal) aktif, sehingga bukan cara untuk mengetahui apakah perender GPU digunakan. Untuk menggunakannya, matikan dulu perender GPU di Pengaturan → Umum → Ajaib."
+            "value" : "Garis tepi dirty rect di perender lama dengan warna acak.\nBerguna untuk memverifikasi secara visual wilayah tampilan teks mana yang digambar ulang di setiap frame. Ini hanya memengaruhi perender lama (non-GPU) dan tidak berpengaruh saat perender GPU (Metal) aktif, sehingga bukan cara untuk mengetahui apakah perender GPU digunakan. Untuk menggunakannya, matikan dulu “%@”."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Delinea con colori casuali i rettangoli da ridisegnare nel motore di rendering precedente.\nUtile per verificare visivamente quali regioni della vista del testo vengono ridisegnate a ogni fotogramma. Influisce solo sul motore di rendering precedente (non GPU) e non fa nulla quando è attivo il motore di rendering GPU (Metal), quindi non serve a sapere se il motore GPU è in uso. Per usarlo, disattiva prima il motore di rendering GPU in Impostazioni → Generali → Magia."
+            "value" : "Delinea con colori casuali i rettangoli da ridisegnare nel motore di rendering precedente.\nUtile per verificare visivamente quali regioni della vista del testo vengono ridisegnate a ogni fotogramma. Influisce solo sul motore di rendering precedente (non GPU) e non fa nulla quando è attivo il motore di rendering GPU (Metal), quindi non serve a sapere se il motore GPU è in uso. Per usarlo, disattiva prima l’opzione “%@”."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "レガシーレンダラーでダーティ領域をランダムな色で枠取りする。\nテキストビューのどの領域がフレームごとに再描画されているかを視覚的に確認するのに便利です。これはレガシー（非GPU）レンダラーにのみ影響し、GPU（Metal）レンダラーが有効な場合は何も行わないため、GPUレンダラーが使用されているかどうかを判断する方法ではありません。使用するには、まず設定 → 一般 → MagicでGPUレンダラーをオフにしてください。"
+            "value" : "レガシーレンダラーでダーティ領域をランダムな色で枠取りする。\nテキストビューのどの領域がフレームごとに再描画されているかを視覚的に確認するのに便利です。これはレガシー（非GPU）レンダラーにのみ影響し、GPU（Metal）レンダラーが有効な場合は何も行わないため、GPUレンダラーが使用されているかどうかを判断する方法ではありません。使用するには、まず「%@」をオフにしてください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "레거시 렌더러에서 더티 영역(dirty rect)의 윤곽을 무작위 색상으로 표시합니다.\n텍스트 보기의 어느 영역이 매 프레임 다시 그려지는지 시각적으로 확인할 때 유용합니다. 레거시(비GPU) 렌더러에만 영향을 주며 GPU(Metal) 렌더러가 활성화되어 있을 때는 아무 효과가 없으므로 GPU 렌더러 사용 여부를 확인하는 방법은 아닙니다. 사용하려면 먼저 설정 → 일반 → 매직에서 GPU 렌더러를 끄십시오."
+            "value" : "레거시 렌더러에서 더티 영역(dirty rect)의 윤곽을 무작위 색상으로 표시합니다.\n텍스트 보기의 어느 영역이 매 프레임 다시 그려지는지 시각적으로 확인할 때 유용합니다. 레거시(비GPU) 렌더러에만 영향을 주며 GPU(Metal) 렌더러가 활성화되어 있을 때는 아무 효과가 없으므로 GPU 렌더러 사용 여부를 확인하는 방법은 아닙니다. 사용하려면 먼저 ‘%@’ 설정을 끄십시오."
           }
         },
         "ms" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Garis luar rect kotor dalam pemapar warisan dengan warna rawak.\nBerguna untuk mengesahkan secara visual kawasan paparan teks yang dilukis semula pada setiap bingkai. Ini hanya menjejaskan pemapar warisan (bukan GPU) dan tidak berbuat apa-apa apabila pemapar GPU (Metal) aktif, jadi ia bukan cara untuk mengetahui sama ada pemapar GPU digunakan. Untuk menggunakannya, matikan dahulu pemapar GPU dalam Seting → Umum → Ajaib."
+            "value" : "Garis luar rect kotor dalam pemapar warisan dengan warna rawak.\nBerguna untuk mengesahkan secara visual kawasan paparan teks yang dilukis semula pada setiap bingkai. Ini hanya menjejaskan pemapar warisan (bukan GPU) dan tidak berbuat apa-apa apabila pemapar GPU (Metal) aktif, jadi ia bukan cara untuk mengetahui sama ada pemapar GPU digunakan. Untuk menggunakannya, matikan dahulu “%@”."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Omriss av endrede rektangler i den eldre gjengiveren med tilfeldige farger.\nNyttig for å visuelt kontrollere hvilke områder av tekstvisningen som tegnes på nytt i hvert bilde. Dette påvirker bare den eldre (ikke-GPU) gjengiveren og gjør ingenting når GPU-gjengiveren (Metal) er aktiv, så det er ikke en måte å se om GPU-gjengiveren er i bruk. For å bruke dette må du først slå av GPU-gjengiveren i «Innstillinger > Generelt > Magi»."
+            "value" : "Omriss av endrede rektangler i den eldre gjengiveren med tilfeldige farger.\nNyttig for å visuelt kontrollere hvilke områder av tekstvisningen som tegnes på nytt i hvert bilde. Dette påvirker bare den eldre (ikke-GPU) gjengiveren og gjør ingenting når GPU-gjengiveren (Metal) er aktiv, så det er ikke en måte å se om GPU-gjengiveren er i bruk. For å bruke dette må du først slå av «%@»."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Omlijn vuile rechthoeken in de oude weergavemodule met willekeurige kleuren.\nHandig om visueel te controleren welke gebieden van de tekstweergave bij elk frame opnieuw worden getekend. Dit geldt alleen voor de oude weergavemodule (zonder GPU) en doet niets wanneer de GPU-weergavemodule (Metal) actief is, dus het is geen manier om te zien of de GPU-weergavemodule in gebruik is. Schakel hiervoor eerst de GPU-weergavemodule uit in Instellingen > Algemeen > Magie."
+            "value" : "Omlijn vuile rechthoeken in de oude weergavemodule met willekeurige kleuren.\nHandig om visueel te controleren welke gebieden van de tekstweergave bij elk frame opnieuw worden getekend. Dit geldt alleen voor de oude weergavemodule (zonder GPU) en doet niets wanneer de GPU-weergavemodule (Metal) actief is, dus het is geen manier om te zien of de GPU-weergavemodule in gebruik is. Schakel hiervoor eerst “%@” uit."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Obrysuj losowymi kolorami brudne prostokąty w starszym mechanizmie renderowania.\nPrzydatne do wizualnej weryfikacji, które obszary widoku tekstu są odrysowywane w każdej klatce. Dotyczy tylko starszego mechanizmu renderowania (bez GPU) i nic nie robi, gdy aktywny jest mechanizm renderowania GPU (Metal), więc nie służy do sprawdzenia, czy mechanizm GPU jest używany. Aby go użyć, najpierw wyłącz mechanizm renderowania GPU w Ustawienia → Ogólne → Magia."
+            "value" : "Obrysuj losowymi kolorami brudne prostokąty w starszym mechanizmie renderowania.\nPrzydatne do wizualnej weryfikacji, które obszary widoku tekstu są odrysowywane w każdej klatce. Dotyczy tylko starszego mechanizmu renderowania (bez GPU) i nic nie robi, gdy aktywny jest mechanizm renderowania GPU (Metal), więc nie służy do sprawdzenia, czy mechanizm GPU jest używany. Aby go użyć, najpierw wyłącz opcję „%@”."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Contornar retângulos sujos no renderizador legado com cores aleatórias.\nÚtil para verificar visualmente quais regiões da área de texto estão sendo redesenhadas a cada quadro. Isso afeta apenas o renderizador legado (não GPU) e não faz nada quando o renderizador de GPU (Metal) está ativo, portanto não é uma forma de saber se o renderizador de GPU está em uso. Para usá-lo, primeiro desative o renderizador de GPU em Ajustes → Geral → Magic."
+            "value" : "Contornar retângulos sujos no renderizador legado com cores aleatórias.\nÚtil para verificar visualmente quais regiões da área de texto estão sendo redesenhadas a cada quadro. Isso afeta apenas o renderizador legado (não GPU) e não faz nada quando o renderizador de GPU (Metal) está ativo, portanto não é uma forma de saber se o renderizador de GPU está em uso. Para usá-lo, primeiro desative a opção “%@”."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Contornar retângulos sujos no renderizador legado com cores aleatórias.\nÚtil para verificar visualmente quais regiões da área de texto estão a ser redesenhadas a cada fotograma. Isso afeta apenas o renderizador legado (não GPU) e não faz nada quando o renderizador de GPU (Metal) está ativo, portanto não é uma forma de saber se o renderizador de GPU está em uso. Para usá-lo, primeiro desative o renderizador de GPU em Definições → Geral → Magic."
+            "value" : "Contornar retângulos sujos no renderizador legado com cores aleatórias.\nÚtil para verificar visualmente quais regiões da área de texto estão a ser redesenhadas a cada fotograma. Isso afeta apenas o renderizador legado (não GPU) e não faz nada quando o renderizador de GPU (Metal) está ativo, portanto não é uma forma de saber se o renderizador de GPU está em uso. Para usá-lo, primeiro desative a opção “%@”."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conturați cu culori aleatorii dirty rect-urile în motorul de randare vechi.\nUtil pentru verificarea vizuală a regiunilor vizualizării de text care sunt redesenate la fiecare cadru. Afectează doar motorul de randare vechi (fără GPU) și nu face nimic când motorul de randare GPU (Metal) este activ, deci nu este o metodă de a afla dacă motorul GPU este în uz. Pentru a-l folosi, dezactivați mai întâi motorul de randare GPU în Configurări → General → Magie."
+            "value" : "Conturați cu culori aleatorii dirty rect-urile în motorul de randare vechi.\nUtil pentru verificarea vizuală a regiunilor vizualizării de text care sunt redesenate la fiecare cadru. Afectează doar motorul de randare vechi (fără GPU) și nu face nimic când motorul de randare GPU (Metal) este activ, deci nu este o metodă de a afla dacă motorul GPU este în uz. Pentru a-l folosi, dezactivați mai întâi opțiunea „%@”."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Обводить «грязные» прямоугольники в устаревшем рендерере случайными цветами.\nПолезно для визуальной проверки того, какие области текстового представления перерисовываются в каждом кадре. Это влияет только на устаревший рендерер (не использующий GPU) и ничего не делает, когда активен рендерер на GPU (Metal), поэтому это не способ узнать, используется ли GPU-рендерер. Чтобы воспользоваться этим, сначала отключите GPU-рендерер в Settings → General → Magic."
+            "value" : "Обводить «грязные» прямоугольники в устаревшем рендерере случайными цветами.\nПолезно для визуальной проверки того, какие области текстового представления перерисовываются в каждом кадре. Это влияет только на устаревший рендерер (не использующий GPU) и ничего не делает, когда активен рендерер на GPU (Metal), поэтому это не способ узнать, используется ли GPU-рендерер. Чтобы воспользоваться этим, сначала отключите параметр «%@»."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Obrysovať nečisté oblasti v staršom vykresľovacom module náhodnými farbami.\nUžitočné na vizuálne overenie, ktoré oblasti textového zobrazenia sa pri každom snímku prekresľujú. Týka sa to iba staršieho (nie GPU) vykresľovacieho modulu a nič nerobí, keď je aktívny vykresľovací modul GPU (Metal), takže nejde o spôsob, ako zistiť, či je vykresľovací modul GPU zapojený. Ak ho chcete použiť, najprv vypnite vykresľovací modul GPU v Nastavenia → Všeobecné → Mágia."
+            "value" : "Obrysovať nečisté oblasti v staršom vykresľovacom module náhodnými farbami.\nUžitočné na vizuálne overenie, ktoré oblasti textového zobrazenia sa pri každom snímku prekresľujú. Týka sa to iba staršieho (nie GPU) vykresľovacieho modulu a nič nerobí, keď je aktívny vykresľovací modul GPU (Metal), takže nejde o spôsob, ako zistiť, či je vykresľovací modul GPU zapojený. Ak ho chcete použiť, najprv vypnite voľbu „%@“."
           }
         },
         "sl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Z naključnimi barvami obrobi umazane pravokotnike v starejšem upodabljalniku.\nKoristno za vizualno preverjanje, katera območja besedilnega pogleda se prerisujejo v vsaki sličici. Vpliva le na starejši upodabljalnik (brez GPU) in nima učinka, ko je dejaven upodabljalnik GPU (Metal), zato ni način za preverjanje, ali je upodabljalnik GPU vključen. Za uporabo najprej izklopite upodabljalnik GPU v Nastavitve → Splošno → Čarovnija."
+            "value" : "Z naključnimi barvami obrobi umazane pravokotnike v starejšem upodabljalniku.\nKoristno za vizualno preverjanje, katera območja besedilnega pogleda se prerisujejo v vsaki sličici. Vpliva le na starejši upodabljalnik (brez GPU) in nima učinka, ko je dejaven upodabljalnik GPU (Metal), zato ni način za preverjanje, ali je upodabljalnik GPU vključen. Za uporabo najprej izklopite nastavitev »%@«."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rita en kontur med slumpmässiga färger runt smutsiga rektanglar i den äldre renderaren.\nAnvänds för att visuellt kontrollera vilka områden av textvyn som ritas om i varje bildruta. Det påverkar bara den äldre (icke-GPU) renderaren och gör inget när GPU-renderaren (Metal) är aktiv, så det är inte ett sätt att avgöra om GPU-renderaren används. Om du vill använda det stänger du först av GPU-renderaren i Inställningar → Allmänt → Magi."
+            "value" : "Rita en kontur med slumpmässiga färger runt smutsiga rektanglar i den äldre renderaren.\nAnvänds för att visuellt kontrollera vilka områden av textvyn som ritas om i varje bildruta. Det påverkar bara den äldre (icke-GPU) renderaren och gör inget när GPU-renderaren (Metal) är aktiv, så det är inte ett sätt att avgöra om GPU-renderaren används. Om du vill använda det stänger du först av ”%@”."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "วาดเส้นขอบ dirty rect ในตัวเรนเดอร์รุ่นเดิมด้วยสีสุ่ม\nมีประโยชน์ในการตรวจสอบด้วยสายตาว่าบริเวณใดของมุมมองข้อความถูกวาดใหม่ในแต่ละเฟรม มีผลเฉพาะตัวเรนเดอร์รุ่นเดิม (ไม่ใช้ GPU) และไม่ทำอะไรเมื่อตัวเรนเดอร์ GPU (Metal) ทำงานอยู่ จึงใช้ดูว่าตัวเรนเดอร์ GPU ทำงานอยู่หรือไม่ไม่ได้ หากต้องการใช้ ให้ปิดตัวเรนเดอร์ GPU ก่อนที่การตั้งค่า > ทั่วไป > เวทมนตร์"
+            "value" : "วาดเส้นขอบ dirty rect ในตัวเรนเดอร์รุ่นเดิมด้วยสีสุ่ม\nมีประโยชน์ในการตรวจสอบด้วยสายตาว่าบริเวณใดของมุมมองข้อความถูกวาดใหม่ในแต่ละเฟรม มีผลเฉพาะตัวเรนเดอร์รุ่นเดิม (ไม่ใช้ GPU) และไม่ทำอะไรเมื่อตัวเรนเดอร์ GPU (Metal) ทำงานอยู่ จึงใช้ดูว่าตัวเรนเดอร์ GPU ทำงานอยู่หรือไม่ไม่ได้ หากต้องการใช้ ให้ปิด “%@” ก่อน"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eski işleyicide kirli dikdörtgenleri rastgele renklerle çerçevele.\nMetin görünümünün hangi bölgelerinin her karede yeniden boyandığını görsel olarak doğrulamak için kullanışlıdır. Yalnızca eski (GPU olmayan) işleyiciyi etkiler ve GPU (Metal) işleyici etkinken hiçbir şey yapmaz; bu nedenle GPU işleyicinin devrede olup olmadığını anlamanın yolu değildir. Kullanmak için önce Ayarlar > Genel > Sihir bölümünde GPU işleyiciyi kapatın."
+            "value" : "Eski işleyicide kirli dikdörtgenleri rastgele renklerle çerçevele.\nMetin görünümünün hangi bölgelerinin her karede yeniden boyandığını görsel olarak doğrulamak için kullanışlıdır. Yalnızca eski (GPU olmayan) işleyiciyi etkiler ve GPU (Metal) işleyici etkinken hiçbir şey yapmaz; bu nedenle GPU işleyicinin devrede olup olmadığını anlamanın yolu değildir. Kullanmak için önce “%@” ayarını kapatın."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Обводити брудні прямокутники в застарілому рушії рендерингу випадковими кольорами.\nКорисно для візуальної перевірки, які ділянки текстового вигляду перемальовуються в кожному кадрі. Це стосується лише застарілого рушія рендерингу (не GPU) і нічого не робить, коли активний рушій GPU (Metal), тож це не спосіб дізнатися, чи задіяно рушій GPU. Щоб скористатися цим, спершу вимкніть рушій GPU в «Параметри → Загальні → Магія»."
+            "value" : "Обводити брудні прямокутники в застарілому рушії рендерингу випадковими кольорами.\nКорисно для візуальної перевірки, які ділянки текстового вигляду перемальовуються в кожному кадрі. Це стосується лише застарілого рушія рендерингу (не GPU) і нічого не робить, коли активний рушій GPU (Metal), тож це не спосіб дізнатися, чи задіяно рушій GPU. Щоб скористатися цим, спершу вимкніть параметр «%@»."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Viền các hình chữ nhật bẩn trong trình kết xuất cũ bằng màu ngẫu nhiên.\nHữu ích để kiểm tra trực quan vùng nào của khung nhìn văn bản được vẽ lại mỗi khung hình. Chỉ ảnh hưởng đến trình kết xuất cũ (không dùng GPU) và không có tác dụng khi trình kết xuất GPU (Metal) đang hoạt động, nên đây không phải cách để biết trình kết xuất GPU có đang dùng không. Để dùng, trước tiên hãy tắt trình kết xuất GPU trong Cài đặt > Chung > Phép thuật."
+            "value" : "Viền các hình chữ nhật bẩn trong trình kết xuất cũ bằng màu ngẫu nhiên.\nHữu ích để kiểm tra trực quan vùng nào của khung nhìn văn bản được vẽ lại mỗi khung hình. Chỉ ảnh hưởng đến trình kết xuất cũ (không dùng GPU) và không có tác dụng khi trình kết xuất GPU (Metal) đang hoạt động, nên đây không phải cách để biết trình kết xuất GPU có đang dùng không. Để dùng, trước tiên hãy tắt “%@”."
           }
         },
         "yue-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在旧版渲染器中用随机颜色勾勒脏矩形轮廓。\n用于直观验证每一帧中文本视图的哪些区域被重绘。这只影响旧版（非GPU）渲染器，在GPU（Metal）渲染器处于活跃状态时不起作用，因此不能用来判断GPU渲染器是否已启用。要使用此项，请先在“设置 > 通用 > 魔法”中关闭GPU渲染器。"
+            "value" : "在旧版渲染器中用随机颜色勾勒脏矩形轮廓。\n用于直观验证每一帧中文本视图的哪些区域被重绘。这只影响旧版（非GPU）渲染器，在GPU（Metal）渲染器处于活跃状态时不起作用，因此不能用来判断GPU渲染器是否已启用。要使用此项，请先关闭“%@”。"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "以隨機顏色在舊版繪製器中描繪髒矩形外框。\n可用於以視覺方式確認文字檢視中每一影格重新繪製的區域。這只影響舊版（非 GPU）繪製器，在 GPU（Metal）繪製器啟用時沒有作用，因此不能用來判斷 GPU 繪製器是否已啟用。如要使用，請先在「設定 > 一般 > 魔法」中關閉 GPU 繪製器。"
+            "value" : "以隨機顏色在舊版繪製器中描繪髒矩形外框。\n可用於以視覺方式確認文字檢視中每一影格重新繪製的區域。這只影響舊版（非 GPU）繪製器，在 GPU（Metal）繪製器啟用時沒有作用，因此不能用來判斷 GPU 繪製器是否已啟用。如要使用，請先關閉「%@」。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "使用随机颜色在旧版渲染器中突出显示脏矩形。\n有助于通过视觉方式确认每个帧中文本视图的哪些区域正在重新绘制。此设置仅影响旧版（非 GPU）渲染器，当 GPU（Metal）渲染器处于活动状态时则无影响，因此无法判断 GPU 渲染器是否正在使用。要使用此功能，首先在设置 → 通用 → Magic 中关闭 GPU 渲染器。"
+            "value" : "使用随机颜色在旧版渲染器中突出显示脏矩形。\n有助于通过视觉方式确认每个帧中文本视图的哪些区域正在重新绘制。此设置仅影响旧版（非 GPU）渲染器，当 GPU（Metal）渲染器处于活动状态时则无影响，因此无法判断 GPU 渲染器是否正在使用。要使用此功能，首先关闭“%@”。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "以隨機顏色在舊版繪製器中描繪髒矩形外框。\n可用於以視覺方式確認文字檢視中每一影格重新繪製的區域。這只影響舊版（非 GPU）繪製器，在 GPU（Metal）繪製器啟用時沒有作用，因此不能用來判斷 GPU 繪製器是否已啟用。若要使用，請先在「設定 > 一般 > 魔法」中關閉 GPU 繪製器。"
+            "value" : "以隨機顏色在舊版繪製器中描繪髒矩形外框。\n可用於以視覺方式確認文字檢視中每一影格重新繪製的區域。這只影響舊版（非 GPU）繪製器，在 GPU（Metal）繪製器啟用時沒有作用，因此不能用來判斷 GPU 繪製器是否已啟用。若要使用，請先關閉「%@」。"
           }
         }
       }

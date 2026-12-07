@@ -46,7 +46,8 @@ final class SettingsWindowSwitchAccessory: NSTitlebarAccessoryViewController {
     override func loadView() {
         let size = button.fittingSize
         let container = NSView(frame: NSRect(x: 0, y: 0, width: size.width + 2 * Self.margin, height: size.height + 8))
-        button.frame = NSRect(x: Self.margin, y: 4, width: size.width, height: size.height)
+        // Its text level with the donate link's, which is 4 points from the top and shorter.
+        button.frame = NSRect(x: Self.margin, y: 7.5, width: size.width, height: size.height)
         // At the top, as the donate link is, so they line up.
         button.autoresizingMask = [.minYMargin]
         container.addSubview(button)

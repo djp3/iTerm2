@@ -150,7 +150,7 @@ final class SettingsRouter: NSObject {
         guard let controller = newWindowIfMade,
               let place = controller.selectedPlace,
               case .page(let page) = place.content,
-              let setting = page.init().define().editedSettings.first else {
+              let setting = firstClassicSetting(on: page) else {
             showSettings()
             return
         }
@@ -164,6 +164,15 @@ final class SettingsRouter: NSObject {
         case .global:
             openClassic(at: .setting(setting.name))
         }
+    }
+
+    /// The first of a page's settings that the classic window has (some, such as AI's, are kept
+    /// elsewhere or edited by a sheet there).
+    private static func firstClassicSetting(on page: SettingsPage.Type) -> SettingReference? {
+        // Its settings are known once its window is loaded.
+        _ = sharedPanel.window
+        let known = Set(sharedPanel.allSettings().map(\.info.key))
+        return page.init().define().editedSettings.first { known.contains($0.name) }
     }
 
     /// Shows Settings in front of other apps' windows too.

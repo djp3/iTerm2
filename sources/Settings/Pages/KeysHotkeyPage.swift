@@ -147,7 +147,7 @@ final class KeysHotkeyPage: SettingsPage {
                                                              Self.hotkeyEnabledDidChange(context)
                                                          }
                                                      })
-                             }, enabledWhen: .setting(.hotkey, .isOn)),
+                             }.placedAtRowEnd(), enabledWhen: .setting(.hotkey, .isOn)),
                 .label(LocalizedStringResource("Settings.Keys.Hotkey.Overloaded",
                                                defaultValue: "⚠️ A profile also uses this shortcut",
                                                comment: "Warning that a profile's hotkey window has the same shortcut as the hotkey for all windows"))

@@ -168,6 +168,10 @@ extension SettingsPathReference {
         "NeverWarnAboutMeta": .profileModifierKeys,
         // Localization unneeded
         "LimitSessionsProcessingOutput": .concurrentSessions,
+        // Localization unneeded
+        "DebugShowPromptMarkRangesInLegacyRenderer": .gpuRendering,
+        // Localization unneeded
+        "ShowDirtyRectsInLegacyRenderer": .gpuRendering,
     ]
 }
 

@@ -341,6 +341,9 @@ struct SettingsNode {
     /// A section with no lines between its rows (a grid, such as the ANSI colors), except above
     /// the rows below a view beside them.
     var hidesRowSeparators = false
+    /// An inline refinement at the end of its row, lined up with other rows' controls, rather
+    /// than just after the title it goes with.
+    var placedAtRowEnd = false
     /// What a slider's ends mean, shown under them (“Opaque” and “Transparent”).
     var sliderLabels: (minimum: LocalizedStringResource, maximum: LocalizedStringResource)?
     /// A custom view that takes the height the page has to spare (a hosted editor with a list),
@@ -854,6 +857,10 @@ extension SettingsNode {
     /// No lines between a section's rows, as in a grid (rows below a view beside them keep
     /// theirs).
     func hidesRowSeparators(_ value: Bool = true) -> Self { with { $0.hidesRowSeparators = value } }
+
+    /// An inline refinement at the end of its row, lined up with the controls of the rows around
+    /// it, rather than just after its checkbox's title.
+    func placedAtRowEnd(_ value: Bool = true) -> Self { with { $0.placedAtRowEnd = value } }
 
     /// Says what a slider's ends mean, under them. Most sliders want this, unless their meaning
     /// is obvious from the title.

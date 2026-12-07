@@ -169,12 +169,15 @@ final class KeysSystemPage: SettingsPage {
                                                   defaultValue: "Force keyboard",
                                                   comment: "Checkbox: iTerm2 switches to the chosen keyboard layout while it's active"),
                           .forceKeyboard)
-                    .refinedBy([
+                    // About the checkbox, so not dimmed with the settings it turns on while it's
+                    // off.
+                    .refinedBy(enabledWhen: .always, [
                         .label(LocalizedStringResource("Settings.Keys.System.ForceKeyboardNote",
                                                        defaultValue: "This will force iTerm2 to use the specified keyboard locale instead of the system keyboard.",
                                                        comment: "Note under the Force keyboard checkbox"))
-                            // About the checkbox above it.
                             .attachedToPreviousRow(),
+                    ])
+                    .refinedBy([
                         .row(LocalizedStringResource("Settings.Keys.System.KeyboardLayout",
                                                      defaultValue: "Keyboard layout:",
                                                      comment: "Label of the menu of keyboard layouts iTerm2 forces"),

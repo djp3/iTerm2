@@ -804,6 +804,13 @@ private struct Builder {
         let item = makeItem(for: node, accessibilityLabel: accessibilityLabel)
         let control = item.control
         control.translatesAutoresizingMaskIntoConstraints = false
+        if node.placedAtRowEnd, let trailing = row.view.trailing {
+            // With the controls at the ends of the rows around it.
+            trailing.addArrangedSubview(control)
+            row.items.append(item)
+            item.hideable = [control]
+            return
+        }
         row.view.addSubview(control)
         // The title is as wide as its text, so the control follows it closely.
         title.setContentHuggingPriority(.required, for: .horizontal)
@@ -1463,9 +1470,14 @@ private struct Builder {
                 return
             }
             let string = SettingsValueConversion.convert(value, to: String.self) ?? ""
+            defer {
+                field.lastShownValue = string
+            }
             // Leave what the user is typing alone (what's stored may be shown differently, as a
-            // tmux session's name is).
-            if field.isBeingEdited, !field.isEndingEditing {
+            // tmux session's name is), unless it was changed elsewhere (turning off what it's
+            // for may remove it).
+            if field.isBeingEdited, !field.isEndingEditing,
+               field.isStoringTypedText || string == field.lastShownValue {
                 return
             }
             field.stringValue = string
@@ -1473,6 +1485,11 @@ private struct Builder {
         field.onTextChange = { [weak context, weak form, weak fieldItem, weak field] in
             guard let context, let fieldItem, let field else {
                 return
+            }
+            // Stores and shows it again, which must leave what's typed alone.
+            field.isStoringTypedText = true
+            defer {
+                field.isStoringTypedText = false
             }
             Self.store(field.stringValue, for: fieldItem, form: form, context: context)
         }
@@ -2055,18 +2072,19 @@ final class SettingsFormTextField: NSTextField, NSTextFieldDelegate {
         guard growsWithContent, let cell = cell?.copy() as? NSCell else {
             return super.intrinsicContentSize
         }
-        let font = self.font ?? .systemFont(ofSize: NSFont.systemFontSize)
-        let lineHeight = NSLayoutManager().defaultLineHeight(for: font)
         cell.stringValue = "X"
         let huge = CGFloat.greatestFiniteMagnitude
         let oneLine = ceil(cell.cellSize(forBounds: NSRect(x: 0, y: 0, width: huge, height: huge)).height)
         guard bounds.width > 0 else {
             return NSSize(width: NSView.noIntrinsicMetric, height: oneLine)
         }
+        // Exactly that many lines, measured as the cell lays them out (so no sliver of the next
+        // line shows at the bottom).
+        cell.stringValue = Array(repeating: "X", count: Self.maximumLines).joined(separator: "\n")
+        let tallest = ceil(cell.cellSize(forBounds: NSRect(x: 0, y: 0, width: bounds.width, height: huge)).height)
         // While editing, what's typed so far.
         cell.stringValue = currentEditor()?.string ?? stringValue
         let fits = ceil(cell.cellSize(forBounds: NSRect(x: 0, y: 0, width: bounds.width, height: huge)).height)
-        let tallest = oneLine + ceil(lineHeight * CGFloat(Self.maximumLines - 1))
         return NSSize(width: NSView.noIntrinsicMetric, height: min(tallest, max(oneLine, fits)))
     }
 
@@ -2093,6 +2111,11 @@ final class SettingsFormTextField: NSTextField, NSTextFieldDelegate {
             invalidateIntrinsicContentSize()
         }
     }
+
+    /// For a string: what it last showed as stored, and whether what's typed is being stored
+    /// now (so a change to what's stored while it's edited can be told from its own).
+    fileprivate var lastShownValue: String?
+    fileprivate var isStoringTypedText = false
 
     /// Whether the user is editing it now.
     var isBeingEdited: Bool { currentEditor() != nil }
