@@ -227,7 +227,7 @@ static NSString *const ProfilesSessionPreferencesViewControllerPhonyShortLivedSe
 
     [self defineControl:_loggingStyle
                     key:KEY_LOGGING_STYLE
-            displayName:NSLocalizedStringWithDefaultValue(@"ProfilesSession.LogPlainText", nil, [NSBundle mainBundle], @"Log plain text, igoring control sequences", @"Display name for the logging style control")
+            displayName:NSLocalizedStringWithDefaultValue(@"ProfilesSession.LogPlainText", nil, [NSBundle mainBundle], @"Log plain text, ignoring control sequences", @"Display name for the logging style control")
                    type:kPreferenceInfoTypePopup];
 
     info = [self defineUnsearchableControl:_logDir

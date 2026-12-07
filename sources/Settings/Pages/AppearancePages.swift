@@ -99,7 +99,7 @@ final class AppearanceGeneralPage: SettingsPage {
                     .enabled(when: !excluded || onlyWithHotkeyWindows)
                     .onChange(AppearanceChange.refresh),
                 .checkbox(LocalizedStringResource("Settings.Appearance.General.ExcludeFromDock",
-                                                  defaultValue: "Exclude from Dock and ⌘-Tab Application Switcher",
+                                                  defaultValue: "Exclude from Dock and ⌘-Tab application switcher",
                                                   comment: "Checkbox: iTerm2 has no Dock icon and isn't in the app switcher"),
                           .hideFromDockAndAppSwitcher)
                     .toolTip(LocalizedStringResource("Settings.Appearance.General.ExcludeFromDockToolTip",

@@ -121,7 +121,7 @@ final class SettingsWindowController: NSWindowController {
         }
         let height = Self.defaultHeight
         let contentWidth = Self.contentWidth(kind)
-        let window = NSWindow(contentRect: NSRect(x: 0, y: 0,
+        let window = SettingsWindow(contentRect: NSRect(x: 0, y: 0,
                                                   width: sidebarWidth + contentWidth,
                                                   height: height),
                               styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
@@ -145,6 +145,9 @@ final class SettingsWindowController: NSWindowController {
         }
         super.init(window: window)
         window.delegate = self
+        window.keyEquivalentHandler = { [weak self] event in
+            self?.handleKeyEquivalent(event) ?? false
+        }
 
         let split = NSSplitViewController()
         let sidebarItem = NSSplitViewItem(sidebarWithViewController: sidebar)
@@ -160,7 +163,7 @@ final class SettingsWindowController: NSWindowController {
         // Fixed width, resizable height.
         let width = sidebarWidth + contentWidth
         window.setContentSize(NSSize(width: width, height: height))
-        window.contentMinSize = NSSize(width: width, height: 300)
+        window.contentMinSize = NSSize(width: width, height: SettingsContentViewController.minimumContentHeight)
         window.contentMaxSize = NSSize(width: width, height: .greatestFiniteMagnitude)
         window.center()
         if persistent {
@@ -194,6 +197,9 @@ final class SettingsWindowController: NSWindowController {
         }
         content.openClassic = { [weak self] location in
             self?.openClassic?(location)
+        }
+        content.revealTarget = { [weak self] target in
+            self?.reveal(target)
         }
         sidebar.isPlaceVisible = { [weak self] place in
             guard let self, let condition = place.visibleCondition else {
@@ -234,6 +240,18 @@ final class SettingsWindowController: NSWindowController {
     /// The profile Edit Session edits (a session's own profile), or the one chosen in Settings'
     /// list.
     var profileGuid: String? { content.profileGuid }
+
+    /// When Edit Session opens on its General page, typing goes to the session's name rather
+    /// than to search: it's what's most often changed there.
+    func focusSessionName() {
+        guard kind == .editSession,
+              let page = content.shown as? SettingsPageViewController,
+              let field = page.form?.control(forNodeIdentifier: EditSessionGeneralPage.sessionNameIdentifier) else {
+            return
+        }
+        DLog("Focus the session's name")
+        window?.makeFirstResponder(field)
+    }
 
     /// Edits a session's own profile in Edit Session, at its General page if `selectGeneral`.
     func edit(profileGuid guid: String, session: SettingsEditedSession = SettingsEditedSession(),
@@ -359,6 +377,28 @@ final class SettingsWindowController: NSWindowController {
         }
     }
 
+    /// ⌘[ and ⌘] go back and forward, as in Safari and the Finder. (The main menu's items for
+    /// them are about terminal windows, so they don't apply here.)
+    private func handleKeyEquivalent(_ event: NSEvent) -> Bool {
+        // Not Caps Lock, which doesn't change what the keys mean.
+        guard event.modifierFlags.intersection([.command, .shift, .option, .control]) == .command,
+              window?.attachedSheet == nil else {
+            return false
+        }
+        switch event.charactersIgnoringModifiers {
+        case "[":
+            DLog("Back")
+            goBack()
+            return true
+        case "]":
+            DLog("Forward")
+            goForward()
+            return true
+        default:
+            return false
+        }
+    }
+
     func goBack() {
         sidebar.back()
     }
@@ -464,6 +504,36 @@ final class SettingsWindowController: NSWindowController {
     /// Shows a search result's page with the setting highlighted, or, for a page that's still
     /// only in the classic window, its placeholder, whose button opens the classic window to the
     /// setting.
+    /// Shows the page with a setting's control (by its key, not a light or dark variant's) or a
+    /// node, and highlights it, as a link on a page asks.
+    func reveal(_ target: SettingsRevealTarget) {
+        var found: (path: [String], identifier: String)?
+        for location in tree.flatMap(\.pages) where found == nil {
+            location.page.init().define().walk { visit in
+                guard found == nil else {
+                    return
+                }
+                switch target {
+                case .setting(let setting):
+                    if let binding = visit.node.binding, binding.reference == setting {
+                        found = (location.identifierPath, binding.identifier)
+                    }
+                case .node(let identifier):
+                    if visit.node.identifier == identifier {
+                        found = (location.identifierPath, identifier)
+                    }
+                }
+            }
+        }
+        guard let found else {
+            DLog("Nowhere to reveal \(target)")
+            return
+        }
+        DLog("Reveal \(found.identifier) at \(found.path)")
+        sidebar.select(identifierPath: found.path)
+        (content.shown as? SettingsPageViewController)?.highlight(nodeIdentifier: found.identifier)
+    }
+
     func reveal(_ result: SettingsSearchResult) {
         sidebar.select(identifierPath: result.identifierPath)
         content.reveal(result, query: sidebar.query)
@@ -1830,6 +1900,8 @@ final class SettingsContentViewController: NSViewController {
         self.view = view
     }
 
+    /// A page asked to show a setting or node, perhaps on another page.
+    var revealTarget: ((SettingsRevealTarget) -> Void)?
     private var pageAfterProfiles: NSLayoutConstraint?
     private var pageAtLeadingEdge: NSLayoutConstraint?
 
@@ -1926,6 +1998,7 @@ final class SettingsContentViewController: NSViewController {
             }
             current = nil
             updateNoProfile()
+            updateMinimumHeight()
             return
         }
         isProfileScoped = profileScoped
@@ -1940,6 +2013,9 @@ final class SettingsContentViewController: NSViewController {
                 next = existing
             } else {
                 let made = SettingsPageViewController(page: type.init(), profileModel: profileList.model)
+                made.revealHandler = { [weak self] target in
+                    self?.revealTarget?(target)
+                }
                 pages[type.identifier] = made
                 next = made
             }
@@ -1980,6 +2056,74 @@ final class SettingsContentViewController: NSViewController {
             next.view.bottomAnchor.constraint(equalTo: pageArea.bottomAnchor),
         ])
         current = next
+        if let page = next as? SettingsPageViewController {
+            page.requiredHeightDidChange = { [weak self, weak page] in
+                guard let self, let page, page === self.current else {
+                    return
+                }
+                self.updateMinimumHeight()
+            }
+        }
+        updateMinimumHeight()
+    }
+
+    /// The window's least height when it shows no page that needs more.
+    static let minimumContentHeight: CGFloat = 300
+
+    private var minimumHeightUpdatePending = false
+
+    /// A page that fills its height with a list doesn't scroll while it fits, so the window
+    /// keeps it tall enough (as far as the screen allows; the page scrolls if it can't fit).
+    /// Other pages scroll, and the window can be as short as usual. Done after layout settles,
+    /// since it may resize the window.
+    private func updateMinimumHeight() {
+        guard !minimumHeightUpdatePending else {
+            return
+        }
+        minimumHeightUpdatePending = true
+        DispatchQueue.main.async { [weak self] in
+            guard let self else {
+                return
+            }
+            self.minimumHeightUpdatePending = false
+            self.applyMinimumHeight()
+        }
+    }
+
+    private func applyMinimumHeight() {
+        guard let window = view.window, let contentView = window.contentView else {
+            return
+        }
+        view.layoutSubtreeIfNeeded()
+        var minimum = Self.minimumContentHeight
+        if let page = current as? SettingsPageViewController,
+           !page.view.isHidden,
+           let required = page.requiredHeight {
+            // The window's content is that much taller than the page area.
+            minimum = max(minimum, ceil(contentView.frame.height - pageArea.frame.height + required))
+        }
+        if let visible = window.screen?.visibleFrame {
+            // No taller than the screen can show, title bar and all.
+            let chrome = window.frame.height - window.contentRect(forFrameRect: window.frame).height
+            minimum = min(minimum, max(Self.minimumContentHeight, floor(visible.height - chrome)))
+        }
+        if window.contentMinSize.height != minimum {
+            DLog("Minimum content height \(minimum)")
+            window.contentMinSize = NSSize(width: window.contentMinSize.width, height: minimum)
+        }
+        let content = window.contentRect(forFrameRect: window.frame)
+        guard content.height < minimum,
+              !window.styleMask.contains(.fullScreen),
+              !window.inLiveResize else {
+            return
+        }
+        // Taller, keeping the top where it is, and on the screen.
+        var frame = window.frameRect(forContentRect: NSRect(x: content.minX, y: content.maxY - minimum,
+                                                            width: content.width, height: minimum))
+        if let visible = window.screen?.visibleFrame {
+            frame.origin.y = max(visible.minY, min(frame.minY, visible.maxY - frame.height))
+        }
+        window.setFrame(frame, display: true)
     }
 
     /// With no profile chosen, a page under Profiles has nothing to edit.
@@ -1987,6 +2131,8 @@ final class SettingsContentViewController: NSViewController {
         let none = isProfileScoped && profileGuid == nil
         noProfile.isHidden = !none
         current?.view.isHidden = none
+        // A hidden page needs no height.
+        updateMinimumHeight()
     }
 
     private func profileDidChange(_ guid: String?) {
@@ -2065,5 +2211,17 @@ final class SettingsVerticalSeparator: NSView {
     override func draw(_ dirtyRect: NSRect) {
         NSColor.separatorColor.setFill()
         bounds.intersection(dirtyRect).fill(using: .sourceOver)
+    }
+}
+
+/// The Settings window, which handles some key equivalents itself before the main menu sees them.
+final class SettingsWindow: NSWindow {
+    var keyEquivalentHandler: ((NSEvent) -> Bool)?
+
+    override func performKeyEquivalent(with event: NSEvent) -> Bool {
+        if keyEquivalentHandler?(event) == true {
+            return true
+        }
+        return super.performKeyEquivalent(with: event)
     }
 }

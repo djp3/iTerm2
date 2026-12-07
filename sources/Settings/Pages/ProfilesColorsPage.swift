@@ -336,12 +336,14 @@ final class ProfilesColorsPage: SettingsPage {
                                                 comment: "Header of the 16 ANSI colors"),
             [.custom(id: "colors.ansiHeader") { _ in
                 AnsiColumnHeader(titles: [String(localized: normal), String(localized: bright)])
-            }] + rows + [harmonize])
+            }] + rows)
             // The hue and chroma chart, at the right of the grid.
             .beside(.custom(id: "colors.hueVisualization", edits: ansiSettings) { context in
                 HueVisualizationRow(context: context, keys: ansiSettings)
             }
             .appearanceVariants())
+            // As wide as the box, under the chart too.
+            .belowBeside([harmonize])
     }
 
     /// Loading a preset into the profile, and the other things to do with presets.

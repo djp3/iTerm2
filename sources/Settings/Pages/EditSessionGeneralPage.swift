@@ -11,6 +11,8 @@ import AppKit
 
 final class EditSessionGeneralPage: SettingsPage {
     static let identifier = "session.general"
+    /// The session name field's synthetic binding.
+    static let sessionNameIdentifier = "session.name"
     static let title = LocalizedStringResource("Settings.Navigation.Session.General",
                                                defaultValue: "General",
                                                comment: "Title of General in the Edit Session window's sidebar, for the session's name, badge, titles and profile")
@@ -39,7 +41,7 @@ final class EditSessionGeneralPage: SettingsPage {
                 .row(LocalizedStringResource("Settings.EditSession.General.SessionName",
                                              defaultValue: "Session Name:",
                                              comment: "Label for the session's name in the Edit Session window"), [
-                    .textField(synthetic: "session.name", get: Self.sessionName, set: Self.setSessionName)
+                    .textField(synthetic: Self.sessionNameIdentifier, get: Self.sessionName, set: Self.setSessionName)
                         .onBuild { [weak self] view, context in
                             self?.completeInterpolatedStrings(in: view, for: .session)
                             (view as? SettingsFormTextField)?.willEndEditing = { [weak self, weak context] in

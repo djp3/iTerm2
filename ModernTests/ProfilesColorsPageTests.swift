@@ -344,4 +344,30 @@ final class ProfilesColorsPageTests: XCTestCase {
         click(count: 0)
         XCTAssertEqual(opened, 1)
     }
+
+    /// The 8-bit colors checkbox is under the ANSI grid and the chart beside it, as wide as the
+    /// box, so its title isn't squeezed onto two lines.
+    func testHarmonizeCheckboxSpansTheBox() throws {
+        let context = FakeSettingsConditionContext()
+        context.profileType = .terminal
+        let form = SettingsFormRenderer(context: context).render(ProfilesColorsPage().define())
+        let window = NSWindow(contentRect: NSRect(x: -10000, y: -10000, width: SettingsWindowController.profilePageWidth, height: 3000),
+                              styleMask: [.titled], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        window.contentView = form.view
+        form.refresh(in: context)
+        window.layoutIfNeeded()
+        defer {
+            window.close()
+        }
+        let box = try XCTUnwrap(form.control(for: SettingReference(ProfileKey<Bool>.harmonize256Colors)))
+        let chart = try XCTUnwrap(form.control(forNodeIdentifier: "colors.hueVisualization"))
+        let title = try XCTUnwrap(box.superview?.subviews.lazy.compactMap { $0 as? SettingsFormCheckboxTitle }.first { $0.checkbox === box })
+        let lineHeight = try XCTUnwrap(title.font).boundingRectForFont.height
+        XCTAssertLessThan(title.frame.height, lineHeight * 1.8, "One line")
+        let titleFrame = title.convert(title.bounds, to: nil)
+        let chartFrame = chart.convert(chart.bounds, to: nil)
+        XCTAssertLessThanOrEqual(titleFrame.maxY, chartFrame.minY, "Below the chart")
+        XCTAssertGreaterThan(box.superview!.convert(box.superview!.bounds, to: nil).maxX, chartFrame.minX, "Under the chart too")
+    }
 }

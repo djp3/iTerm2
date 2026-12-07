@@ -20,9 +20,9 @@ final class ProfilesWindowPageTests: XCTestCase {
         return model
     }
 
-    private func show(_ model: ProfileModel) -> SettingsPageViewController {
-        XCTAssertEqual(ProfilesWindowPage().define().validate(), [])
-        let controller = SettingsPageViewController(page: ProfilesWindowPage(), profileModel: model)
+    private func show(_ model: ProfileModel, page: SettingsPage = ProfilesWindowPage()) -> SettingsPageViewController {
+        XCTAssertEqual(page.define().validate(), [])
+        let controller = SettingsPageViewController(page: page, profileModel: model)
         controller.select(profileGuid: guid)
         _ = controller.view
         return controller
@@ -172,7 +172,16 @@ final class ProfilesWindowPageTests: XCTestCase {
         let controller = show(makeModel([KEY_CUSTOM_COMMAND: "Browser"]))
         XCTAssertFalse(try control(controller, ProfileKey<Int>.widthInPoints).isHiddenOrHasHiddenAncestor)
         XCTAssertTrue(try node(controller, "window.size").isHiddenOrHasHiddenAncestor)
-        XCTAssertTrue(try control(controller, ProfileKey<Double>.transparency).isHiddenOrHasHiddenAncestor)
+    }
+
+    /// Transparency and the background image are on a page only terminal profiles have.
+    func testBackgroundIsForTerminals() throws {
+        let context = FakeSettingsConditionContext()
+        context.profileType = .browser
+        let location = try XCTUnwrap(SettingsNavigation.tree.flatMap(\.pages).first { $0.page == ProfilesBackgroundPage.self })
+        XCTAssertFalse(location.visibleCondition?.evaluate(in: context) ?? true)
+        context.profileType = .terminal
+        XCTAssertTrue(location.visibleCondition?.evaluate(in: context) ?? false)
     }
 
     /// Every display is offered, after the two choices that aren't one.
@@ -199,7 +208,7 @@ final class ProfilesWindowPageTests: XCTestCase {
 
     func testTransparencyRefinements() throws {
         let model = makeModel([KEY_BLUR: true, KEY_BLUR_RADIUS: 10.0])
-        let controller = show(model)
+        let controller = show(model, page: ProfilesBackgroundPage())
         let opaque = try XCTUnwrap(try control(controller, ProfileKey<Bool>.onlyTheDefaultBGColorUsesTransparency) as? NSButton)
         let blur = try XCTUnwrap(try control(controller, ProfileKey<Bool>.blur) as? NSButton)
         XCTAssertFalse(opaque.isEnabled)
@@ -235,7 +244,7 @@ final class ProfilesWindowPageTests: XCTestCase {
     /// Choosing an image or a folder of images sets the source to match, and the preview shows it.
     func testUsingAnImageOrFolder() throws {
         let model = makeModel()
-        let controller = show(model)
+        let controller = show(model, page: ProfilesBackgroundPage())
         let useImage = try XCTUnwrap(try node(controller, "window.useBackgroundImage") as? NSButton)
         let preview = try XCTUnwrap(try node(controller, "window.backgroundImagePreview") as? BackgroundImagePreview)
         let scaling = try control(controller, ProfileKey<Int>.backgroundImageMode) as? NSPopUpButton
@@ -336,7 +345,7 @@ final class ProfilesWindowPageTests: XCTestCase {
 
     /// End labels add little to a slider's row.
     func testLabeledSliderRowIsCompact() throws {
-        let controller = show(makeModel())
+        let controller = show(makeModel(), page: ProfilesBackgroundPage())
         let window = inWindow(controller)
         defer {
             window.close()
@@ -361,7 +370,7 @@ final class ProfilesWindowPageTests: XCTestCase {
     /// The note about View › Use Transparency belongs to the slider: no divider between them.
     func testTransparencyNoteHasNoDivider() throws {
         let model = makeModel([KEY_TRANSPARENCY: 0.5])
-        let controller = show(model)
+        let controller = show(model, page: ProfilesBackgroundPage())
         let note = try XCTUnwrap(controller.view.firstDescendant {
             ($0 as? NSTextField)?.stringValue.hasPrefix("View › Use Transparency") == true
         })
@@ -378,7 +387,7 @@ final class ProfilesWindowPageTests: XCTestCase {
 
     /// Sliders say what their ends mean.
     func testSliderLabels() throws {
-        let controller = show(makeModel())
+        let controller = show(makeModel(), page: ProfilesBackgroundPage())
         for text in ["Opaque", "Transparent", "Small Radius", "Large Radius", "Background Color", "Image"] {
             XCTAssertNotNil(controller.view.firstDescendant { ($0 as? NSTextField)?.stringValue == text }, text)
         }
@@ -407,7 +416,9 @@ final class ProfilesWindowPageTests: XCTestCase {
         form.refresh(in: context)
         XCTAssertTrue(try XCTUnwrap(form.control(forNodeIdentifier: "window.style")).isHiddenOrHasHiddenAncestor)
         XCTAssertTrue(try XCTUnwrap(form.control(for: SettingReference(ProfileKey<Bool>.useCustomTabTitle))).isHiddenOrHasHiddenAncestor)
-        XCTAssertFalse(try XCTUnwrap(form.control(for: SettingReference(ProfileKey<Double>.transparency))).isHiddenOrHasHiddenAncestor)
+        let background = SettingsFormRenderer(context: context).render(ProfilesBackgroundPage().define())
+        background.refresh(in: context)
+        XCTAssertFalse(try XCTUnwrap(background.control(for: SettingReference(ProfileKey<Double>.transparency))).isHiddenOrHasHiddenAncestor)
     }
 }
 

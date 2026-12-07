@@ -19,6 +19,8 @@ enum SettingsPageCatalog {
     static let newWindowOnly: [SettingsPage.Type] = [
         ProfilesColorsPage.self,
         ProfilesTextPage.self,
+        ProfilesCursorPage.self,
+        ProfilesBackgroundPage.self,
         ProfilesGeneralPage.self,
         ProfilesWindowPage.self,
         ProfilesTerminalPage.self,

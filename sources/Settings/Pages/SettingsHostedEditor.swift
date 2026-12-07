@@ -125,13 +125,13 @@ final class SnippetsPage: SettingsPage {
     }
 }
 
-/// Settings › Arrangements › Workgroups: groups of sessions that open together. The classic
+/// Settings › Workgroups: groups of sessions that open together. The classic
 /// Arrangements pane's Workgroups tab, in the new window. The editor has its own help.
 final class WorkgroupsPage: SettingsPage {
-    static let identifier = "arrangements.workgroups"
+    static let identifier = "workgroups"
     static let title = LocalizedStringResource("Settings.Navigation.Arrangements.Workgroups",
                                                defaultValue: "Workgroups",
-                                               comment: "Title of Arrangements › Workgroups in the Settings sidebar")
+                                               comment: "Title of the Workgroups page in the Settings sidebar")
     static let scope = SettingReference.Scope.global
 
     init() {}
@@ -151,14 +151,14 @@ final class WorkgroupsPage: SettingsPage {
     }
 }
 
-/// Settings › Arrangements › Arrangements: saved window arrangements, a preview of the one
+/// Settings › Arrangements: saved window arrangements, a preview of the one
 /// selected, and which opens by default. The classic Arrangements tab's editor
 /// (WindowArrangementsEditor.xib), in the new window.
 final class ArrangementsPage: SettingsPage {
-    static let identifier = "arrangements.arrangements"
+    static let identifier = "arrangements"
     static let title = LocalizedStringResource("Settings.Navigation.Arrangements.Arrangements",
                                                defaultValue: "Arrangements",
-                                               comment: "Title of Arrangements › Arrangements in the Settings sidebar")
+                                               comment: "Title of the Arrangements page (saved window arrangements) in the Settings sidebar")
     static let scope = SettingReference.Scope.global
 
     init() {}

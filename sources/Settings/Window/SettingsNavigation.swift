@@ -33,7 +33,9 @@ enum SettingsNavigation {
         .category("profiles", LocalizedStringResource("Settings.Navigation.Profiles", defaultValue: "Profiles", comment: "Title of the Profiles category in the Settings sidebar"), icon: .personCropCircle, profileScoped: true, [
             .page(ProfilesGeneralPage.self),
             .page(ProfilesColorsPage.self),
+            .page(ProfilesBackgroundPage.self).visible(when: .profileType(.terminal)),
             .page(ProfilesTextPage.self).visible(when: .profileType(.terminal)),
+            .page(ProfilesCursorPage.self).visible(when: .profileType(.terminal)),
             // Only browser profiles have web settings.
             .page(ProfilesWebPage.self).visible(when: .profileType(.browser)),
             .page(ProfilesWindowPage.self),
@@ -61,10 +63,9 @@ enum SettingsNavigation {
             .page(PointerGeneralPage.self),
             .page(PointerBindingsPage.self),
         ]),
-        .category("arrangements", LocalizedStringResource("Settings.Navigation.Arrangements", defaultValue: "Arrangements", comment: "Title of the Arrangements category in the Settings sidebar"), icon: .rectangle3Group, [
-            .page(ArrangementsPage.self),
-            .page(WorkgroupsPage.self),
-        ]),
+        // The classic window's Arrangements pane has these as tabs.
+        .page(ArrangementsPage.self, icon: .rectangle3Group),
+        .page(WorkgroupsPage.self, icon: .squareGrid2x2),
         // The classic window's Shortcuts pane has these as tabs.
         .page(ActionsPage.self, icon: .playCircle),
         .page(SnippetsPage.self, icon: .textQuote),
@@ -101,6 +102,8 @@ enum SettingsNavigation {
         EditSessionGeneralPage.identifier: .gearshape,
         "profiles.colors": .paintpalette,
         "profiles.text": .textformat,
+        ProfilesBackgroundPage.identifier: .photo,
+        ProfilesCursorPage.identifier: .characterCursorIbeam,
         ProfilesWebPage.identifier: .globe,
         "profiles.window": .macwindow,
         "profiles.terminal": .terminal,

@@ -162,6 +162,8 @@ private final class SettingsFormGroup {
     var rowsStack: NSStackView?
     /// The rows' trailing edge at the box's, until a view beside them takes the end of the box.
     var rowsTrailing: NSLayoutConstraint?
+    /// The rows' bottom at the box's, unless rows go below them (belowBeside).
+    var rowsHug: NSLayoutConstraint?
     var rows = [SettingsFormRow]()
     var separators = [NSView]()
     /// Controls that stretch (text fields for strings and the like) in rows with a title: they
@@ -417,8 +419,12 @@ private struct Builder {
             for child in children {
                 addRows(for: child, to: group)
             }
+            var besideViews = [NSView]()
             for view in node.beside {
-                addBeside(view, to: group)
+                besideViews.append(addBeside(view, to: group))
+            }
+            if !node.belowBeside.isEmpty {
+                addBelowBeside(node.belowBeside, besideViews: besideViews, to: group)
             }
             openGroup = nil
         case .group(let children):
@@ -762,8 +768,42 @@ private struct Builder {
         item.hideable = [control]
     }
 
+    /// Adds rows under a group's rows and the views beside them, as wide as the box.
+    private mutating func addBelowBeside(_ nodes: [SettingsNode], besideViews: [NSView], to group: SettingsFormGroup) {
+        guard let rows = group.rowsStack, let content = rows.superview else {
+            it_fatalError("A group has no box")
+        }
+        let below = NSStackView()
+        below.orientation = .vertical
+        below.alignment = .leading
+        below.spacing = 0
+        below.translatesAutoresizingMaskIntoConstraints = false
+        content.addSubview(below)
+        group.rowsHug?.isActive = false
+        var constraints = [
+            below.leadingAnchor.constraint(equalTo: content.leadingAnchor),
+            below.trailingAnchor.constraint(equalTo: content.trailingAnchor),
+            below.topAnchor.constraint(greaterThanOrEqualTo: rows.bottomAnchor),
+            below.bottomAnchor.constraint(equalTo: content.bottomAnchor),
+        ]
+        let snug = below.topAnchor.constraint(equalTo: rows.bottomAnchor)
+        snug.priority = .defaultLow
+        constraints.append(snug)
+        for view in besideViews {
+            constraints.append(below.topAnchor.constraint(greaterThanOrEqualTo: view.bottomAnchor, constant: 10))
+        }
+        NSLayoutConstraint.activate(constraints)
+        // Rows are added to the group's stack: these, to this one.
+        group.rowsStack = below
+        for node in nodes {
+            addRows(for: node, to: group)
+        }
+        group.rowsStack = rows
+    }
+
     /// Puts a custom view at the right of a group's box, beside its rows, which then end before it.
-    private mutating func addBeside(_ node: SettingsNode, to group: SettingsFormGroup) {
+    @discardableResult
+    private mutating func addBeside(_ node: SettingsNode, to group: SettingsFormGroup) -> NSView {
         checkSupported(node)
         let item = makeItem(for: node, accessibilityLabel: nil)
         guard let rows = group.rowsStack, let content = rows.superview else {
@@ -773,15 +813,19 @@ private struct Builder {
         view.translatesAutoresizingMaskIntoConstraints = false
         content.addSubview(view)
         group.rowsTrailing?.isActive = false
+        let centered = view.centerYAnchor.constraint(equalTo: content.centerYAnchor)
+        centered.priority = .defaultHigh
         NSLayoutConstraint.activate([
             rows.trailingAnchor.constraint(equalTo: view.leadingAnchor, constant: -4),
             view.trailingAnchor.constraint(equalTo: content.trailingAnchor, constant: -14),
-            // Centered beside the rows, or setting the box's height if it's taller.
-            view.centerYAnchor.constraint(equalTo: content.centerYAnchor),
+            // Centered beside the rows, or setting the box's height if it's taller. (Not
+            // required: rows below it, belowBeside, keep it above them.)
+            centered,
             view.topAnchor.constraint(greaterThanOrEqualTo: content.topAnchor, constant: 10),
             view.bottomAnchor.constraint(lessThanOrEqualTo: content.bottomAnchor, constant: -10),
         ])
         item.hideable = [view]
+        return view
     }
 
     /// Whether an item's control stretches to line up with others in its group.
@@ -902,8 +946,15 @@ private struct Builder {
             let button = SettingsFormButton(title: title.string)
             button.bezelStyle = .rounded
             if node.destructive {
+                // A push button's title isn't tinted by contentTintColor: color the title itself.
                 // System red adapts to light and dark mode.
-                button.contentTintColor = .systemRed
+                let paragraph = NSMutableParagraphStyle()
+                paragraph.alignment = .center
+                button.attributedTitle = NSAttributedString(string: title.string, attributes: [
+                    .foregroundColor: NSColor.systemRed,
+                    .font: button.font ?? NSFont.systemFont(ofSize: NSFont.systemFontSize),
+                    .paragraphStyle: paragraph,
+                ])
                 button.hasDestructiveAction = true
             }
             button.onAction = { [weak context, weak form] in
@@ -1558,6 +1609,7 @@ private struct Builder {
         let group = SettingsFormGroup(container: container)
         group.rowsStack = rows
         group.rowsTrailing = rowsTrailing
+        group.rowsHug = hug
         form.groups.append(group)
         return group
     }

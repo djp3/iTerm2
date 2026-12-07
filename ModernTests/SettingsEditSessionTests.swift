@@ -90,6 +90,21 @@ final class SettingsEditSessionTests: XCTestCase, iTermObject {
         XCTAssertTrue(page == EditSessionGeneralPage.self)
     }
 
+    /// Opening on the General page, typing goes to the session's name, not to search.
+    func testSessionNameIsFocused() throws {
+        let controller = makeController(makeModel())
+        controller.edit(profileGuid: terminalGuid, selectGeneral: true)
+        controller.showWindow(nil)
+        defer {
+            controller.close()
+        }
+        controller.focusSessionName()
+        let page = try XCTUnwrap(controller.content.shown as? SettingsPageViewController)
+        let field = try XCTUnwrap(page.form?.control(forNodeIdentifier: EditSessionGeneralPage.sessionNameIdentifier) as? NSTextField)
+        let editor = try XCTUnwrap(controller.window?.firstResponder as? NSText)
+        XCTAssertTrue(editor.delegate === field)
+    }
+
     func testTitleIsEditSession() {
         let controller = makeController(makeModel())
         XCTAssertEqual(controller.window?.title,

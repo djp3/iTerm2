@@ -207,6 +207,10 @@ final class SettingsListButtons: NSSegmentedControl {
     /// it was and held to the same edge.
     private static func restyle(_ button: NSButton) {
         let old = button.frame
+        // A hyphen standing for minus, as some XIBs have, is the minus sign.
+        if button.title == "-" {
+            button.title = "−"
+        }
         button.bezelStyle = .push
         button.sizeToFit()
         let size = button.frame.size

@@ -37,7 +37,7 @@ final class KeysNavigationShortcutsPage: SettingsPage {
                                              comment: "Label of the modifier that, with a number, chooses a split pane"),
                      Self.popup(.switchPaneModifier)),
                 .checkbox(LocalizedStringResource("Settings.Keys.NavigationShortcuts.EmulateUS",
-                                                  defaultValue: "Emulate U.S. Keyboard",
+                                                  defaultValue: "Emulate U.S. keyboard",
                                                   comment: "Checkbox: number shortcuts use the keys where a U.S. keyboard has its numbers"),
                           .useVirtualKeyCodesForDetectingDigits)
                     .help(LocalizedStringResource("Settings.Keys.NavigationShortcuts.EmulateUSHelp",

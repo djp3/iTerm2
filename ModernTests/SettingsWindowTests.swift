@@ -854,6 +854,29 @@ final class SettingsWindowTests: XCTestCase {
         XCTAssertEqual(controller.selectedPlace?.identifier, "a.b")
     }
 
+    /// ⌘[ and ⌘] go back and forward, ahead of the main menu (whose items for them are about
+    /// terminal windows).
+    func testCommandBracketsGoBackAndForward() throws {
+        let controller = SettingsWindowController(tree: sampleTree, persistent: false)
+        let window = try XCTUnwrap(controller.window)
+        controller.select(identifierPath: ["a", "a.b"])
+        controller.select(identifierPath: ["c"])
+        func press(_ characters: String, _ flags: NSEvent.ModifierFlags = .command) throws -> Bool {
+            let event = try XCTUnwrap(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: flags,
+                                                       timestamp: 0, windowNumber: window.windowNumber, context: nil,
+                                                       characters: characters, charactersIgnoringModifiers: characters,
+                                                       isARepeat: false, keyCode: characters == "[" ? 33 : 30))
+            return window.performKeyEquivalent(with: event)
+        }
+        XCTAssertTrue(try press("["))
+        XCTAssertEqual(controller.selectedPlace?.identifier, "a.b")
+        XCTAssertTrue(try press("]"))
+        XCTAssertEqual(controller.selectedPlace?.identifier, "c")
+        // Other modifiers are left for the menu.
+        XCTAssertFalse(try press("[", [.command, .shift]))
+        XCTAssertEqual(controller.selectedPlace?.identifier, "c")
+    }
+
     func testUnknownSelectionFallsBackToTheFirstPage() {
         let controller = SettingsWindowController(tree: sampleTree, persistent: false)
         controller.select(identifierPath: ["c"])

@@ -71,7 +71,7 @@ final class GeneralSoftwareUpdatePage: SettingsPage {
                                              defaultValue: "Updates",
                                              comment: "Header of settings about updating iTerm2 and shell integration"), [
                 .checkbox(LocalizedStringResource("Settings.General.SoftwareUpdate.Beta",
-                                                  defaultValue: "Update to Beta test releases",
+                                                  defaultValue: "Update to beta test releases",
                                                   comment: "Checkbox: iTerm2 updates to beta releases too"),
                           .checkTestRelease)
                     .toolTip(LocalizedStringResource("Settings.General.SoftwareUpdate.BetaToolTip",

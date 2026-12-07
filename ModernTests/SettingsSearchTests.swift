@@ -192,7 +192,8 @@ final class SettingsSearchTests: XCTestCase {
         let newPlaces: Set<String> = [ProfilesAutomaticSwitchingPage.identifier, ProfilesTriggersPage.identifier,
                                       ProfilesSemanticHistoryPage.identifier, ProfilesSmartSelectionPage.identifier,
                                       ProfilesUIElementsPage.identifier, ProfilesLogsPage.identifier,
-                                      ProfilesModifierKeysPage.identifier, ProfilesKeyReportingPage.identifier]
+                                      ProfilesModifierKeysPage.identifier, ProfilesKeyReportingPage.identifier,
+                                      ProfilesBackgroundPage.identifier, ProfilesCursorPage.identifier]
         var mismatches = [String]()
         func check(_ places: [SettingsCategory], depth: Int) {
             for place in places {

@@ -245,12 +245,16 @@ final class SettingsRouter: NSObject {
                             selectGeneral: selectGeneralTab)
             // As the classic panel does.
             NSApp.activate(ignoringOtherApps: true)
-            if controller.window?.isVisible != true {
+            let opening = controller.window?.isVisible != true
+            if opening {
                 controller.moveAside(from: newWindowIfMade?.window)
                 controller.showWindow(nil)
             }
             if makeKey {
                 controller.window?.makeKeyAndOrderFront(nil)
+            }
+            if opening {
+                controller.focusSessionName()
             }
             return
         }

@@ -214,8 +214,39 @@ final class SettingsHostedEditorTests: XCTestCase {
         }
         let editor = try XCTUnwrap(controller.form?.control(forNodeIdentifier: "actions.editor"))
         XCTAssertGreaterThanOrEqual(editor.frame.height, 300)
+        // The page says how tall it needs to be (the Settings window keeps it that tall). Too
+        // short anyway, it scrolls rather than cut off the editor.
         let scroll = try XCTUnwrap(controller.view as? NSScrollView)
-        XCTAssertGreaterThan(try XCTUnwrap(scroll.documentView).frame.height, scroll.contentView.bounds.height, "It scrolls")
+        let required = try XCTUnwrap(controller.requiredHeight)
+        XCTAssertEqual(required, try XCTUnwrap(scroll.documentView).frame.height, accuracy: 1)
+        XCTAssertTrue(scroll.hasVerticalScroller)
+        window.setContentSize(NSSize(width: window.frame.width, height: required + 50))
+        window.layoutIfNeeded()
+        window.layoutIfNeeded()
+        XCTAssertFalse(scroll.hasVerticalScroller, "No scrolling around the editor's own scroll view while it fits")
+    }
+
+    /// The Settings window can't be made too short for a page that fills its height, and grows
+    /// when it shows one.
+    func testWindowKeepsAFillingPageTallEnough() throws {
+        let controller = SettingsWindowController(tree: SettingsNavigation.tree, persistent: false)
+        let window = try XCTUnwrap(controller.window)
+        window.setContentSize(NSSize(width: window.contentRect(forFrameRect: window.frame).width, height: 320))
+        controller.select(identifierPath: [ActionsPage.identifier])
+        window.layoutIfNeeded()
+        // The window adjusts after layout settles.
+        SettingsPanes.turnRunLoop(until: { window.contentMinSize.height > SettingsContentViewController.minimumContentHeight })
+        window.layoutIfNeeded()
+        let page = try XCTUnwrap(controller.content.shown as? SettingsPageViewController)
+        let required = try XCTUnwrap(page.requiredHeight)
+        let clip = try XCTUnwrap((page.view as? NSScrollView)?.contentView)
+        XCTAssertGreaterThanOrEqual(clip.bounds.height + 1, required, "Everything shows")
+        XCTAssertGreaterThan(window.contentMinSize.height, SettingsContentViewController.minimumContentHeight)
+        // A page that scrolls lets it be short again.
+        controller.select(identifierPath: ["general", GeneralClosingPage.identifier])
+        XCTAssertTrue(SettingsPanes.turnRunLoop(until: {
+            window.contentMinSize.height == SettingsContentViewController.minimumContentHeight
+        }))
     }
 
     /// At most one view fills the page.

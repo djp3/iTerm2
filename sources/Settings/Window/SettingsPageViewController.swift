@@ -193,6 +193,9 @@ final class SettingsPageViewController: NSViewController {
             let height = fill.heightAnchor.constraint(equalToConstant: filling.minimum)
             height.isActive = true
             fillHeight = (height, filling.minimum, fill)
+            // The page is mostly a list with a scroll view of its own: the page doesn't scroll
+            // too while it fits (the window keeps it tall enough; see requiredHeight).
+            setScrollsVertically(false)
         }
 
         dependencies = form.dependencies
@@ -232,6 +235,19 @@ final class SettingsPageViewController: NSViewController {
 
     /// The page's content, in its scroll view.
     private var document: NSView?
+    /// For a page with a view that fills its height: the least height of its scroll view's
+    /// visible area that shows all of it, the filling view at its minimum. Nil for other pages,
+    /// which scroll.
+    private(set) var requiredHeight: CGFloat?
+    var requiredHeightDidChange: (() -> Void)?
+
+    private func setScrollsVertically(_ scrolls: Bool) {
+        guard let scrollView = view as? NSScrollView, scrollView.hasVerticalScroller != scrolls else {
+            return
+        }
+        scrollView.hasVerticalScroller = scrolls
+        scrollView.verticalScrollElasticity = scrolls ? .automatic : .none
+    }
     /// The height of the view that takes the height the page has to spare, and its least.
     private var fillHeight: (constraint: NSLayoutConstraint, minimum: CGFloat, view: NSView)?
 
@@ -251,6 +267,13 @@ final class SettingsPageViewController: NSViewController {
         // From its actual height: what it hosts may not let it be as short as asked.
         document.layoutSubtreeIfNeeded()
         let others = document.frame.height - fill.frame.height
+        let required = ceil(others + minimum)
+        if required != requiredHeight {
+            requiredHeight = required
+            requiredHeightDidChange?()
+        }
+        // Scrolls only when it can't fit (a short screen, full screen): better than cut off.
+        setScrollsVertically(clip.bounds.height + 0.5 < required)
         let target = max(minimum, floor(clip.bounds.height - others))
         guard abs(target - constraint.constant) >= 1 else {
             return

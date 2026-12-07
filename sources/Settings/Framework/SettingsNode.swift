@@ -309,6 +309,9 @@ struct SettingsNode {
     var refinements = [Refinement]()
     /// Shown beside a section's rows, at the right of its box (see beside(_:)).
     var beside = [SettingsNode]()
+    /// Rows under both a section's rows and the view beside them, as wide as its box (see
+    /// belowBeside(_:)).
+    var belowBeside = [SettingsNode]()
     /// Not disabled along with the control it refines (nor are the nodes inside it): neither the
     /// refined checkbox being off nor the refined control's own conditions disable it.
     var independent = false
@@ -799,6 +802,10 @@ extension SettingsNode {
     /// (the rows take the rest of the width).
     func beside(_ view: SettingsNode) -> Self { with { $0.beside.append(view) } }
 
+    /// Rows at the bottom of a section with a view beside its rows: under both, as wide as the
+    /// box (a long checkbox that would be squeezed beside the view).
+    func belowBeside(_ nodes: [SettingsNode]) -> Self { with { $0.belowBeside += nodes } }
+
     /// A color well that lets the user choose an alpha value.
     func alphaAllowed(_ value: Bool = true) -> Self { with { $0.alphaAllowed = value } }
 
@@ -1052,6 +1059,9 @@ extension SettingsNode {
         for view in node.beside {
             walk(view, state: childState, visit)
         }
+        for child in node.belowBeside {
+            walk(child, state: childState, visit)
+        }
 
         // Refinements are under the refined setting in the path, and enabled only when it allows:
         // when the refined control is enabled and, for a checkbox, checked.
@@ -1169,6 +1179,12 @@ extension SettingsNode {
             if case .label = kind {
             } else {
                 problems.append("\(name): prominent on something other than a label")
+            }
+        }
+        if !belowBeside.isEmpty {
+            if case .section = kind, !beside.isEmpty {
+            } else {
+                problems.append("\(name): belowBeside on something other than a section with a view beside it")
             }
         }
         if destructive {

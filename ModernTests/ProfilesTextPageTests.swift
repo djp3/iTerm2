@@ -22,9 +22,9 @@ final class ProfilesTextPageTests: XCTestCase {
         return model
     }
 
-    private func show(_ model: ProfileModel) -> SettingsPageViewController {
-        XCTAssertEqual(ProfilesTextPage().define().validate(), [])
-        let controller = SettingsPageViewController(page: ProfilesTextPage(), profileModel: model)
+    private func show(_ model: ProfileModel, page: SettingsPage = ProfilesTextPage()) -> SettingsPageViewController {
+        XCTAssertEqual(page.define().validate(), [])
+        let controller = SettingsPageViewController(page: page, profileModel: model)
         controller.select(profileGuid: guid)
         _ = controller.view
         return controller
@@ -45,7 +45,7 @@ final class ProfilesTextPageTests: XCTestCase {
     /// The cursor's shape is a segmented control; a shadow is only for the thin shapes.
     func testCursorShape() throws {
         let model = makeModel([KEY_CURSOR_TYPE: ITermCursorType.CURSOR_BOX.rawValue])
-        let controller = show(model)
+        let controller = show(model, page: ProfilesCursorPage())
         let shape = try XCTUnwrap(try control(controller, ProfileKey<Int>.cursorType) as? SettingsFormSegmentedControl)
         XCTAssertEqual(shape.segmentCount, 3)
         XCTAssertEqual(shape.tag(forSegment: shape.selectedSegment), ITermCursorType.CURSOR_BOX.rawValue)
@@ -133,7 +133,7 @@ final class ProfilesTextPageTests: XCTestCase {
     /// fields take decimal numbers, and a preset sets all six.
     func testSmoothBlinkPopover() throws {
         let model = makeModel([KEY_BLINKING_CURSOR: true, KEY_CURSOR_SMOOTH_BLINK: false])
-        let controller = show(model)
+        let controller = show(model, page: ProfilesCursorPage())
         let button = try XCTUnwrap(try node(controller, "text.smoothBlink") as? SettingsFormPopoverButton)
         XCTAssertFalse(button.isEnabled)
         (try control(controller, ProfileKey<Bool>.cursorSmoothBlink) as? NSButton)?.performClick(nil)
@@ -185,7 +185,7 @@ final class ProfilesTextPageTests: XCTestCase {
     /// A search result in a popover opens the popover and highlights its row there.
     func testRevealingASettingInAPopoverOpensIt() throws {
         let model = makeModel([KEY_BLINKING_CURSOR: true, KEY_CURSOR_SMOOTH_BLINK: true])
-        let controller = show(model)
+        let controller = show(model, page: ProfilesCursorPage())
         let window = NSWindow(contentRect: NSRect(x: -10000, y: -10000, width: 600, height: 800),
                               styleMask: [.titled], backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false
@@ -203,10 +203,28 @@ final class ProfilesTextPageTests: XCTestCase {
         button.performClick(nil)
     }
 
+    /// Cursor's “Cursor Color” link shows the cursor's color on Colors, highlighted.
+    func testCursorColorLink() throws {
+        let model = SettingsTestPanel.makeProfileModel()
+        let controller = SettingsWindowController(tree: SettingsNavigation.tree, persistent: false, profileModel: model)
+        defer {
+            controller.close()
+        }
+        controller.select(identifierPath: ["profiles", ProfilesCursorPage.identifier])
+        let page = try XCTUnwrap(controller.content.shown as? SettingsPageViewController)
+        let link = try XCTUnwrap(page.form?.control(forNodeIdentifier: "cursor.colorLink") as? SettingsLink)
+        link.performClick(nil)
+        XCTAssertEqual(controller.selectedPlace?.identifier, ProfilesColorsPage.identifier)
+        let colors = try XCTUnwrap(controller.content.shown as? SettingsPageViewController)
+        let well = try XCTUnwrap(colors.form?.control(for: SettingReference(ProfileKey<[String: Any]>.cursorColor)))
+        let row = try XCTUnwrap(colors.highlightedRow)
+        XCTAssertTrue(well.isDescendant(of: row), "The cursor color is highlighted")
+    }
+
     /// A decimal field keeps what's typed in range, and makes too big a number the largest.
     func testDecimalFieldClampsTooBigANumber() throws {
         let model = makeModel([KEY_BLINKING_CURSOR: true, KEY_CURSOR_SMOOTH_BLINK: true])
-        let controller = show(model)
+        let controller = show(model, page: ProfilesCursorPage())
         let field = try XCTUnwrap(try control(controller, ProfileKey<Double>.cursorBlinkVisibleDwell) as? SettingsFormTextField)
         field.stringValue = "75"
         field.controlTextDidChange(Notification(name: NSControl.textDidChangeNotification, object: field))

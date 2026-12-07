@@ -134,7 +134,7 @@ final class CursorBlinkPresetsButton: NSPopUpButton, SettingsFormCustomView, NSM
         guard let context else {
             return 0
         }
-        return SettingsValueConversion.convert(context.value(of: ProfilesTextPage.blinkKeys[index]), to: Double.self) ?? 0
+        return SettingsValueConversion.convert(context.value(of: ProfilesCursorPage.blinkKeys[index]), to: Double.self) ?? 0
     }
 
     func menuWillOpen(_ menu: NSMenu) {
@@ -156,7 +156,7 @@ final class CursorBlinkPresetsButton: NSPopUpButton, SettingsFormCustomView, NSM
             return
         }
         DLog("Choose cursor blink preset \(preset.name)")
-        let keys = ProfilesTextPage.blinkKeys
+        let keys = ProfilesCursorPage.blinkKeys
         context.set(preset.fadeInDuration, for: keys[0])
         context.set(preset.fadeInCurve.rawValue, for: keys[1])
         context.set(preset.visibleDwell, for: keys[2])

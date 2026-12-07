@@ -133,7 +133,7 @@ final class GeneralMagicPage: SettingsPage {
                                                  defaultValue: "Permissions for scripts and remote hosts",
                                                  comment: "Tooltip of the button that shows the websites and remote hosts scripts may use")),
                 .checkbox(LocalizedStringResource("Settings.General.Magic.UseCustomScriptsFolder",
-                                                  defaultValue: "Custom Python API Scripts Folder",
+                                                  defaultValue: "Custom Python API scripts folder",
                                                   comment: "Checkbox: Python API scripts are kept in a folder of the user's choosing"),
                           .useCustomScriptsFolder)
                     .onChange { context in
