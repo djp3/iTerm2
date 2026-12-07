@@ -1,7 +1,7 @@
 {
   "otherControls" : [
     {
-      "accessibilityIdentifier" : "<uuid>",
+      "accessibilityIdentifier" : "NoUserDefaultConfigureStatusBar",
       "action" : "configureStatusBar:",
       "class" : "NSButton",
       "title" : "Configure Status Bar"
@@ -178,7 +178,7 @@
     },
     {
       "displayName" : "Configure status bar",
-      "identifier" : "<uuid>",
+      "identifier" : "NoUserDefaultConfigureStatusBar",
       "keywordPhrases" : [
 
       ],
@@ -211,7 +211,7 @@
       "profileTypes" : 1
     },
     {
-      "displayName" : "Log plain text, igoring control sequences",
+      "displayName" : "Log plain text, ignoring control sequences",
       "identifier" : "Plain Text Logging",
       "keywordPhrases" : [
         "Raw data",

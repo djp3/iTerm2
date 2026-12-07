@@ -1,7 +1,14 @@
 {
   "otherControls" : [
     {
-      "accessibilityIdentifier" : "<uuid>",
+      "accessibilityIdentifier" : "NoUserDefaultAutomaticProfileSwitching",
+      "class" : "NSTableView",
+      "columns" : [
+        "AutomaticTableColumnIdentifier.0: "
+      ]
+    },
+    {
+      "accessibilityIdentifier" : "NoUserDefaultSemanticHistory",
       "action" : "actionChanged:",
       "class" : "NSPopUpButton",
       "items" : [
@@ -15,23 +22,16 @@
       ]
     },
     {
-      "accessibilityIdentifier" : "<uuid>",
+      "accessibilityIdentifier" : "NoUserDefaultSmartSelection",
       "action" : "editSmartSelection:",
       "class" : "NSButton",
       "title" : "Edit"
     },
     {
-      "accessibilityIdentifier" : "<uuid>",
+      "accessibilityIdentifier" : "NoUserDefaultTriggers",
       "action" : "editTriggers:",
       "class" : "NSButton",
       "title" : "Edit"
-    },
-    {
-      "accessibilityIdentifier" : "<uuid>",
-      "class" : "NSTableView",
-      "columns" : [
-        "AutomaticTableColumnIdentifier.0: "
-      ]
     },
     {
       "accessibilityLabel" : "Help",
@@ -144,7 +144,7 @@
   "searchDocuments" : [
     {
       "displayName" : "Automatic profile switching rules",
-      "identifier" : "<uuid>",
+      "identifier" : "NoUserDefaultAutomaticProfileSwitching",
       "keywordPhrases" : [
 
       ],
@@ -160,7 +160,7 @@
     },
     {
       "displayName" : "Semantic history",
-      "identifier" : "<uuid>",
+      "identifier" : "NoUserDefaultSemanticHistory",
       "keywordPhrases" : [
         "cmd click",
         "open file",
@@ -170,7 +170,7 @@
     },
     {
       "displayName" : "Smart selection",
-      "identifier" : "<uuid>",
+      "identifier" : "NoUserDefaultSmartSelection",
       "keywordPhrases" : [
         "regular expression",
         "regex"
@@ -187,7 +187,7 @@
     },
     {
       "displayName" : "Triggers",
-      "identifier" : "<uuid>",
+      "identifier" : "NoUserDefaultTriggers",
       "keywordPhrases" : [
         "regular expression",
         "regex"

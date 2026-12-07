@@ -1,7 +1,7 @@
 {
   "otherControls" : [
     {
-      "accessibilityIdentifier" : "<uuid>",
+      "accessibilityIdentifier" : "NoUserDefaultConfigureHotkeyWindow",
       "action" : "openHotKeyPanel:",
       "class" : "NSButton",
       "nextKeyView" : "NSButton “Delete key sends ^H”",
@@ -173,7 +173,7 @@
     },
     {
       "displayName" : "Configure hotkey window",
-      "identifier" : "<uuid>",
+      "identifier" : "NoUserDefaultConfigureHotkeyWindow",
       "keywordPhrases" : [
 
       ],
@@ -360,7 +360,7 @@
       "control" : {
         "action" : "settingChanged:",
         "class" : "NSButton",
-        "nextKeyView" : "id:<uuid>",
+        "nextKeyView" : "id:NoUserDefaultConfigureHotkeyWindow",
         "title" : "A hotkey opens a dedicated window with this profile"
       },
       "key" : "Has Hotkey",

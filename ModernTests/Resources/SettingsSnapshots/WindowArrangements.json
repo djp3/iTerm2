@@ -36,7 +36,6 @@
     {
       "action" : "deleteSelectedArrangement:",
       "class" : "NSButton",
-      "nextKeyView" : "NSButton “Set Default”",
       "title" : "-"
     },
     {
@@ -74,7 +73,6 @@
     {
       "action" : "setDefault:",
       "class" : "NSButton",
-      "nextKeyView" : "NSTableView",
       "title" : "Set Default"
     },
     {
@@ -138,8 +136,7 @@
       "columns" : [
         "default: Default",
         "AutomaticTableColumnIdentifier.1: Name"
-      ],
-      "nextKeyView" : "NSButton “-”"
+      ]
     },
     {
       "class" : "NSTableView",
