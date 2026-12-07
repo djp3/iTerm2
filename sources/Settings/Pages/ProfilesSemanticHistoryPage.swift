@@ -221,6 +221,7 @@ final class SemanticHistoryEditor: NSView, SettingsFormCustomView, SettingsFormS
             shownGuid = guid
             lastStored = stored
             controller.guid = guid
+            updateInsertItems()
         }
     }
 
@@ -231,5 +232,7 @@ final class SemanticHistoryEditor: NSView, SettingsFormCustomView, SettingsFormS
         DLog("Store semantic history \(prefs)")
         lastStored = prefs
         context?.set(prefs, for: setting)
+        // The action may have changed between two that both show the text.
+        updateInsertItems()
     }
 }

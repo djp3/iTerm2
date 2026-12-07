@@ -81,13 +81,20 @@ final class SettingsFolderField: NSView, SettingsFormCustomView, NSTextFieldDele
         status.isHidden ? nil : status.image?.accessibilityDescription == configuration.validDescription
     }
 
+    /// The stored value as of the last refresh.
+    private var shownStored: String?
+
     func refresh(in context: SettingsNodeContext, enabled: Bool) {
         self.context = context
         field.isEnabled = enabled
         browse.isEnabled = enabled
-        if field.currentEditor() == nil {
-            field.stringValue = context.value(of: configuration.setting) as? String ?? ""
+        let stored = context.value(of: configuration.setting) as? String ?? ""
+        // While it's being edited, only a change made elsewhere (such as turning off what it's
+        // for, which removes it) replaces what's typed.
+        if field.currentEditor() == nil || (stored != shownStored && stored != field.stringValue) {
+            field.stringValue = stored
         }
+        shownStored = stored
         updateStatus(enabled: enabled)
     }
 

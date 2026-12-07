@@ -398,7 +398,8 @@ enum {
     NSAttributedString *legacy = [NSAttributedString attributedStringWithString:text
                                                                      attributes:attributes];
     NSAttributedString *learnMore = [NSAttributedString attributedStringWithLinkToURL:@"iterm2-private://semantic-history-learn-more/" string:NSLocalizedStringWithDefaultValue(@"SemanticHistory.LearnMore", nil, [NSBundle mainBundle], @"Learn more", @"Link text that opens more information")];
-    NSArray<NSAttributedString *> *parts = @[ legacy, learnMore ];
+    NSAttributedString *space = [NSAttributedString attributedStringWithString:@" " attributes:attributes];
+    NSArray<NSAttributedString *> *parts = @[ legacy, space, learnMore ];
     return [NSAttributedString attributedStringWithAttributedStrings:parts];
 }
 

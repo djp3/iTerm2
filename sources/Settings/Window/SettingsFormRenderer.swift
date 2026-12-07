@@ -470,7 +470,7 @@ private struct Builder {
             }
             openGroup = nil
         case .custom where node.unboxed:
-            // On the page, lined up with the boxes' contents.
+            // On the page, lined up with the sections' headers.
             openGroup = nil
             let item = makeItem(for: node, accessibilityLabel: nil)
             let holder = NSView()
@@ -478,7 +478,7 @@ private struct Builder {
             item.control.translatesAutoresizingMaskIntoConstraints = false
             holder.addSubview(item.control)
             NSLayoutConstraint.activate([
-                item.control.leadingAnchor.constraint(equalTo: holder.leadingAnchor, constant: 10),
+                item.control.leadingAnchor.constraint(equalTo: holder.leadingAnchor),
                 item.control.trailingAnchor.constraint(lessThanOrEqualTo: holder.trailingAnchor, constant: -10),
                 item.control.topAnchor.constraint(equalTo: holder.topAnchor),
                 item.control.bottomAnchor.constraint(equalTo: holder.bottomAnchor),
@@ -671,8 +671,10 @@ private struct Builder {
                     trailing.leadingAnchor.constraint(equalTo: row.view.leadingAnchor, constant: 10 + indent).isActive = true
                     if item.control is SettingsFormStretchingView {
                         // All of it, not just as much as its content wants (a wrapping label's
-                        // one-line width would stop it short).
+                        // one-line width would stop it short, and a view whose height follows its
+                        // width would shrink with the row's pull to be short).
                         item.control.setContentHuggingPriority(.init(1), for: .horizontal)
+                        item.control.trailingAnchor.constraint(equalTo: trailing.trailingAnchor).isActive = true
                     }
                 } else if item.control is SettingsFormRadioGroup || item.control is NSSegmentedControl {
                     // Untitled radio buttons and segmented controls line up with checkboxes,
