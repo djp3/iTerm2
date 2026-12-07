@@ -379,6 +379,8 @@
 #import "iTermKeyMappingViewController.h"
 #import "iTermTouchbarMappings.h"
 #import "iTermAdvancedSettingsViewController.h"
+#import "iTermTip.h"
+#import "iTermTipData.h"
 #import "PointerPrefsController.h"
 #import "iTermModifierRemapper.h"
 #import "iTermScriptsMenuController.h"

@@ -96,13 +96,17 @@ final class ProfilesColorsPage: SettingsPage {
                      (context as? PageContext)?.editedAppearance = tag == 1 ? .dark : .light
                  }))
                 .enabled(when: usesSeparateColors),
-            .label(LocalizedStringResource("Settings.Profiles.Colors.ThemeForcesLightMode",
-                                           defaultValue: "Your theme always uses light mode, so the dark mode colors won’t be used unless you change the theme. You can change it in Settings > Appearance > General > Theme.",
-                                           comment: "Warning shown in profile color settings when the app theme is set to a light theme, which overrides the system appearance"))
+            .label(computed: {
+                String(localized: "Settings.Profiles.Colors.ThemeForcesLightModeIn",
+                       defaultValue: "Your theme always uses light mode, so the dark mode colors won’t be used unless you change the theme. You can change it in “\(SettingsPathReference.theme.pathInNewWindow)”.",
+                       comment: "Warning shown in profile color settings when the app theme is set to a light theme, which overrides the system appearance. %@ is the path to a setting in Settings, such as “Settings › General › Magic › GPU rendering”, shown verbatim. Use words that take the grammatical case themselves so the path needn’t change form (as in German “unter „%@“” or Russian “в разделе «%@»”).")
+            })
                 .visible(when: usesSeparateColors && Self.themeForces(dark: false)),
-            .label(LocalizedStringResource("Settings.Profiles.Colors.ThemeForcesDarkMode",
-                                           defaultValue: "Your theme always uses dark mode, so the light mode colors won’t be used unless you change the theme. You can change it in Settings > Appearance > General > Theme.",
-                                           comment: "Warning shown in profile color settings when the app theme is set to a dark theme, which overrides the system appearance"))
+            .label(computed: {
+                String(localized: "Settings.Profiles.Colors.ThemeForcesDarkModeIn",
+                       defaultValue: "Your theme always uses dark mode, so the light mode colors won’t be used unless you change the theme. You can change it in “\(SettingsPathReference.theme.pathInNewWindow)”.",
+                       comment: "Warning shown in profile color settings when the app theme is set to a dark theme, which overrides the system appearance. %@ is the path to a setting in Settings, such as “Settings › General › Magic › GPU rendering”, shown verbatim. Use words that take the grammatical case themselves so the path needn’t change form (as in German “unter „%@“” or Russian “в разделе «%@»”).")
+            })
                 .visible(when: usesSeparateColors && Self.themeForces(dark: true)),
         ])
     }

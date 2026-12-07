@@ -82,9 +82,9 @@ final class ProfilesUIElementsPage: SettingsPage {
                                       field.window != nil else {
                                     return
                                 }
-                                field.it_showInformativeMessage(withMarkdown: String(localized: "Settings.Profiles.Session.ProgressBarTooTall",
-                                                                                     defaultValue: "The progress bar height can’t exceed the top margin’s height. You can change it in **Settings › Appearance › Panes › Top & Bottom Margins**.",
-                                                                                     comment: "Shown when the progress bar height is lowered to the top margin's height. Markdown."))
+                                field.it_showInformativeMessage(withMarkdown: String(localized: "Settings.Profiles.Session.ProgressBarTooTallIn",
+                                                                                     defaultValue: "The progress bar height can’t exceed the top margin’s height. You can change it in “\(SettingsPathReference.topBottomMargins.pathInNewWindow)”.",
+                                                                                     comment: "Shown when the progress bar height is lowered to the top margin's height. Markdown. %@ is the path to a setting in Settings, such as “Settings › General › Magic › GPU rendering”, shown verbatim. Use words that take the grammatical case themselves so the path needn’t change form (as in German “unter „%@“” or Russian “в разделе «%@»”)."))
                             }
                             .toolTip(LocalizedStringResource("Settings.Profiles.Session.ProgressBarHeightToolTip",
                                                              defaultValue: "The progress bar goes at the top of the session. It cannot exceed the top margin height to avoid overlapping terminal contents.",

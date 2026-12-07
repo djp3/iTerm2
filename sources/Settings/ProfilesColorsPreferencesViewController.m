@@ -1048,14 +1048,14 @@ static NSString * const kColorGalleryURL = @"https://www.iterm2.com/colorgallery
     switch ((iTermPreferencesTabStyle)[iTermPreferences intForKey:kPreferenceKeyTabStyle]) {
         case TAB_STYLE_LIGHT:
         case TAB_STYLE_LIGHT_HIGH_CONTRAST:
-            message = NSLocalizedStringWithDefaultValue(@"ProfilesColors.ThemeForcesLightMode", nil, [NSBundle mainBundle], @"Your theme always uses light mode, so the dark mode colors won’t be used unless you change the theme. You can change it in Settings > Appearance > General > Theme.", @"Warning shown in profile color settings when the app theme is set to a light theme, which overrides the system appearance");
+            message = [NSString stringWithFormat:NSLocalizedStringWithDefaultValue(@"ProfilesColors.ThemeForcesLightModeIn", nil, [NSBundle mainBundle], @"Your theme always uses light mode, so the dark mode colors won’t be used unless you change the theme. You can change it in “%@”.", @"Warning shown in profile color settings when the app theme is set to a light theme, which overrides the system appearance. %@ is the path to a setting in Settings, such as “Settings › General › Magic › GPU rendering”, shown verbatim. Use words that take the grammatical case themselves so the path needn’t change form (as in German “unter „%@“” or Russian “в разделе «%@»”)."), [iTermSettingsPath pathToReference:iTermSettingsPathReferenceTheme]];
             break;
         case TAB_STYLE_DARK:
         case TAB_STYLE_DARK_HIGH_CONTRAST:
         case TAB_STYLE_AUTOMATIC:
         case TAB_STYLE_MINIMAL:
         case TAB_STYLE_COMPACT:
-            message = NSLocalizedStringWithDefaultValue(@"ProfilesColors.ThemeForcesDarkMode", nil, [NSBundle mainBundle], @"Your theme always uses dark mode, so the light mode colors won’t be used unless you change the theme. You can change it in Settings > Appearance > General > Theme.", @"Warning shown in profile color settings when the app theme is set to a dark theme, which overrides the system appearance");
+            message = [NSString stringWithFormat:NSLocalizedStringWithDefaultValue(@"ProfilesColors.ThemeForcesDarkModeIn", nil, [NSBundle mainBundle], @"Your theme always uses dark mode, so the light mode colors won’t be used unless you change the theme. You can change it in “%@”.", @"Warning shown in profile color settings when the app theme is set to a dark theme, which overrides the system appearance. %@ is the path to a setting in Settings, such as “Settings › General › Magic › GPU rendering”, shown verbatim. Use words that take the grammatical case themselves so the path needn’t change form (as in German “unter „%@“” or Russian “в разделе «%@»”)."), [iTermSettingsPath pathToReference:iTermSettingsPathReferenceTheme]];
             break;
     }
     [_modeWarning it_showWarning:message];

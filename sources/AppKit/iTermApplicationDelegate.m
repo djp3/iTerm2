@@ -842,7 +842,7 @@ static NSModalResponse iTermCompareRenderingRunModal(id self, SEL _cmd) {
     if ([filename hasSuffix:@".itermcolors"]) {
         RLog(@"Importing color presets from %@", filename);
         if ([iTermColorPresets importColorPresetFromFile:filename]) {
-            [iTermWarning showWarningWithTitle:NSLocalizedStringWithDefaultValue(@"ColorPreset.ImportedMessage", nil, [NSBundle mainBundle], @"The color scheme was imported and added to presets. You can find it under Settings > Profiles > Colors > Load Presets….", @"Message telling the user where to find the imported color scheme")
+            [iTermWarning showWarningWithTitle:[NSString stringWithFormat:NSLocalizedStringWithDefaultValue(@"ColorPreset.ImportedMessageIn", nil, [NSBundle mainBundle], @"The color scheme was imported and added to presets. You can find it in “%@”.", @"Message telling the user where to find the imported color scheme. %@ is the path to a setting in Settings, such as “Settings › General › Magic › GPU rendering”, shown verbatim. Use words that take the grammatical case themselves so the path needn’t change form (as in German “unter „%@“” or Russian “в разделе «%@»”)."), [iTermSettingsPath pathToReference:iTermSettingsPathReferenceColorPresets]]
                                        actions:@[ iTermLocalizedOK() ]
                                      accessory:nil
                                     identifier:nil

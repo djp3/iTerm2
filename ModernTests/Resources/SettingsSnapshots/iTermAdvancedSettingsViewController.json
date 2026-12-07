@@ -572,7 +572,7 @@
       "displayName" : "Advanced Preferences…",
       "identifier" : "Advanced Preferences",
       "keywordPhrases" : [
-        "Close tmux windows after detaching?\nThis only takes effect when “Settings > Profiles > Session > After a session ends” is set to “No Action”.",
+        "Close tmux windows after detaching?\nThis only takes effect when “Settings › Profiles › Session › Close or restart session on end” is set to “No Action”.",
         "Tmux Integration",
         "Tmux Integration"
       ],
@@ -2082,7 +2082,7 @@
       "displayName" : "Advanced Preferences…",
       "identifier" : "Advanced Preferences",
       "keywordPhrases" : [
-        "Limit how many sessions process output at once, as set by “Sessions processing output at once” in Settings > General > Magic?\nTurn this off if you suspect the limit of causing a problem, such as a session that stops updating. This applies only with the new implementation of session input and output. You must restart iTerm2 for this setting to take effect.",
+        "Limit how many sessions process output at once, as set by “Settings › General › Magic › Maximum number of CPU cores to use”?\nTurn this off if you suspect the limit of causing a problem, such as a session that stops updating. This applies only with the new implementation of session input and output. You must restart iTerm2 for this setting to take effect.",
         "Experimental Features",
         "Experimental Features"
       ],
@@ -3722,7 +3722,7 @@
       "displayName" : "Advanced Preferences…",
       "identifier" : "Advanced Preferences",
       "keywordPhrases" : [
-        "Suppress a warning when ⌥ Key Acts as Meta is enabled in Settings > Profiles > Keys.",
+        "Suppress a warning when an ⌥ key is set to act as Meta in “Settings › Profiles › Modifier Keys”.",
         "Warnings",
         "Warnings"
       ],
@@ -4162,7 +4162,7 @@
       "displayName" : "Advanced Preferences…",
       "identifier" : "Advanced Preferences",
       "keywordPhrases" : [
-        "The hotkey window floats above other windows even when another application is active.\nYou must disable “Settings > Keys > Hotkey window hides when focus is lost” for this setting to be effective.",
+        "The hotkey window floats above other windows even when another application is active.\nThis setting is only effective when “Settings › Profiles › Hotkey › Pin hotkey window (stays open on loss of keyboard focus)” is on.",
         "Hotkey",
         "Hotkey"
       ],
@@ -4702,7 +4702,7 @@
       "displayName" : "Advanced Preferences…",
       "identifier" : "Advanced Preferences",
       "keywordPhrases" : [
-        "Use zippy text drawing algorithm?\nThis draws non-ASCII text more quickly but with lower fidelity. This setting is ignored if ligatures are enabled in Settings > Profiles > Text.",
+        "Use zippy text drawing algorithm?\nThis draws non-ASCII text more quickly but with lower fidelity. This setting is ignored if “Settings › Profiles › Text › Use ligatures” is on.",
         "Drawing",
         "Drawing"
       ],

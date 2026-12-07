@@ -92,9 +92,11 @@ final class AppearanceGeneralPage: SettingsPage {
                                                   defaultValue: "Auto-hide menu bar in non-native fullscreen",
                                                   comment: "Checkbox: the menu bar hides in a fullscreen window that isn't macOS's own fullscreen"),
                           .hideMenuBarInFullscreen)
-                    .toolTip(LocalizedStringResource("Settings.Appearance.General.AutoHideMenuBarToolTip",
-                                                     defaultValue: "For this setting to take effect you must disable “Native full screen windows” in Settings › General. If this setting is enabled, the menu bar will remain visible. This is useful for multi-monitor systems.",
-                                                     comment: "Tooltip of the checkbox that hides the menu bar in non-native fullscreen"))
+                    .toolTip(computed: {
+                        String(localized: "Settings.Appearance.General.AutoHideMenuBarToolTipWithPath",
+                               defaultValue: "For this setting to take effect you must disable “\(SettingsPathReference.nativeFullScreenWindows.pathInNewWindow)”. If this setting is enabled, the menu bar will remain visible. This is useful for multi-monitor systems.",
+                               comment: "Tooltip of the checkbox that hides the menu bar in non-native fullscreen. %@ is the path to a setting in Settings, such as “Settings › General › Magic › GPU rendering”, shown verbatim. Use words that take the grammatical case themselves so the path needn’t change form (as in German “unter „%@“” or Russian “в разделе «%@»”).")
+                    })
                     // Out of the Dock, there's no menu bar to hide.
                     .enabled(when: !excluded || onlyWithHotkeyWindows)
                     .onChange(AppearanceChange.refresh),
@@ -253,9 +255,11 @@ final class AppearanceWindowsPage: SettingsPage {
                                                   defaultValue: "Disable transparency for non-native fullscreen windows by default",
                                                   comment: "Checkbox: fullscreen windows that aren't macOS's own fullscreen start opaque"),
                           .disableFullscreenTransparency)
-                    .toolTip(LocalizedStringResource("Settings.Appearance.Windows.DisableFullscreenTransparencyToolTip",
-                                                     defaultValue: "If this is on then transparency can be toggled window-by-window under View › Use Transparency. Note that this doesn’t apply to native fullscreen windows (those that are managed by macOS and go in their own Desktop) because there is nothing to see behind them. Use Settings › General › Window › Native full screen windows to control which type of full screen windows you use. Hotkey windows, when full screen, can only be non-native fullscreen windows.",
-                                                     comment: "Tooltip of the checkbox that disables transparency in non-native fullscreen"))
+                    .toolTip(computed: {
+                        String(localized: "Settings.Appearance.Windows.DisableFullscreenTransparencyToolTipWithPath",
+                               defaultValue: "If this is on then transparency can be toggled window-by-window under View › Use Transparency. Note that this doesn’t apply to native fullscreen windows (those that are managed by macOS and go in their own Desktop) because there is nothing to see behind them. Use “\(SettingsPathReference.nativeFullScreenWindows.pathInNewWindow)” to control which type of full screen windows you use. Hotkey windows, when full screen, can only be non-native fullscreen windows.",
+                               comment: "Tooltip of the checkbox that disables transparency in non-native fullscreen. %@ is the path to a setting in Settings, such as “Settings › General › Magic › GPU rendering”, shown verbatim. Use words that take the grammatical case themselves so the path needn’t change form (as in German “unter „%@“” or Russian “в разделе «%@»”).")
+                    })
                     // Native fullscreen windows have nothing behind them.
                     .enabled(when: .setting(.useLionStyleFullscreen, .isOff))
                     .onChange(AppearanceChange.refresh),

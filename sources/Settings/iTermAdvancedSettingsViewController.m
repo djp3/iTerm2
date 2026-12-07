@@ -500,7 +500,8 @@ static NSDictionary *gIntrospection;
                 // localized display name, so searching for a category word finds all its settings.
                 NSString *category = dict[kAdvancedSettingCategory];
                 NSString *searchable = [NSString stringWithFormat:@"%@ %@ %@",
-                                        dict[kAdvancedSettingDescription],
+                                        [iTermSettingsPath searchableDescriptionOfAdvancedSetting:dict[kAdvancedSettingIdentifier]
+                                                                                      description:dict[kAdvancedSettingDescription]],
                                         category,
                                         iTermLocalizedAdvancedSettingCategory(category)];
                 if ([self description:searchable matchesQuery:parts]) {
@@ -605,7 +606,10 @@ static NSDictionary *gIntrospection;
 
 - (NSAttributedString *)attributedStringForSettingAtRow:(NSInteger)row selected:(BOOL)selected {
     NSArray *settings = [self filteredAdvancedSettings];
-    NSString *description = settings[row][kAdvancedSettingDescription];
+    NSDictionary *dict = settings[row];
+    // A description that names a place in Settings gets its path here, when it's shown.
+    NSString *description = [iTermSettingsPath displayedDescriptionOfAdvancedSetting:dict[kAdvancedSettingIdentifier]
+                                                                         description:dict[kAdvancedSettingDescription]];
     NSUInteger newline = [description rangeOfString:@"\n"].location;
     NSString *subtitle = nil;
     if (newline != NSNotFound) {
@@ -853,7 +857,7 @@ static void iTermAdvancedSettingsSaveSecureString(NSDictionary *dict, NSString *
         _docs = [[iTermAdvancedSettingsViewController sortedAdvancedSettings] mapWithBlock:^id(NSDictionary *dict) {
             iTermPreferencesSearchDocument *doc = [iTermPreferencesSearchDocument documentWithDisplayName:NSLocalizedStringWithDefaultValue(@"AdvancedSettings.DisplayName", nil, [NSBundle mainBundle], @"Advanced Preferences…", @"Display name of the Advanced Preferences section in settings search")  // dict[kAdvancedSettingDescription]
                                                                                                identifier:@"Advanced Preferences"  // dict[kAdvancedSettingIdentifier]
-                                                                                           keywordPhrases:@[ dict[kAdvancedSettingDescription], dict[kAdvancedSettingCategory], iTermLocalizedAdvancedSettingCategory(dict[kAdvancedSettingCategory]) ]
+                                                                                           keywordPhrases:@[ [iTermSettingsPath searchableDescriptionOfAdvancedSetting:dict[kAdvancedSettingIdentifier] description:dict[kAdvancedSettingDescription]], dict[kAdvancedSettingCategory], iTermLocalizedAdvancedSettingCategory(dict[kAdvancedSettingCategory]) ]
                                                                                              profileTypes:ProfileTypeAll];
             doc.queryIndependentScore = -1;
             doc.ownerIdentifier = self.documentOwnerIdentifier;

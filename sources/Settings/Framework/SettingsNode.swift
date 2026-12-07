@@ -22,10 +22,13 @@
 
 import AppKit
 
-/// Text in a Settings page: localized, or verbatim for values that come from data (a font name).
+/// Text in a Settings page: localized, or verbatim for values that come from data (a font name),
+/// or computed when shown, for text that can't be made when the page is defined (one that names
+/// another place in Settings, whose path comes from the pages' definitions).
 enum SettingsText {
     case localized(LocalizedStringResource)
     case verbatim(String)
+    case computed(() -> String)
 
     var string: String {
         switch self {
@@ -33,6 +36,8 @@ enum SettingsText {
             return String(localized: resource)
         case .verbatim(let string):
             return string
+        case .computed(let text):
+            return text()
         }
     }
 }
@@ -692,6 +697,11 @@ extension SettingsNode {
         Self(.label(.verbatim(text)))
     }
 
+    /// A label whose text is made when it's shown.
+    static func label(computed text: @escaping () -> String) -> Self {
+        Self(.label(.computed(text)))
+    }
+
     static func button(_ title: LocalizedStringResource, id: String,
                        action: @escaping (SettingsNodeContext) -> Void) -> Self {
         var node = Self(.button(title: .localized(title), action: action))
@@ -884,6 +894,9 @@ extension SettingsNode {
     }
 
     func toolTip(_ text: LocalizedStringResource) -> Self { with { $0.toolTip = .localized(text) } }
+
+    /// A tooltip whose text is made when it's shown.
+    func toolTip(computed text: @escaping () -> String) -> Self { with { $0.toolTip = .computed(text) } }
 
     func id(_ identifier: String) -> Self { with { $0.identifier = identifier } }
 
