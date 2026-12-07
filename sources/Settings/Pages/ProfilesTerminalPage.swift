@@ -18,7 +18,7 @@ final class ProfilesTerminalPage: SettingsPage {
     init() {}
 
     func define() -> [SettingsNode] {
-        [scrollback, mouse, emulation, bell, notifications, shellIntegration, tmux]
+        [scrollback, emulation, permissions, bellAndNotifications, shellIntegration, tmux]
     }
 
     // MARK: - Scrollback
@@ -66,7 +66,8 @@ final class ProfilesTerminalPage: SettingsPage {
 
     // MARK: - Mouse reporting
 
-    private var mouse: SettingsNode {
+    /// On Profiles › Input Reporting, with how keys are reported.
+    static var mouseReporting: SettingsNode {
         .section(LocalizedStringResource("Settings.Profiles.Terminal.MouseReporting",
                                          defaultValue: "Mouse Reporting",
                                          comment: "Header of settings about telling apps about mouse clicks and scrolling"), [
@@ -132,6 +133,15 @@ final class ProfilesTerminalPage: SettingsPage {
                                          defaultValue: "ENQ answer back:",
                                          comment: "Label for the text sent when an app sends ENQ (a control character asking the terminal to identify itself)"),
                  .textField(.answerbackString)),
+        ])
+    }
+
+    // MARK: - Permissions
+
+    private var permissions: SettingsNode {
+        .section(LocalizedStringResource("Settings.Profiles.Terminal.Permissions",
+                                         defaultValue: "Permissions",
+                                         comment: "Header of settings about what apps running in a session may do"), [
             .checkbox(LocalizedStringResource("Settings.Profiles.Terminal.AllowTitleReporting",
                                               defaultValue: "Terminal may report window title",
                                               comment: "Checkbox: apps may ask for the window's title"),
@@ -153,14 +163,15 @@ final class ProfilesTerminalPage: SettingsPage {
                 .toolTip(LocalizedStringResource("Settings.Profiles.Terminal.AllowCursorBlinkToolTip",
                                                  defaultValue: "Allow control sequences to enable or disable cursor blink?",
                                                  comment: "Tooltip of the checkbox letting apps turn cursor blinking on or off")),
-            .checkbox(LocalizedStringResource("Settings.Profiles.Terminal.DisablePrinting",
-                                              defaultValue: "Disable session-initiated printing",
-                                              comment: "Checkbox: apps can't print"),
-                      .disablePrinting),
-            .checkbox(LocalizedStringResource("Settings.Profiles.Terminal.DisableAlternateScreen",
-                                              defaultValue: "Disable save/restore alternate screen",
-                                              comment: "Checkbox: full-screen apps share the screen with the shell instead of using a separate one"),
-                      .disableSmcupRmcup),
+            // Said positively, as the others are; the settings are stored as before.
+            .checkbox(LocalizedStringResource("Settings.Profiles.Terminal.AllowPrinting",
+                                              defaultValue: "Sessions may initiate printing",
+                                              comment: "Checkbox: apps may print"),
+                      .disablePrinting, inverted: true),
+            .checkbox(LocalizedStringResource("Settings.Profiles.Terminal.AllowAlternateScreen",
+                                              defaultValue: "Sessions may save and restore the alternate screen",
+                                              comment: "Checkbox: full-screen apps use a separate screen instead of sharing the screen with the shell"),
+                      .disableSmcupRmcup, inverted: true),
             .checkbox(LocalizedStringResource("Settings.Profiles.Terminal.AllowWindowResizing",
                                               defaultValue: "A session may cause the window to resize",
                                               comment: "Checkbox: apps may resize the window"),
@@ -174,12 +185,18 @@ final class ProfilesTerminalPage: SettingsPage {
         ])
     }
 
-    // MARK: - Bell
+    // MARK: - Bell and notifications
 
-    private var bell: SettingsNode {
-        .section(LocalizedStringResource("Settings.Profiles.Terminal.Bell",
-                                         defaultValue: "Bell",
-                                         comment: "Header of settings about what happens when an app rings the bell"), [
+    private var bellAndNotifications: SettingsNode {
+        // Settings run on the main thread.
+        let presenceDidChange = MainActor.assumeIsolated { CompanionPairingController.presenceDidChange }
+        let canSendToPhone = SettingsCondition.custom(name: "a paired phone can be sent alerts",
+                                                      changes: [presenceDidChange]) { _ in
+            MainActor.assumeIsolated { CompanionAlertBridge.canEnableAlertsToPhone }
+        }
+        return .section(LocalizedStringResource("Settings.Profiles.Terminal.BellAndNotifications",
+                                                defaultValue: "Bell & Notifications",
+                                                comment: "Header of settings about what happens when an app rings the bell, and the notifications a session posts"), [
             .checkbox(LocalizedStringResource("Settings.Profiles.Terminal.SilenceBell",
                                               defaultValue: "Silence bell",
                                               comment: "Checkbox: the bell makes no sound"),
@@ -199,21 +216,6 @@ final class ProfilesTerminalPage: SettingsPage {
                                               defaultValue: "Show bell icon in tabs",
                                               comment: "Checkbox: a tab shows a bell when its session rings the bell"),
                       .visualBell),
-        ])
-    }
-
-    // MARK: - Notifications
-
-    private var notifications: SettingsNode {
-        // Settings run on the main thread.
-        let presenceDidChange = MainActor.assumeIsolated { CompanionPairingController.presenceDidChange }
-        let canSendToPhone = SettingsCondition.custom(name: "a paired phone can be sent alerts",
-                                                      changes: [presenceDidChange]) { _ in
-            MainActor.assumeIsolated { CompanionAlertBridge.canEnableAlertsToPhone }
-        }
-        return .section(LocalizedStringResource("Settings.Profiles.Terminal.Notifications",
-                                                defaultValue: "Notifications",
-                                                comment: "Header of settings about notifications a session posts"), [
             .checkbox(LocalizedStringResource("Settings.Profiles.Terminal.NotificationCenterAlerts",
                                               defaultValue: "Notification Center alerts",
                                               comment: "Checkbox: sessions post alerts to Notification Center"),

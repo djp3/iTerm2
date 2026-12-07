@@ -141,15 +141,15 @@ final class ProfilesModifierKeysPage: SettingsPage {
 
 final class ProfilesKeyReportingPage: SettingsPage {
     static let identifier = "profiles.keyReporting"
-    static let title = LocalizedStringResource("Settings.Navigation.Profiles.KeyReporting",
-                                               defaultValue: "Key Reporting",
-                                               comment: "Title of Profiles › Key Reporting (how keys are sent to programs) in the Settings sidebar")
+    static let title = LocalizedStringResource("Settings.Navigation.Profiles.InputReporting",
+                                               defaultValue: "Input Reporting",
+                                               comment: "Title of Profiles › Input Reporting (how keys and the mouse are reported to programs) in the Settings sidebar")
     static let scope = SettingReference.Scope.profile
 
     init() {}
 
     func define() -> [SettingsNode] {
-        [keyReporting, keyBehavior]
+        [keyReporting, keyBehavior, ProfilesTerminalPage.mouseReporting]
     }
 
     // MARK: - Key reporting

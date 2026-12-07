@@ -20,8 +20,8 @@ final class ProfilesSessionPage: SettingsPage {
     init() {}
 
     func define() -> [SettingsNode] {
-        [closing, whileRunning, miscellaneous.visible(when: .profileType(.terminal)),
-         environment.visible(when: .profileType(.terminal)),
+        [environment.visible(when: .profileType(.terminal)),
+         closing, whileRunning, miscellaneous.visible(when: .profileType(.terminal)),
          // Settings has it on Profiles › General, which Edit Session doesn't have (and its own
          // General page has no room for).
          .section([ProfilesGeneralPage.snippetsFilter])
