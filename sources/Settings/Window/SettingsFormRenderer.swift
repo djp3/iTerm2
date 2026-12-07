@@ -669,6 +669,11 @@ private struct Builder {
                 if case .custom = node.kind {
                     // A custom view on a row of its own takes the row's width.
                     trailing.leadingAnchor.constraint(equalTo: row.view.leadingAnchor, constant: 10 + indent).isActive = true
+                    if item.control is SettingsFormStretchingView {
+                        // All of it, not just as much as its content wants (a wrapping label's
+                        // one-line width would stop it short).
+                        item.control.setContentHuggingPriority(.init(1), for: .horizontal)
+                    }
                 } else if item.control is SettingsFormRadioGroup || item.control is NSSegmentedControl {
                     // Untitled radio buttons and segmented controls line up with checkboxes,
                     // under their section's header.

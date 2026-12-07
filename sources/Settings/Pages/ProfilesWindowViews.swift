@@ -489,7 +489,7 @@ enum BackgroundImageSettings {
 
 /// The background image, as it fits a window: click to choose another, or drop an image or
 /// folder on it.
-final class BackgroundImagePreview: NSView, SettingsFormCustomView, iTermImageWellDelegate {
+final class BackgroundImagePreview: NSView, SettingsFormCustomView, SettingsFormStretchingView, iTermImageWellDelegate {
     private let well = iTermImageWell()
     /// Says what to do while there's no image. Clicks go through it to the well.
     private let hint = PassThroughLabel(wrappingLabelWithString: String(localized: "Settings.Profiles.Window.PreviewToolTip",
@@ -527,10 +527,11 @@ final class BackgroundImagePreview: NSView, SettingsFormCustomView, iTermImageWe
             hint.centerXAnchor.constraint(equalTo: well.centerXAnchor),
             hint.centerYAnchor.constraint(equalTo: well.centerYAnchor),
             hint.widthAnchor.constraint(equalTo: well.widthAnchor, constant: -24),
-            well.widthAnchor.constraint(equalToConstant: 192),
-            well.heightAnchor.constraint(equalToConstant: 120),
+            // As wide as the page allows, in a window's proportions.
+            well.widthAnchor.constraint(greaterThanOrEqualToConstant: 192),
+            well.heightAnchor.constraint(equalTo: well.widthAnchor, multiplier: 120.0 / 192.0),
             well.leadingAnchor.constraint(equalTo: leadingAnchor),
-            well.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor),
+            well.trailingAnchor.constraint(equalTo: trailingAnchor),
             well.topAnchor.constraint(equalTo: topAnchor),
             well.bottomAnchor.constraint(equalTo: bottomAnchor),
         ])

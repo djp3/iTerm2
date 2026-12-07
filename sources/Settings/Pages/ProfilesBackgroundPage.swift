@@ -41,8 +41,8 @@ final class ProfilesBackgroundPage: SettingsPage {
                                            comment: "Note under the transparency slider about the menu item that turns transparency off and on in one window"))
                 .visible(when: transparent)
                 .attachedToPreviousRow(),
-            .checkbox(LocalizedStringResource("Settings.Profiles.Window.KeepBackgroundColorsOpaque",
-                                              defaultValue: "Keep background colors opaque",
+            .checkbox(LocalizedStringResource("Settings.Profiles.Window.KeepNonDefaultBackgroundColorsOpaque",
+                                              defaultValue: "Keep non-default background colors opaque",
                                               comment: "Checkbox: only the default background color is transparent; text with another background color stays opaque"),
                       .onlyTheDefaultBGColorUsesTransparency)
                 .enabled(when: transparent),

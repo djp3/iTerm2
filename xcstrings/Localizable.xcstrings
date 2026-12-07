@@ -1427898,266 +1427898,266 @@
         }
       }
     },
-    "Settings.Profiles.Window.KeepBackgroundColorsOpaque" : {
+    "Settings.Profiles.Window.KeepNonDefaultBackgroundColorsOpaque" : {
       "comment" : "Checkbox: only the default background color is transparent; text with another background color stays opaque",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "ca" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mantén opacs els colors de fons"
+            "value" : "Mantén opacs els colors de fons no predeterminats"
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ponechat barvy pozadí neprůhledné"
+            "value" : "Ponechat jiné než výchozí barvy pozadí neprůhledné"
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hold baggrundsfarver uigennemsigtige"
+            "value" : "Hold ikke-standard baggrundsfarver uigennemsigtige"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hintergrundfarben deckend halten"
+            "value" : "Nicht standardmäßige Hintergrundfarben deckend halten"
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Διατήρηση αδιαφανών χρωμάτων φόντου"
+            "value" : "Διατήρηση αδιαφανών μη προεπιλεγμένων χρωμάτων φόντου"
           }
         },
         "en" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "Keep background colors opaque"
+            "state" : "translated",
+            "value" : "Keep non-default background colors opaque"
           }
         },
         "en-AU" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keep background colours opaque"
+            "value" : "Keep non-default background colours opaque"
           }
         },
         "en-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keep background colours opaque"
+            "value" : "Keep non-default background colours opaque"
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keep background colours opaque"
+            "value" : "Keep non-default background colours opaque"
           }
         },
         "en-IN" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keep background colours opaque"
+            "value" : "Keep non-default background colours opaque"
           }
         },
         "en-PH" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keep background colors opaque"
+            "value" : "Keep non-default background colors opaque"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mantener opacos los colores de fondo"
+            "value" : "Mantener opacos los colores de fondo no predeterminados"
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mantener opacos los colores de fondo"
+            "value" : "Mantener opacos los colores de fondo no predeterminados"
           }
         },
         "es-US" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mantener opacos los colores de fondo"
+            "value" : "Mantener opacos los colores de fondo no predeterminados"
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pidä taustavärit läpinäkymättöminä"
+            "value" : "Pidä muut kuin oletustaustavärit läpinäkymättöminä"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Garder les couleurs d’arrière-plan opaques"
+            "value" : "Garder opaques les couleurs d’arrière-plan autres que celle par défaut"
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Garder les couleurs d’arrière-plan opaques"
+            "value" : "Garder opaques les couleurs d’arrière-plan autres que celle par défaut"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "बैकग्राउंड रंग अपारदर्शी रखें"
+            "value" : "गैर-डिफ़ॉल्ट बैकग्राउंड रंग अपारदर्शी रखें"
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zadrži pozadinske boje neprozirnima"
+            "value" : "Zadrži nezadane pozadinske boje neprozirnima"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A háttérszínek átlátszatlanok maradnak"
+            "value" : "A nem alapértelmezett háttérszínek átlátszatlanok maradnak"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pertahankan warna latar belakang tetap buram"
+            "value" : "Pertahankan warna latar belakang non-default tetap buram"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mantieni opachi i colori di sfondo"
+            "value" : "Mantieni opachi i colori di sfondo non predefiniti"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "背景色を不透明に保つ"
+            "value" : "デフォルト以外の背景色を不透明に保つ"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "배경 색상을 불투명하게 유지"
+            "value" : "기본값이 아닌 배경 색상을 불투명하게 유지"
           }
         },
         "ms" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kekalkan warna latar belakang legap"
+            "value" : "Kekalkan warna latar belakang bukan lalai legap"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Behold bakgrunnsfarger ugjennomsiktige"
+            "value" : "Behold bakgrunnsfarger som ikke er standard, ugjennomsiktige"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Houd achtergrondkleuren ondoorzichtig"
+            "value" : "Houd niet-standaard achtergrondkleuren ondoorzichtig"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zachowaj nieprzezroczyste kolory tła"
+            "value" : "Zachowaj nieprzezroczyste niedomyślne kolory tła"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Manter as cores de fundo opacas"
+            "value" : "Manter opacas as cores de fundo não padrão"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Manter as cores de fundo opacas"
+            "value" : "Manter opacas as cores de fundo não predefinidas"
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Păstrați opace culorile de fundal"
+            "value" : "Păstrați opace culorile de fundal care nu sunt implicite"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Делать цвета фона непрозрачными"
+            "value" : "Делать нестандартные цвета фона непрозрачными"
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ponechať farby pozadia nepriehľadné"
+            "value" : "Ponechať iné ako predvolené farby pozadia nepriehľadné"
           }
         },
         "sl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ohrani barve ozadja neprosojne"
+            "value" : "Ohrani neprivzete barve ozadja neprosojne"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Behåll bakgrundsfärger ogenomskinliga"
+            "value" : "Behåll bakgrundsfärger som inte är standard ogenomskinliga"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "คงสีพื้นหลังให้ทึบแสง"
+            "value" : "คงสีพื้นหลังที่ไม่ใช่ค่าเริ่มต้นให้ทึบแสง"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Arka plan renklerini opak tut"
+            "value" : "Varsayılan olmayan arka plan renklerini opak tut"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Зберігати кольори тла непрозорими"
+            "value" : "Зберігати нестандартні кольори тла непрозорими"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Giữ màu nền mờ đục"
+            "value" : "Giữ màu nền không mặc định mờ đục"
           }
         },
         "yue-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "保持背景颜色不透明"
+            "value" : "保持非默认背景颜色不透明"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "保持背景顏色不透明"
+            "value" : "保持非預設背景顏色不透明"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "保持背景颜色不透明"
+            "value" : "保持非默认背景颜色不透明"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "保持背景顏色不透明"
+            "value" : "保持非預設背景顏色不透明"
           }
         }
       }

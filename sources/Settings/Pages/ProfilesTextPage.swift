@@ -203,13 +203,16 @@ final class ProfilesTextPage: SettingsPage {
                                                   comment: "Checkbox: whether text in this font is anti-aliased (smoothed)"),
                           .nonASCIIAntiAliased),
                 antialiasingRecommendation(font: fontSetting),
-                .button(LocalizedStringResource("Settings.Profiles.Text.SpecialExceptions",
-                                                defaultValue: "Manage Special Exceptions…",
-                                                comment: "Button that opens a list of fonts to use for particular ranges of characters"),
-                        id: "text.specialExceptions") { context in
-                    Self.manageSpecialExceptions(context)
-                }
-                .edits([SettingReference(ProfileKey<String>.specialFontConfig)]),
+                // Left-aligned, as checkboxes are.
+                .buttons([
+                    .button(LocalizedStringResource("Settings.Profiles.Text.SpecialExceptions",
+                                                    defaultValue: "Manage Special Exceptions…",
+                                                    comment: "Button that opens a list of fonts to use for particular ranges of characters"),
+                            id: "text.specialExceptions") { context in
+                        Self.manageSpecialExceptions(context)
+                    }
+                    .edits([SettingReference(ProfileKey<String>.specialFontConfig)]),
+                ]),
             ]).visible(when: using),
         ])
     }

@@ -90,10 +90,10 @@ final class ProfilesColorsPageTests: XCTestCase {
         XCTAssertTrue(same(stored[KEY_FOREGROUND_COLOR + COLORS_DARK_MODE_SUFFIX], green))
         XCTAssertTrue(same(stored[KEY_FOREGROUND_COLOR + COLORS_LIGHT_MODE_SUFFIX], red))
         XCTAssertTrue(same(stored[KEY_FOREGROUND_COLOR], green), "The shared color is left alone")
-        // The Editing menu chooses the mode.
-        let editing = try XCTUnwrap(controller.form?.control(forNodeIdentifier: "colors.editedMode") as? NSPopUpButton)
+        // The Editing control chooses the mode.
+        let editing = try XCTUnwrap(controller.form?.control(forNodeIdentifier: "colors.editedMode") as? NSSegmentedControl)
         XCTAssertTrue(editing.isEnabled)
-        XCTAssertEqual(editing.selectedTag(), 1)
+        XCTAssertEqual(editing.selectedSegment, 1)
     }
 
     /// Turning separate colors on gives both modes the shared colors; turning them off keeps the
@@ -102,7 +102,7 @@ final class ProfilesColorsPageTests: XCTestCase {
         let model = makeModel([KEY_FOREGROUND_COLOR: red])
         let controller = show(model)
         let separate = try checkbox(controller, .useSeparateColorsForLightAndDarkMode)
-        let editing = try XCTUnwrap(controller.form?.control(forNodeIdentifier: "colors.editedMode") as? NSPopUpButton)
+        let editing = try XCTUnwrap(controller.form?.control(forNodeIdentifier: "colors.editedMode") as? NSSegmentedControl)
         XCTAssertFalse(editing.isEnabled)
         separate.performClick(nil)
         var stored = try profile(model)

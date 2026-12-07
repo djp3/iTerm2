@@ -90,7 +90,7 @@ final class ProfilesColorsPage: SettingsPage {
                                                                                  defaultValue: "Dark Mode",
                                                                                  comment: "Menu item: show and edit a profile's dark mode colors")),
                                        value: .tag(1))),
-                 ]), get: { context in
+                 ]), style: .segmented, get: { context in
                      (context as? PageContext)?.editedAppearance == .dark ? 1 : 0
                  }, set: { context, tag in
                      (context as? PageContext)?.editedAppearance = tag == 1 ? .dark : .light
