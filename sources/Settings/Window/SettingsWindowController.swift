@@ -245,7 +245,7 @@ final class SettingsWindowController: NSWindowController {
         }
     }
 
-    /// Shows a profile's Keys page and its hotkey window's settings, as Configure… there does.
+    /// Shows a profile's hotkey window settings.
     func configureHotkey(profileGuid guid: String) {
         it_assert(kind == .settings, "Only Settings chooses profiles")
         content.profileList.select(guid: guid)
@@ -254,12 +254,7 @@ final class SettingsWindowController: NSWindowController {
             content.profileList.listView?.clearSearchField()
             content.profileList.select(guid: guid)
         }
-        sidebar.select(identifierPath: ["profiles", "profiles.keys", ProfilesKeysGeneralPage.identifier])
-        guard let page = content.shown as? SettingsPageViewController else {
-            DLog("Profiles › Keys isn't shown")
-            return
-        }
-        HotkeyWindowConfiguration.begin(in: page)
+        sidebar.select(identifierPath: ["profiles", ProfilesHotkeyPage.identifier])
     }
 
     /// Settings and Edit Session can both be open, and open in the same place at first: moves
@@ -1875,6 +1870,13 @@ final class SettingsContentViewController: NSViewController {
     /// first). A placeholder's button opens the classic window to the setting instead of the page.
     func reveal(_ result: SettingsSearchResult, query: String) {
         guard place?.identifier == result.identifierPath.last else {
+            return
+        }
+        if result.bindingIdentifier == SettingsProfileListViewController.bonjourSearchIdentifier {
+            // Once the page is shown: the menu tracks until it's closed.
+            DispatchQueue.main.async { [weak self] in
+                self?.profileList.showActionsMenu()
+            }
             return
         }
         if let page = current as? SettingsPageViewController {

@@ -38,8 +38,7 @@ final class ProfilesGeneralPage: SettingsPage {
     }
 
     func define() -> [SettingsNode] {
-        [identity, appearance, command.visible(when: .profileType(.terminal)),
-         directory.visible(when: .profileType(.terminal)), urlSchemes]
+        [identity, appearance, command.visible(when: .profileType(.terminal)), urlSchemes]
     }
 
     // MARK: - Name, type, shortcut and tags
@@ -201,7 +200,7 @@ final class ProfilesGeneralPage: SettingsPage {
         // Not “Command” for the header and the row: “Command” is one of the choices too.
         .section(LocalizedStringResource("Settings.Profiles.General.StartupSection",
                                          defaultValue: "Startup",
-                                         comment: "Header of settings about what a profile's sessions run when they start"), [
+                                         comment: "Header of settings about what a profile's sessions run and the directory they start in"), [
             .row(LocalizedStringResource("Settings.Profiles.General.Run",
                                          defaultValue: "Run:",
                                          comment: "Label for what a profile's sessions run: the login shell, a command, a custom shell, or ssh. Reads as “Run: Login Shell”."),
@@ -279,19 +278,18 @@ final class ProfilesGeneralPage: SettingsPage {
                     .onBuild { [weak self] view, _ in
                         self?.completeInterpolatedStrings(in: view, for: .session)
                     }),
-        ])
+        ] + directory)
     }
 
     // MARK: - Initial directory
 
-    private var directory: SettingsNode {
+    /// The last rows of Startup.
+    private var directory: [SettingsNode] {
         let directoryType = SettingReference(ProfileKey<String>.customDirectory)
         func typeIs(_ value: String) -> SettingsCondition {
             .setting(directoryType, description: "= \(value)") { ($0 as? String) == value }
         }
-        return .section(LocalizedStringResource("Settings.Profiles.General.InitialDirectorySection",
-                                                defaultValue: "Initial Directory",
-                                                comment: "Header of settings about the directory a profile's sessions start in"), [
+        return [
             .row(LocalizedStringResource("Settings.Profiles.General.InitialDirectory",
                                          defaultValue: "Start in:",
                                          comment: "Label for which directory a profile's sessions start in"),
@@ -334,7 +332,7 @@ final class ProfilesGeneralPage: SettingsPage {
                 Self.editAdvancedDirectories(context)
             }
             .visible(when: typeIs("Advanced")),
-        ])
+        ]
     }
 
     // MARK: - URL schemes
@@ -347,7 +345,27 @@ final class ProfilesGeneralPage: SettingsPage {
                  .custom(id: "general.urlSchemes") { context in
                      ProfileURLSchemesButton(context: context)
                  }),
+            // Snippets are for terminals.
+            .terminalOnly([Self.snippetsFilter]),
         ])
+    }
+
+    /// Which snippets a session offers. Also on Edit Session's General page.
+    static var snippetsFilter: SettingsNode {
+        .row(LocalizedStringResource("Settings.Profiles.Session.SnippetsFilter",
+                                     defaultValue: "Snippets filter:",
+                                     comment: "Label for tags that limit which snippets a session offers"),
+             .tokenField(.snippetsFilter)
+                .help(LocalizedStringResource("Settings.Profiles.Session.SnippetsFilterHelp",
+                                                 defaultValue: "While this session has keyboard focus, the available Snippets will be limited to those containing all the tags listed in this field.",
+                                                 comment: "Help for the snippets filter"))
+                .onBuild { view, _ in
+                    // The tags snippets have.
+                    (view as? SettingsFormTokenField)?.completions = {
+                        Array(Set(iTermSnippetsModel.sharedInstance().snippets.flatMap(\.tags)))
+                            .sorted { $0.localizedCaseInsensitiveCompare($1) == .orderedAscending }
+                    }
+                })
     }
 
     // MARK: - Helpers

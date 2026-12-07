@@ -53,42 +53,103 @@ final class SettingsListButtons: NSSegmentedControl {
     }
 
     @objc private func segmentClicked(_ sender: NSSegmentedControl) {
-        switch Segment(rawValue: sender.selectedSegment) {
+        guard let segment = Segment(rawValue: sender.selectedSegment) else {
+            return
+        }
+        perform(segment)
+    }
+
+    /// Does what clicking the segment does.
+    func perform(_ segment: Segment) {
+        switch segment {
         case .add:
             DLog("Add")
             onAdd?()
         case .remove:
             DLog("Remove")
             onRemove?()
-        case nil:
-            break
         }
     }
 
     // MARK: - Standing in for a classic editor's buttons
 
     /// Replaces each pair of square + and − buttons under `root` with a segmented control that
-    /// clicks them, and is enabled when they are. A square button with a title just after the
-    /// pair (Load Defaults, say) becomes an ordinary push button as wide as its title. Returns
-    /// the stand-ins.
+    /// clicks them, and is enabled when they are. What was to their right in the same row moves
+    /// over to make room. Other square buttons become ordinary push buttons as wide as their
+    /// titles or images, and square segmented controls lose the square style. Returns the
+    /// stand-ins.
     @discardableResult
     static func replaceSquareButtons(in root: NSView) -> [SettingsListButtons] {
         var result = [SettingsListButtons]()
         for view in root.subviews {
             result += replaceSquareButtons(in: view)
         }
+        if let stand = replacePair(in: root) {
+            result.append(stand)
+        }
+        restyleSquareButtons(in: root)
+        for case let segmented as NSSegmentedControl in root.subviews where segmented.segmentStyle == .smallSquare {
+            segmented.segmentStyle = .automatic
+        }
+        return result
+    }
+
+    /// Makes the remaining square buttons in `root` push buttons. Square buttons that touched
+    /// (Arrangements' − and Set Default) stay together, a little apart, held to the edge the last
+    /// of them was.
+    private static func restyleSquareButtons(in root: NSView) {
+        let squares = root.subviews.compactMap { $0 as? NSButton }.filter { !$0.isHidden && isSquare($0) }
+            .sorted { $0.frame.minX < $1.frame.minX }
+        var chains = [[NSButton]]()
+        for button in squares {
+            if let index = chains.firstIndex(where: { chain in
+                let last = chain[chain.count - 1]
+                return abs(last.frame.midY - button.frame.midY) < 3 && abs(button.frame.minX - last.frame.maxX) < 3
+            }) {
+                chains[index].append(button)
+            } else {
+                chains.append([button])
+            }
+        }
+        for chain in chains {
+            let minX = chain[0].frame.minX
+            let maxX = chain[chain.count - 1].frame.maxX
+            let heldRight = isHeldToTheRight(chain[chain.count - 1])
+            for button in chain {
+                restyle(button)
+            }
+            if heldRight {
+                var x = maxX
+                for button in chain.reversed() {
+                    button.frame.origin.x = x - button.frame.width
+                    x = button.frame.minX - 8
+                }
+            } else {
+                var x = minX
+                for button in chain {
+                    button.frame.origin.x = x
+                    x = button.frame.maxX + 8
+                }
+            }
+        }
+    }
+
+    private static func replacePair(in root: NSView) -> SettingsListButtons? {
         let buttons = root.subviews.compactMap { $0 as? NSButton }.filter { !$0.isHidden && isSquare($0) }
         guard let add = buttons.first(where: { $0.image?.name() == NSImage.addTemplateName }),
               let remove = buttons.first(where: { $0.image?.name() == NSImage.removeTemplateName }),
-              abs(add.frame.midY - remove.frame.midY) < 2 else {
-            return result
+              abs(add.frame.midY - remove.frame.midY) < 2,
+              abs(remove.frame.minX - add.frame.maxX) < 3 else {
+            return nil
         }
-        let stand = SettingsListButtons(addName: add.accessibilityLabel(), removeName: remove.accessibilityLabel())
+        // Not their accessibility labels: AppKit names the template images in lowercase.
+        let stand = SettingsListButtons(addName: add.toolTip, removeName: remove.toolTip)
+        // Hidden, they'd ignore performClick(_:).
         stand.onAdd = { [weak add] in
-            add?.performClick(nil)
+            add?.sendActionIfEnabled()
         }
         stand.onRemove = { [weak remove] in
-            remove?.performClick(nil)
+            remove?.sendActionIfEnabled()
         }
         stand.setEnabled(add.isEnabled, for: .add)
         stand.setEnabled(remove.isEnabled, for: .remove)
@@ -112,24 +173,64 @@ final class SettingsListButtons: NSSegmentedControl {
         root.addSubview(stand, positioned: .above, relativeTo: add)
         DLog("Replaced square buttons at \(pair) in \(root) with \(stand)")
 
-        // Titled square buttons that followed the pair follow it still.
-        var end = pair.maxX
-        var x = stand.frame.maxX
-        let followers = buttons.filter { $0 !== add && $0 !== remove && !$0.title.isEmpty }
-            .sorted { $0.frame.minX < $1.frame.minX }
-        for button in followers where abs(button.frame.minX - end) < 3 && abs(button.frame.midY - pair.midY) < 3 {
-            end = button.frame.maxX
-            button.bezelStyle = .push
-            button.sizeToFit()
-            button.autoresizingMask.remove(.width)
-            button.frame.origin = NSPoint(x: x + 8, y: (pair.midY - button.frame.height / 2).rounded())
-            x = button.frame.maxX
+        // What followed the pair in its row follows the stand-in, as far apart as before, or
+        // a little apart if they touched. A view held to the right edge stays put unless it
+        // would overlap.
+        let followers = root.subviews.filter { view in
+            view !== add && view !== remove && view !== stand && !view.isHidden &&
+                view.frame.minX >= pair.maxX - 3 && view.frame.maxY > pair.minY && view.frame.minY < pair.maxY
+        }.sorted { $0.frame.minX < $1.frame.minX }
+        var previousMaxX = pair.maxX
+        var cursor = stand.frame.maxX
+        for view in followers {
+            let gap = view.frame.minX - previousMaxX
+            previousMaxX = view.frame.maxX
+            if let button = view as? NSButton, isSquare(button) {
+                restyle(button)
+            }
+            if isHeldToTheRight(view) {
+                // Moved only as far as it takes to clear what's before it.
+                let least = cursor + (gap < 3 ? 8 : min(gap, 8))
+                if least > view.frame.minX {
+                    view.frame.origin.x = least
+                }
+                cursor = view.frame.maxX
+                continue
+            }
+            view.frame.origin.x = cursor + (gap < 3 ? 8 : gap)
+            cursor = view.frame.maxX
         }
-        result.append(stand)
-        return result
+        return stand
+    }
+
+    /// A square button as an ordinary push button as wide as its title or image, centered where
+    /// it was and held to the same edge.
+    private static func restyle(_ button: NSButton) {
+        let old = button.frame
+        button.bezelStyle = .push
+        button.sizeToFit()
+        let size = button.frame.size
+        button.autoresizingMask.remove(.width)
+        button.frame = NSRect(x: isHeldToTheRight(button) ? old.maxX - size.width : old.minX,
+                              y: (old.midY - size.height / 2).rounded(),
+                              width: size.width,
+                              height: size.height)
+    }
+
+    private static func isHeldToTheRight(_ view: NSView) -> Bool {
+        view.autoresizingMask.contains(.minXMargin) && !view.autoresizingMask.contains(.maxXMargin)
     }
 
     private static func isSquare(_ button: NSButton) -> Bool {
         [.smallSquare, .shadowlessSquare].contains(button.bezelStyle) && button.isBordered
+    }
+}
+
+private extension NSButton {
+    func sendActionIfEnabled() {
+        guard isEnabled else {
+            return
+        }
+        sendAction(action, to: target)
     }
 }

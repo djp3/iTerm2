@@ -454,7 +454,7 @@ static NSString *const ProfilesSessionPreferencesViewControllerPhonyShortLivedSe
     [self addViewToSearchIndex:_configureStatusBar
                    displayName:NSLocalizedStringWithDefaultValue(@"ProfilesSession.ConfigureStatusBar", nil, [NSBundle mainBundle], @"Configure status bar", @"Search index display name for the configure status bar control")
                        phrases:@[]
-                           key:nil];
+                           key:@"NoUserDefaultConfigureStatusBar"];
 
     [[NSNotificationCenter defaultCenter] addObserver:self
                                              selector:@selector(sleepPreventionCountDidChange:)

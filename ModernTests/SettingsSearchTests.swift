@@ -42,7 +42,9 @@ final class SettingsSearchTests: XCTestCase {
                     if !Self.isPageOrPlaceholder(ownerPath) {
                         notOnTheirTab.append("\(document.displayName): control not found")
                     }
-                } else if let labels, result.identifierPath.count < ownerPath.count + labels.count {
+                } else if let labels,
+                          case let (placePath, placeLabels) = ClassicSettingsSearch.movedPlace(owner: document.ownerIdentifier, tabLabels: labels) ?? (ownerPath, labels),
+                          result.identifierPath.count < placePath.count + placeLabels.count {
                     notOnTheirTab.append("\(document.displayName): tabs \(labels) → \(result.identifierPath)")
                 }
             }
@@ -67,14 +69,14 @@ final class SettingsSearchTests: XCTestCase {
             }
             // A page found by its tab.
             XCTAssertEqual(try result("OpenArrangementAtStartup").identifierPath, ["general", "general.startup"])
-            XCTAssertEqual(try result("AI Safety Check").identifierPath, ["general", "general.ai", "general.ai.general"])
+            XCTAssertEqual(try result("AI Safety Check").identifierPath, ["ai", "ai.general"])
             // A converted page, with what its form knows the setting by.
             let converted = try result(GlobalKey<Bool>.commandSelection.name)
             XCTAssertEqual(converted.identifierPath, ["pointer", PointerGeneralPage.identifier])
             XCTAssertEqual(converted.bindingIdentifier, GlobalKey<Bool>.commandSelection.name)
             // Something without a setting, found by its view.
             XCTAssertEqual(try resultNamed("Profile key bindings").identifierPath,
-                           ["profiles", "profiles.keys", "profiles.keys.keyBindings"])
+                           ["profiles", ProfilesKeyBindingsPage.identifier])
             XCTAssertEqual(try result("Advanced Preferences").identifierPath, ["advanced"])
             // The classic Shortcuts pane's tabs, which are top-level places.
             XCTAssertEqual(try result(kPreferenceKeyActions).identifierPath, ["actions"])
@@ -188,7 +190,9 @@ final class SettingsSearchTests: XCTestCase {
         // Places below the top level are matched by title (the top level is placed by pane).
         // Places split out of the classic Advanced tab have no classic tab of their own.
         let newPlaces: Set<String> = [ProfilesAutomaticSwitchingPage.identifier, ProfilesTriggersPage.identifier,
-                                      ProfilesSemanticHistoryPage.identifier, ProfilesSmartSelectionPage.identifier]
+                                      ProfilesSemanticHistoryPage.identifier, ProfilesSmartSelectionPage.identifier,
+                                      ProfilesUIElementsPage.identifier, ProfilesLogsPage.identifier,
+                                      ProfilesModifierKeysPage.identifier, ProfilesKeyReportingPage.identifier]
         var mismatches = [String]()
         func check(_ places: [SettingsCategory], depth: Int) {
             for place in places {

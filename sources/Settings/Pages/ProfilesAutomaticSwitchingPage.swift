@@ -102,7 +102,6 @@ final class AutomaticSwitchingRulesEditor: NSView, SettingsFormCustomView, Setti
         scroll.translatesAutoresizingMaskIntoConstraints = false
         buttons.segmentCount = 2
         buttons.trackingMode = .momentary
-        buttons.segmentStyle = .smallSquare
         buttons.setImage(NSImage(systemSymbolName: SFSymbol.plus.rawValue,
                                  accessibilityDescription: String(localized: "Settings.Profiles.AutomaticSwitching.AddRule",
                                                                   defaultValue: "Add Rule",

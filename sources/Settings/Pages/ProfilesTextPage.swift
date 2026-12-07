@@ -225,6 +225,13 @@ final class ProfilesTextPage: SettingsPage {
                                                                                  comment: "Thin strokes: only on Retina displays over dark backgrounds")),
                                        value: .tag(iTermThinStrokesSetting.retinaDarkBackgroundsOnly.rawValue))),
                  ])),
+            .checkbox(LocalizedStringResource("Settings.Profiles.Session.ReduceFlicker",
+                                              defaultValue: "Avoid repainting while cursor is hidden to reduce flicker while scrolling",
+                                              comment: "Checkbox: the session isn't redrawn while a program hides the cursor"),
+                      .reduceFlicker)
+                .toolTip(LocalizedStringResource("Settings.Profiles.Session.ReduceFlickerToolTip",
+                                                 defaultValue: "This is not recommended.",
+                                                 comment: "Tooltip of the reduce flicker checkbox")),
         ])
     }
 

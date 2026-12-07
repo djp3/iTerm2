@@ -322,6 +322,12 @@ struct SettingsNode {
     var showsPercentage = false
     /// A note that belongs to the row above: no divider between them.
     var attachedToPreviousRow = false
+    /// A button whose action can't be undone (erasing everything): its title is red.
+    var destructive = false
+    /// Inset as a refinement is, under what it goes with (a heading on its own line).
+    var indented = false
+    /// A label in the color of a title rather than a note's: a heading for the rows under it.
+    var prominent = false
     /// What a slider's ends mean, shown under them (“Opaque” and “Transparent”).
     var sliderLabels: (minimum: LocalizedStringResource, maximum: LocalizedStringResource)?
     /// A one-line text field with a button that makes it ten lines tall (for long values like
@@ -817,6 +823,16 @@ extension SettingsNode {
     /// No divider between this note and the row above it, which it's about.
     func attachedToPreviousRow(_ value: Bool = true) -> Self { with { $0.attachedToPreviousRow = value } }
 
+    /// A button whose action can't be undone, shown with a red title.
+    func destructive(_ value: Bool = true) -> Self { with { $0.destructive = value } }
+
+    /// Inset under the row above, as a refinement is (such as radio buttons under a prominent
+    /// label that names them).
+    func indented(_ value: Bool = true) -> Self { with { $0.indented = value } }
+
+    /// A label shown as a title, not a note: it names the rows under it.
+    func prominent(_ value: Bool = true) -> Self { with { $0.prominent = value } }
+
     /// Says what a slider's ends mean, under them. Most sliders want this, unless their meaning
     /// is obvious from the title.
     func sliderLabels(_ minimum: LocalizedStringResource, _ maximum: LocalizedStringResource) -> Self {
@@ -1149,12 +1165,24 @@ extension SettingsNode {
                 problems.append("\(name): expandable on something other than a one-line text field")
             }
         }
+        if prominent {
+            if case .label = kind {
+            } else {
+                problems.append("\(name): prominent on something other than a label")
+            }
+        }
+        if destructive {
+            if case .button = kind {
+            } else {
+                problems.append("\(name): destructive on something other than a button")
+            }
+        }
         if attachedToPreviousRow {
             switch kind {
-            case .label, .custom:
+            case .label, .custom, .popup(_, _, _, .radioButtons):
                 break
             default:
-                problems.append("\(name): attachedToPreviousRow on something other than a label or custom view")
+                problems.append("\(name): attachedToPreviousRow on something other than a label, custom view or radio buttons")
             }
         }
         if sliderLabels != nil {

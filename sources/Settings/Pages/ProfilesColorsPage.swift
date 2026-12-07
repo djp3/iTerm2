@@ -29,20 +29,12 @@ final class ProfilesColorsPage: SettingsPage {
         let terminal = SettingsCondition.profileType(.terminal)
         return [
             modes,
-            .group([
-                .row(LocalizedStringResource("Settings.Profiles.Colors.ColorPreset",
-                                             defaultValue: "Color Preset:",
-                                             comment: "Label for a menu of color presets (named sets of colors) to apply to a profile"),
-                     .custom(id: "colors.presets") { context in
-                         ColorPresetsButton(context: context)
-                     }),
-            ]).visible(when: terminal),
+            presets.visible(when: terminal),
             defaults.visible(when: terminal),
             cursor.visible(when: terminal),
             text.visible(when: terminal),
             selection.visible(when: terminal),
             ansi.visible(when: terminal),
-            harmonize.visible(when: terminal),
             .section(LocalizedStringResource("Settings.Profiles.Colors.Interface",
                                              defaultValue: "Interface",
                                              comment: "Header of the colors of parts of the window around the terminal: a session's tab and the border of the focused pane"), [
@@ -344,7 +336,7 @@ final class ProfilesColorsPage: SettingsPage {
                                                 comment: "Header of the 16 ANSI colors"),
             [.custom(id: "colors.ansiHeader") { _ in
                 AnsiColumnHeader(titles: [String(localized: normal), String(localized: bright)])
-            }] + rows)
+            }] + rows + [harmonize])
             // The hue and chroma chart, at the right of the grid.
             .beside(.custom(id: "colors.hueVisualization", edits: ansiSettings) { context in
                 HueVisualizationRow(context: context, keys: ansiSettings)
@@ -352,19 +344,63 @@ final class ProfilesColorsPage: SettingsPage {
             .appearanceVariants())
     }
 
-    /// After the ANSI colors, in a box of its own so it has the box's width (the hue chart takes
-    /// the end of the colors' box).
+    /// Loading a preset into the profile, and the other things to do with presets.
+    private var presets: SettingsNode {
+        func command(_ title: LocalizedStringResource, id: String,
+                     _ perform: @escaping @MainActor (ColorPresetCommands, NSWindow?) -> Void) -> SettingsNode {
+            .button(title, id: id) { context in
+                // Buttons act on the main thread.
+                MainActor.assumeIsolated {
+                    perform(ColorPresetCommands(context: context), context.window)
+                }
+            }
+        }
+        return .section(LocalizedStringResource("Settings.Profiles.Colors.ColorPresets",
+                                                defaultValue: "Color Presets",
+                                                comment: "Header of settings about color presets (named sets of colors)"), [
+            .row(LocalizedStringResource("Settings.Profiles.Colors.LoadPreset",
+                                         defaultValue: "Load Preset:",
+                                         comment: "Label for a menu of color presets to apply to a profile"),
+                 .custom(id: "colors.presets") { context in
+                     ColorPresetsButton(context: context)
+                 }),
+            .buttons([
+                command(LocalizedStringResource("Settings.Profiles.Colors.ImportPresets",
+                                                defaultValue: "Import…",
+                                                comment: "Button that adds color presets from .itermcolors files"),
+                        id: "colors.importPresets") { $0.importPresets(window: $1) },
+                command(LocalizedStringResource("Settings.Profiles.Colors.ExportPreset",
+                                                defaultValue: "Export…",
+                                                comment: "Button that saves the profile's colors to an .itermcolors file"),
+                        id: "colors.exportPreset") { $0.exportPreset(window: $1) },
+                command(LocalizedStringResource("Settings.Profiles.Colors.SavePresetAs",
+                                                defaultValue: "Save As…",
+                                                comment: "Button that saves the profile's colors as a named color preset"),
+                        id: "colors.savePreset") { $0.savePreset(window: $1) },
+                command(LocalizedStringResource("Settings.Profiles.Colors.DeletePreset",
+                                                defaultValue: "Delete…",
+                                                comment: "Button that deletes a color preset the user imported or saved"),
+                        id: "colors.deletePreset") { $0.deletePreset(window: $1) },
+            ]),
+            .buttons([
+                command(LocalizedStringResource("Settings.Profiles.Colors.VisitGallery",
+                                                defaultValue: "Visit Online Gallery",
+                                                comment: "Button that opens the web page of color presets to download"),
+                        id: "colors.visitGallery") { $0.visitGallery(window: $1) },
+            ]),
+        ])
+    }
+
+    /// Under the ANSI colors' grid.
     private var harmonize: SettingsNode {
-        .section([
-            .checkbox(LocalizedStringResource("Settings.Profiles.Colors.Harmonize256",
+        .checkbox(LocalizedStringResource("Settings.Profiles.Colors.Harmonize256",
                                                   defaultValue: "Select 8-bit colors to match ANSI colors",
                                                   comment: "Checkbox: whether the 256-color palette is chosen to go with the profile's ANSI colors"),
                           .harmonize256Colors)
                     .appearanceVariants()
                     .toolTip(LocalizedStringResource("Settings.Profiles.Colors.Harmonize256ToolTip",
                                                      defaultValue: "When enabled the 256-color mode colors (aside from the 16 ANSI colors) will be selected to visually match well with the 8 “normal” ANSI colors. Otherwise, the standard RGB cube is used. Changes to this setting take effect when new sessions are created or existing sessions are reset.",
-                                                     comment: "Tooltip of the checkbox that harmonizes the 256-color palette")),
-        ])
+                                                     comment: "Tooltip of the checkbox that harmonizes the 256-color palette"))
     }
 
     // MARK: - Lifecycle

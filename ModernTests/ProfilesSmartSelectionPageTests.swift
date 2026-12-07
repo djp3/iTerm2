@@ -26,6 +26,43 @@ final class ProfilesSmartSelectionPageTests: XCTestCase {
         XCTAssertTrue(close?.target === controller, "Close ends the sheet itself")
     }
 
+    /// With no rule selected, the selected rule's place shrinks to the note that says so, as in
+    /// Triggers.
+    func testDetailShrinksWithNothingSelected() throws {
+        let model = ProfileModel(name: "ProfilesSmartSelectionPageTests")!
+        model.addBookmark([KEY_GUID: guid, KEY_NAME: "Smart Selection"])
+        model.setDefaultByGuid(guid)
+        let controller = SettingsPageViewController(page: ProfilesSmartSelectionPage(), profileModel: model)
+        controller.select(profileGuid: guid)
+        let window = NSWindow(contentRect: NSRect(x: -10000, y: -10000, width: 514, height: 1200),
+                              styleMask: [.titled], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        window.contentView = controller.view
+        window.layoutIfNeeded()
+        defer {
+            window.close()
+        }
+        let editor = try XCTUnwrap(controller.form?.control(forNodeIdentifier: "smartSelection.editor") as? SmartSelectionEditor)
+        let table = try XCTUnwrap(editor.smartSelectionController.value(forKey: "tableView_") as? NSTableView)
+        XCTAssertGreaterThan(table.numberOfRows, 0)
+        func settledHeight() -> CGFloat {
+            SettingsPanes.turnRunLoop(until: { false }, maxTurns: 3)
+            window.layoutIfNeeded()
+            return editor.frame.height
+        }
+        table.selectRowIndexes(IndexSet(integer: 0), byExtendingSelection: false)
+        let selected = settledHeight()
+        table.deselectAll(nil)
+        let unselected = settledHeight()
+        XCTAssertLessThan(unselected, selected - 100)
+        let note = try XCTUnwrap(editor.smartSelectionController.value(forKey: "_noRuleSelected") as? NSTextField)
+        XCTAssertFalse(note.isHiddenOrHasHiddenAncestor)
+        let noteFrame = note.convert(note.bounds, to: editor)
+        XCTAssertTrue(editor.bounds.contains(noteFrame), "The note shows")
+        table.selectRowIndexes(IndexSet(integer: 0), byExtendingSelection: false)
+        XCTAssertEqual(settledHeight(), selected, accuracy: 1)
+    }
+
     /// The rules are above the selected rule, not beside it, and the sheet's Close button is
     /// hidden.
     func testPanelIsStackedInThePage() throws {
@@ -65,7 +102,9 @@ final class ProfilesSmartSelectionPageTests: XCTestCase {
         XCTAssertTrue(close?.isHidden ?? true)
 
         // The rules' controls just under them, then a divider; the playground as wide as the rules.
-        let add = try XCTUnwrap(all(editor).compactMap { $0 as? NSButton }.first { $0.action == #selector(SmartSelectionController.addRule(_:)) })
+        let classicAdd = try XCTUnwrap(all(editor).compactMap { $0 as? NSButton }.first { $0.action == #selector(SmartSelectionController.addRule(_:)) })
+        XCTAssertTrue(classicAdd.isHidden, "A segmented control stands in for the square buttons")
+        let add = try XCTUnwrap(all(editor).compactMap { $0 as? SettingsListButtons }.first)
         let separator = try XCTUnwrap(all(editor).compactMap { $0 as? NSBox }.first { $0.boxType == .separator && $0.superview === table.enclosingScrollView?.superview })
         XCTAssertLessThan(add.convert(add.bounds, to: editor).maxY, tableFrame.minY)
         XCTAssertGreaterThan(add.convert(add.bounds, to: editor).minY, separator.convert(separator.bounds, to: editor).maxY)

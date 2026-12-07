@@ -201,4 +201,60 @@ final class SettingsPageTests: XCTestCase {
         XCTAssertFalse(SettingsPageValidation.problems(in: SloppyPage.self).contains { $0.contains("Bare lazy item") },
                        "Lazy items are built only when given a context")
     }
+
+    /// A checkbox's title can use the whole row in a group with no controls at the rows' ends,
+    /// but keeps clear of them in a group that has some.
+    func testCheckboxTitleUsesTheRowWithoutTrailingControls() throws {
+        func layOut(_ nodes: [SettingsNode]) -> (form: SettingsForm, window: NSWindow) {
+            let context = FakeSettingsConditionContext()
+            let form = SettingsFormRenderer(context: context).render(nodes)
+            let window = NSWindow(contentRect: NSRect(x: -10000, y: -10000, width: 500, height: 600),
+                                  styleMask: [.titled], backing: .buffered, defer: false)
+            window.isReleasedWhenClosed = false
+            window.contentView = form.view
+            form.refresh(in: context)
+            window.layoutIfNeeded()
+            return (form, window)
+        }
+        func title(of box: NSView) throws -> SettingsFormCheckboxTitle {
+            try XCTUnwrap(box.superview?.subviews.lazy.compactMap { $0 as? SettingsFormCheckboxTitle }.first { $0.checkbox === box })
+        }
+        // Find a title that fits only with the gap gone: longer than the row allows beside
+        // trailing controls, shorter than the whole row.
+        let probe = layOut([.section([.checkbox(resource("x"), .dimOnlyText)])])
+        defer {
+            probe.window.close()
+        }
+        let probeBox = try XCTUnwrap(probe.form.control(for: SettingReference(GlobalKey<Bool>.dimOnlyText)))
+        let probeTitle = try title(of: probeBox)
+        let font = try XCTUnwrap(probeTitle.font)
+        let row = try XCTUnwrap(probeBox.superview)
+        let room = row.bounds.width - probeTitle.frame.minX - 10
+        var text = "Scroll"
+        func width(_ string: String) -> CGFloat {
+            ceil((string as NSString).size(withAttributes: [.font: font]).width) + 6
+        }
+        while width(text + " x") < room - 4 {
+            text += " x"
+        }
+        XCTAssertGreaterThan(width(text), room - 12, "test premise: the title needs the gap's space")
+        let lineHeight = font.boundingRectForFont.height
+
+        let alone = layOut([.section([.checkbox(resource(text), .dimOnlyText)])])
+        defer {
+            alone.window.close()
+        }
+        let aloneBox = try XCTUnwrap(alone.form.control(for: SettingReference(GlobalKey<Bool>.dimOnlyText)))
+        XCTAssertLessThan(try title(of: aloneBox).frame.height, lineHeight * 1.8, "One line")
+
+        let beside = layOut([.section([
+            .checkbox(resource(text), .dimOnlyText),
+            .row(resource("Popup"), .popup(.aiPermissionCheckTerminalState, [.item(resource("A"), tag: 0)])),
+        ])])
+        defer {
+            beside.window.close()
+        }
+        let besideBox = try XCTUnwrap(beside.form.control(for: SettingReference(GlobalKey<Bool>.dimOnlyText)))
+        XCTAssertGreaterThan(try title(of: besideBox).frame.height, lineHeight * 1.8, "Keeps the margin of a group with trailing controls")
+    }
 }

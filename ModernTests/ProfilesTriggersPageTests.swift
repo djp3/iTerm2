@@ -116,7 +116,9 @@ final class ProfilesTriggersPageTests: XCTestCase {
         let views = all(editor)
         let table = try XCTUnwrap(editor.triggerController?.tableView)
         let list = try XCTUnwrap(table.enclosingScrollView)
-        let add = try XCTUnwrap(views.compactMap { $0 as? NSButton }.first { $0.action == NSSelectorFromString("addTrigger:") })
+        let classicAdd = try XCTUnwrap(views.compactMap { $0 as? NSButton }.first { $0.action == NSSelectorFromString("addTrigger:") })
+        XCTAssertTrue(classicAdd.isHidden, "A segmented control stands in for the square buttons")
+        let add = try XCTUnwrap(views.compactMap { $0 as? SettingsListButtons }.first)
         let panelHelp = try XCTUnwrap(views.compactMap { $0 as? NSButton }.first { $0.bezelStyle == .helpButton })
         let panelCheckbox = try XCTUnwrap(views.compactMap { $0 as? NSButton }.first {
             $0.action == #selector(TriggerController.toggleUseInterpolatedStrings(_:))

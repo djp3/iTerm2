@@ -353,6 +353,20 @@ final class SettingsProfileListViewController: NSViewController, ProfileListView
                    comment: "Menu item under the profile list in Settings: adds profiles from JSON files")) {
             $0.importJSONProfiles()
         }
+        actionsMenu.addItem(.separator())
+        // A global setting, here because its effect is on this list.
+        actionsMenu.addItem(SettingsMenuItem(title: String(localized: "Settings.ProfileList.AddBonjourHosts",
+                                                           defaultValue: "Add Bonjour Hosts to Profiles",
+                                                           comment: "Menu item under the profile list in Settings, with a checkmark when on: hosts found on the local network with Bonjour get profiles"),
+                                             isOn: { iTermPreferences.bool(forKey: kPreferenceKeyAddBonjourHostsToProfiles) }) {
+            let on = !iTermPreferences.bool(forKey: kPreferenceKeyAddBonjourHostsToProfiles)
+            DLog("Add Bonjour hosts: \(on)")
+            iTermPreferences.setBool(on, forKey: kPreferenceKeyAddBonjourHostsToProfiles)
+            // The classic window's panes update their controls on this.
+            NotificationCenter.default.post(name: NSNotification.Name(kPreferenceDidChangeFromOtherPanel),
+                                            object: nil,
+                                            userInfo: [kPreferenceDidChangeFromOtherPanelKeyUserInfoKey: kPreferenceKeyAddBonjourHostsToProfiles])
+        })
     }
 
     @objc private func buttonClicked(_ sender: Any?) {
@@ -373,8 +387,12 @@ final class SettingsProfileListViewController: NSViewController, ProfileListView
         }
     }
 
-    /// In case a click on the actions segment reaches the action instead of opening its menu.
-    private func showActionsMenu() {
+    /// What search results for the Bonjour setting (in the actions menu) show.
+    static let bonjourSearchIdentifier = "profileList.addBonjourHosts"
+
+    /// Opens the actions menu, as when a click on the actions segment reaches the action instead
+    /// of opening its menu, or search finds what's in it.
+    func showActionsMenu() {
         guard buttons.window != nil else {
             return
         }
@@ -539,12 +557,15 @@ final class SettingsKeyEquivalentView: NSView {
     }
 }
 
-/// A menu item that runs a closure.
-final class SettingsMenuItem: NSMenuItem {
+/// A menu item that runs a closure. With `isOn`, it shows a checkmark when that's true, checked
+/// each time the menu opens.
+final class SettingsMenuItem: NSMenuItem, NSMenuItemValidation {
     private let perform: () -> Void
+    private let isOn: (() -> Bool)?
 
-    init(title: String, perform: @escaping () -> Void) {
+    init(title: String, isOn: (() -> Bool)? = nil, perform: @escaping () -> Void) {
         self.perform = perform
+        self.isOn = isOn
         super.init(title: title, action: #selector(run(_:)), keyEquivalent: "")
         target = self
     }
@@ -555,5 +576,12 @@ final class SettingsMenuItem: NSMenuItem {
 
     @objc private func run(_ sender: Any?) {
         perform()
+    }
+
+    func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
+        if let isOn {
+            menuItem.state = isOn() ? .on : .off
+        }
+        return true
     }
 }

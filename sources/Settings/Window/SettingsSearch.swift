@@ -51,9 +51,33 @@ final class ClassicSettingsSearch: SettingsSearching {
         "ProfilesWindowPreferencesViewController": ["profiles", "profiles.window"],
         "ProfilesTerminalPreferencesViewController": ["profiles", "profiles.terminal"],
         "ProfilesSessionPreferencesViewController": ["profiles", "profiles.session"],
-        "ProfilesKeysPreferencesViewController": ["profiles", "profiles.keys"],
+        "ProfilesKeysPreferencesViewController": ["profiles", ProfilesModifierKeysPage.identifier],
         "ProfilesAdvancedPreferencesViewController": ["profiles"],
     ]
+
+    /// Classic tabs whose settings moved out from under their pane's place: by the pane's view
+    /// controller, the tab view item's object ID in PreferencePanel.xib (whose label, in the
+    /// user's language, is the tab's), its label in English (which is in the XIB, not a strings
+    /// table), and where its settings are now.
+    static let movedTabs: [String: [(tabItemID: String, english: String, path: [String])]] = [
+        // General › AI is top-level.
+        "GeneralPreferencesViewController": [("Dfb-0Q-dGX", "AI", ["ai"])],
+        // Profiles › Keys › General and Key Bindings are places of their own under Profiles.
+        "ProfilesKeysPreferencesViewController": [("Aba-Zo-uvC", "General", ["profiles", ProfilesModifierKeysPage.identifier]),
+                                                  ("Vbb-kB-WbF", "Key Bindings", ["profiles", ProfilesKeyBindingsPage.identifier])],
+    ]
+
+    /// Where a document in a classic tab is when its tab moved (movedTabs), with the labels of
+    /// the tabs inside that one.
+    static func movedPlace(owner: String, tabLabels: [String]) -> (path: [String], tabLabels: [String])? {
+        guard let first = tabLabels.first,
+              let moved = movedTabs[owner]?.first(where: {
+                  Bundle.main.localizedString(forKey: $0.tabItemID + ".label", value: $0.english, table: "PreferencePanel") == first
+              }) else {
+            return nil
+        }
+        return (moved.path, Array(tabLabels.dropFirst()))
+    }
 
     /// Classic Profiles › Advanced controls that have pages of their own in the new window, by
     /// their search index identifiers, with the page's node for each.
@@ -64,6 +88,10 @@ final class ClassicSettingsSearch: SettingsSearching {
         "NoUserDefaultSemanticHistory": "semanticHistory.editor",
         kPreferenceKeyActions: "actions.editor",
         kPreferenceKeySnippets: "snippets.editor",
+        // Classic Profiles › Keys › Configure… (its hotkey window's sheet).
+        "NoUserDefaultConfigureHotkeyWindow": "hotkey.shortcut",
+        // Classic Profiles › Session › Configure Status Bar….
+        "NoUserDefaultConfigureStatusBar": "session.configureStatusBar",
     ]
 
     /// The types of profile whose settings are found (as the classic window finds those of the
@@ -106,6 +134,13 @@ final class ClassicSettingsSearch: SettingsSearching {
     /// Where a document is in the navigation, or nil if it can't be found (which a test checks
     /// doesn't happen).
     func result(for document: iTermPreferencesSearchDocument, in panel: PreferencePanel) -> SettingsSearchResult? {
+        if document.identifier == kPreferenceKeyAddBonjourHostsToProfiles {
+            // In the Profiles list's actions menu, not on a page.
+            return SettingsSearchResult(title: document.displayName,
+                                        identifierPath: ["profiles", ProfilesGeneralPage.identifier],
+                                        key: document.identifier,
+                                        bindingIdentifier: SettingsProfileListViewController.bonjourSearchIdentifier)
+        }
         if let (location, binding) = convertedPage(for: Self.movedClassicDocuments[document.identifier] ?? document.identifier) {
             return SettingsSearchResult(title: document.displayName,
                                         identifierPath: location.identifierPath,
@@ -127,7 +162,12 @@ final class ClassicSettingsSearch: SettingsSearching {
             // Not found (some controls are in popovers): the pane's first page.
             tabLabels = Self.tabLabels(toDocument: document, in: viewController) ?? []
         }
-        guard let path = Self.leafPath(in: tree, below: ownerPath, tabLabels: tabLabels) else {
+        var placePath = ownerPath
+        if let moved = Self.movedPlace(owner: owner, tabLabels: tabLabels) {
+            placePath = moved.path
+            tabLabels = moved.tabLabels
+        }
+        guard let path = Self.leafPath(in: tree, below: placePath, tabLabels: tabLabels) else {
             DLog("No place under \(ownerPath) for \(document.identifier)")
             return nil
         }
@@ -141,7 +181,8 @@ final class ClassicSettingsSearch: SettingsSearching {
         var result = [String: (SettingsCategory.Location, String)]()
         for location in tree.flatMap(\.pages) {
             location.page.init().define().walk { visit in
-                if case .custom = visit.node.kind, let id = visit.node.identifier, result[id] == nil {
+                // Custom views and buttons, by their identifiers.
+                if visit.node.binding == nil, let id = visit.node.identifier, result[id] == nil {
                     result[id] = (location, id)
                 }
                 guard let binding = visit.node.binding else {

@@ -16,6 +16,7 @@
 #import "NSTextField+iTerm.h"
 #import "iTermAdvancedSettingsModel.h"
 #import "iTermUserDefaults.h"
+#import "iTerm2SharedARC-Swift.h"
 #import <objc/runtime.h>
 
 static char iTermAdvancedSettingsTableKey;
@@ -549,8 +550,17 @@ static NSDictionary *gIntrospection;
 #pragma mark - Actions
 
 - (IBAction)toggleExcludeDefaults:(id)sender {
+    [self reloadForNewFilter];
+}
+
+// Shows what the filter matches from the top. The old scroll position would leave the first
+// match wherever the old list had it, perhaps under a floating section header.
+- (void)reloadForNewFilter {
     _filteredAdvancedSettings = nil;
     [_tableView reloadData];
+    if (_tableView.numberOfRows > 0) {
+        [_tableView scrollRowToVisible:0];
+    }
 }
 
 #pragma mark - NSTableViewDelegate
@@ -735,8 +745,7 @@ static void iTermAdvancedSettingsSaveSecureString(NSDictionary *dict, NSString *
 
 - (void)controlTextDidChange:(NSNotification *)aNotification {
     if ([aNotification object] == _searchField) {
-        _filteredAdvancedSettings = nil;
-        [_tableView reloadData];
+        [self reloadForNewFilter];
     } else {
         NSTextField *textField = aNotification.object;
         NSNumber *associatedObject = [textField it_associatedObjectForKey:&iTermAdvancedSettingsTableKey];
@@ -869,14 +878,13 @@ static void iTermAdvancedSettingsSaveSecureString(NSDictionary *dict, NSString *
     [self view];
     _searchField.stringValue = query;
     _excludeDefaults.state = NSControlStateValueOff;
-    _filteredAdvancedSettings = nil;
-    [_tableView reloadData];
+    [self reloadForNewFilter];
     const NSUInteger index = [self indexOfIdentifier:identifier];
     if (index == NSNotFound) {
         return;
     }
     [_tableView selectRowIndexes:[NSIndexSet indexSetWithIndex:index] byExtendingSelection:NO];
-    [_tableView scrollRowToVisible:index];
+    [_tableView it_scrollRowToVisibleBelowFloatingGroupRow:index];
 }
 
 - (NSView *)searchableViewControllerRevealItemForDocument:(iTermPreferencesSearchDocument *)document
@@ -900,7 +908,7 @@ static void iTermAdvancedSettingsSaveSecureString(NSDictionary *dict, NSString *
         }
     }
     [_tableView selectRowIndexes:[NSIndexSet indexSetWithIndex:index] byExtendingSelection:NO];
-    [_tableView scrollRowToVisible:index];
+    [_tableView it_scrollRowToVisibleBelowFloatingGroupRow:index];
     return [_tableView viewAtColumn:0 row:index makeIfNecessary:YES];
 }
 

@@ -67,9 +67,9 @@ final class GeneralSoftwareUpdatePage: SettingsPage {
     func define() -> [SettingsNode] {
         let nightly = SettingsCondition.state(Self.isNightlyBuild)
         return [
-            .section(LocalizedStringResource("Settings.General.SoftwareUpdate.AppUpdates",
-                                             defaultValue: "App Updates",
-                                             comment: "Header of settings about updating iTerm2"), [
+            .section(LocalizedStringResource("Settings.General.SoftwareUpdate.Updates",
+                                             defaultValue: "Updates",
+                                             comment: "Header of settings about updating iTerm2 and shell integration"), [
                 .checkbox(LocalizedStringResource("Settings.General.SoftwareUpdate.Beta",
                                                   defaultValue: "Update to Beta test releases",
                                                   comment: "Checkbox: iTerm2 updates to beta releases too"),
@@ -87,10 +87,6 @@ final class GeneralSoftwareUpdatePage: SettingsPage {
                                                   defaultValue: "Check for updates automatically",
                                                   comment: "Checkbox: iTerm2 looks for updates by itself"),
                           .suEnableAutomaticChecks),
-            ]),
-            .section(LocalizedStringResource("Settings.General.SoftwareUpdate.ShellIntegration",
-                                             defaultValue: "Shell Integration Updates",
-                                             comment: "Header of settings about updating shell integration"), [
                 .checkbox(LocalizedStringResource("Settings.General.SoftwareUpdate.CriticalOnly",
                                                   defaultValue: "Ignore non-critical shell integration updates",
                                                   comment: "Checkbox: only critical shell integration updates are offered"),
@@ -144,9 +140,9 @@ final class GeneralSelectionPage: SettingsPage {
     func define() -> [SettingsNode] {
         let smartDoubleClick = SettingsCondition.setting(.doubleClickPerformsSmartSelection, .isOn)
         return [
-            .section(LocalizedStringResource("Settings.General.Selection.Copy",
-                                             defaultValue: "Copy",
-                                             comment: "Header of settings about copying the selection"), [
+            .section(LocalizedStringResource("Settings.General.Selection.CopyAndPaste",
+                                             defaultValue: "Copy & Paste",
+                                             comment: "Header of settings about copying the selection and pasting"), [
                 .checkbox(LocalizedStringResource("Settings.General.Selection.CopyOnSelect",
                                                   defaultValue: "Copy to clipboard on selection",
                                                   comment: "Checkbox: selecting text copies it"),
@@ -155,6 +151,13 @@ final class GeneralSelectionPage: SettingsPage {
                                                   defaultValue: "Copied text includes trailing newline",
                                                   comment: "Checkbox: copied text ends with a newline when the selection does"),
                           .copyLastNewline),
+                .checkbox(LocalizedStringResource("Settings.General.Selection.WrapDroppedFilenames",
+                                                  defaultValue: "When pasting a dropped filename, wrap it in double quotes",
+                                                  comment: "Checkbox: a file dropped on the terminal pastes its path in double quotes"),
+                          .wrapDroppedFilenamesInQuotesWhenPasting)
+                    .toolTip(LocalizedStringResource("Settings.General.Selection.WrapDroppedFilenamesToolTip",
+                                                     defaultValue: "When this is enabled, dragging a file into the terminal pastes its path wrapped in double quotes so that spaces and special characters are preserved. When disabled, special characters in the path are escaped with backslashes instead.",
+                                                     comment: "Tooltip of the dropped-filename checkbox")),
             ]),
             .section(LocalizedStringResource("Settings.General.Selection.Access",
                                              defaultValue: "Access",
@@ -224,10 +227,6 @@ final class GeneralSelectionPage: SettingsPage {
                     .toolTip(LocalizedStringResource("Settings.General.Selection.SmartDoubleClickToolTip",
                                                      defaultValue: "When this option is off, double click selects a word as defined by “characters considered part of word for selection” in the General tab. When this option is on, double click uses smart selection to select file names, URLs, etc., using regular expressions defined in Profiles>Advanced>Smart Selection.",
                                                      comment: "Tooltip of the smart selection double-click checkbox")),
-            ]),
-            .section(LocalizedStringResource("Settings.General.Selection.CopyMode",
-                                             defaultValue: "Copy Mode",
-                                             comment: "Header of the copy mode setting"), [
                 .checkbox(LocalizedStringResource("Settings.General.Selection.EnterCopyMode",
                                                   defaultValue: "Automatically enter copy mode on Shift+Arrow key with selection",
                                                   comment: "Checkbox: shift+arrow with a selection enters copy mode"),
@@ -235,10 +234,6 @@ final class GeneralSelectionPage: SettingsPage {
                     .toolTip(LocalizedStringResource("Settings.General.Selection.EnterCopyModeToolTip",
                                                      defaultValue: "When this is enabled, shift+arrow key will extend an existing selection. If there is no selection, this has no effect.",
                                                      comment: "Tooltip of the copy mode checkbox")),
-            ]),
-            .section(LocalizedStringResource("Settings.General.Selection.CommandSelection",
-                                             defaultValue: "Command Selection",
-                                             comment: "Header of the setting about selecting commands"), [
                 .checkbox(LocalizedStringResource("Settings.General.Selection.ClickToSelectCommand",
                                                   defaultValue: "Clicking on a command selects it to restrict Find and Filter",
                                                   comment: "Checkbox: clicking a command selects it, limiting Find and Filter to its output"),
@@ -246,17 +241,6 @@ final class GeneralSelectionPage: SettingsPage {
                     .toolTip(LocalizedStringResource("Settings.General.Selection.ClickToSelectCommandToolTip",
                                                      defaultValue: "When this is enabled, you can click on a command or its output to restrict Find and Filter to its output. The selected command gets highlighted and other commands get dimmed. This requires shell integration to be installed.",
                                                      comment: "Tooltip of the click-to-select-command checkbox")),
-            ]),
-            .section(LocalizedStringResource("Settings.General.Selection.Pasting",
-                                             defaultValue: "Pasting",
-                                             comment: "Header of the setting about pasting dropped files"), [
-                .checkbox(LocalizedStringResource("Settings.General.Selection.WrapDroppedFilenames",
-                                                  defaultValue: "When pasting a dropped filename, wrap it in double quotes",
-                                                  comment: "Checkbox: a file dropped on the terminal pastes its path in double quotes"),
-                          .wrapDroppedFilenamesInQuotesWhenPasting)
-                    .toolTip(LocalizedStringResource("Settings.General.Selection.WrapDroppedFilenamesToolTip",
-                                                     defaultValue: "When this is enabled, dragging a file into the terminal pastes its path wrapped in double quotes so that spaces and special characters are preserved. When disabled, special characters in the path are escaped with backslashes instead.",
-                                                     comment: "Tooltip of the dropped-filename checkbox")),
             ]),
         ]
     }
@@ -326,9 +310,9 @@ final class GeneralTmuxPage: SettingsPage {
                                                   comment: "Checkbox: tmux sessions use the profile named tmux"),
                           .tmuxUsesDedicatedProfile),
             ]),
-            .section(LocalizedStringResource("Settings.General.Tmux.StatusBar",
-                                             defaultValue: "Status Bar",
-                                             comment: "Header of the setting about tmux sessions' status bar"), [
+            .section(LocalizedStringResource("Settings.General.Tmux.Integration",
+                                             defaultValue: "Integration",
+                                             comment: "Header of settings about how tmux's status bar and paste buffer are used"), [
                 .checkbox(LocalizedStringResource("Settings.General.Tmux.UseTmuxStatusBar",
                                                   defaultValue: "Status bar shows tmux status bar content, not native components",
                                                   comment: "Checkbox: tmux sessions' status bar shows tmux's own status line"),
@@ -337,6 +321,10 @@ final class GeneralTmuxPage: SettingsPage {
                                                defaultValue: "Requires tmux 2.9 or later.",
                                                comment: "Note under the tmux status bar checkbox"))
                     .attachedToPreviousRow(),
+                .checkbox(LocalizedStringResource("Settings.General.Tmux.SyncClipboard",
+                                                  defaultValue: "Mirror tmux paste buffer to local clipboard",
+                                                  comment: "Checkbox: tmux's paste buffer is copied to the clipboard"),
+                          .tmuxSyncClipboard),
             ]),
             .section(LocalizedStringResource("Settings.General.Tmux.Pausing",
                                              defaultValue: "Pausing",
@@ -357,14 +345,6 @@ final class GeneralTmuxPage: SettingsPage {
                                                defaultValue: "The “pause” feature requires tmux 3.2 or later.",
                                                comment: "Note under the tmux pausing settings"))
                     .attachedToPreviousRow(),
-            ]),
-            .section(LocalizedStringResource("Settings.General.Tmux.Clipboard",
-                                             defaultValue: "Clipboard",
-                                             comment: "Header of the setting about tmux's paste buffer"), [
-                .checkbox(LocalizedStringResource("Settings.General.Tmux.SyncClipboard",
-                                                  defaultValue: "Mirror tmux paste buffer to local clipboard",
-                                                  comment: "Checkbox: tmux's paste buffer is copied to the clipboard"),
-                          .tmuxSyncClipboard),
             ]),
         ]
     }
@@ -418,9 +398,9 @@ final class GeneralWindowPage: SettingsPage {
                                                           comment: "Header of the choice of where new windows go"))
                     },
             ]),
-            .section(LocalizedStringResource("Settings.General.Window.Resizing",
-                                             defaultValue: "Resizing",
-                                             comment: "Header of settings about windows changing size"), [
+            .section(LocalizedStringResource("Settings.General.Window.Behavior",
+                                             defaultValue: "Behavior",
+                                             comment: "Header of settings about how windows resize, zoom, go full screen and get titles"), [
                 .checkbox(LocalizedStringResource("Settings.General.Window.AdjustForFontSize",
                                                   defaultValue: "Adjust window when changing font size",
                                                   comment: "Checkbox: changing the font size resizes the window to keep its rows and columns"),
@@ -435,10 +415,6 @@ final class GeneralWindowPage: SettingsPage {
                     .toolTip(LocalizedStringResource("Settings.General.Window.MaxVerticallyToolTip",
                                                      defaultValue: "“Zoom” is the green button, except on OS 10.10 where you must hold Option while pressing the green button.",
                                                      comment: "Tooltip of the zoom-maximizes-vertically checkbox")),
-            ]),
-            .section(LocalizedStringResource("Settings.General.Window.FullScreen",
-                                             defaultValue: "Full Screen",
-                                             comment: "Header of the setting about full screen windows"), [
                 .checkbox(LocalizedStringResource("Settings.General.Window.NativeFullScreen",
                                                   defaultValue: "Native full screen windows",
                                                   comment: "Checkbox: full screen windows use macOS's own full screen, in their own desktop"),
@@ -446,10 +422,6 @@ final class GeneralWindowPage: SettingsPage {
                     .toolTip(LocalizedStringResource("Settings.General.Window.NativeFullScreenToolTip",
                                                      defaultValue: "Native full screen windows animate into their own desktop. Non-native full screen windows quickly expand to fill the window’s screen.",
                                                      comment: "Tooltip of the native full screen checkbox")),
-            ]),
-            .section(LocalizedStringResource("Settings.General.Window.Titles",
-                                             defaultValue: "Titles",
-                                             comment: "Header of the setting about window titles"), [
                 .checkbox(LocalizedStringResource("Settings.General.Window.TitlePerTab",
                                                   defaultValue: "Each tab may have its own window title",
                                                   comment: "Checkbox: a program in one tab sets the window title for that tab only"),
@@ -760,9 +732,9 @@ final class GeneralSettingsPage: SettingsPage {
                         .enabled(when: writable),
                     ]),
             ]),
-            .section(LocalizedStringResource("Settings.General.Settings.DataBackup",
-                                             defaultValue: "Data Backup",
-                                             comment: "Header of the buttons that export and import all settings and data"), [
+            .section(LocalizedStringResource("Settings.General.Settings.Data",
+                                             defaultValue: "Data",
+                                             comment: "Header of the buttons that export, import and erase all settings and data"), [
                 .buttons([
                     .button(LocalizedStringResource("Settings.General.Settings.ExportAll",
                                                     defaultValue: "Export All Settings and Data…",
@@ -787,11 +759,7 @@ final class GeneralSettingsPage: SettingsPage {
                                   window: context.window)
                     },
                 ]),
-            ]),
-            .section(LocalizedStringResource("Settings.General.Settings.Reset",
-                                             defaultValue: "Reset",
-                                             comment: "Header of the button that erases all settings and data"), [
-                // Lined up with the buttons above.
+                // On a row of its own, away from the others.
                 .buttons([
                     .button(LocalizedStringResource("Settings.General.Settings.EraseAll",
                                                     defaultValue: "Erase All Settings and Data…",
@@ -802,7 +770,8 @@ final class GeneralSettingsPage: SettingsPage {
                                                 defaultValue: "Problem Erasing Settings and Data",
                                                 comment: "Title of alert shown when erasing settings fails"),
                                   window: context.window)
-                    },
+                    }
+                    .destructive(),
                 ]),
             ]),
         ]

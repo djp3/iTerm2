@@ -3,8 +3,9 @@
 //  iTerm2
 //
 //  Settings › Profiles › Session, in the new Settings window. (The classic window keeps its own
-//  pane, ProfilesSessionPreferencesViewController.) Edit Session can't change the settings that
-//  only matter when a session starts (logging, archiving, locked panes, buffered input).
+//  pane, ProfilesSessionPreferencesViewController, which also has what's in UI Elements and
+//  Logs.) Edit Session can't change the settings that only matter when a session starts (locked
+//  panes, buffered input).
 //
 
 import AppKit
@@ -19,15 +20,11 @@ final class ProfilesSessionPage: SettingsPage {
     init() {}
 
     func define() -> [SettingsNode] {
-        // Logging, archiving, progress bars, timestamps and the rest are about terminals.
-        let terminal = SettingsCondition.profileType(.terminal)
-        return [closing, statusBar,
-                logging.visible(when: terminal),
-                archiving.visible(when: terminal),
-                progressBars.visible(when: terminal),
-                timestamps.visible(when: terminal),
-                miscellaneous.visible(when: terminal),
-                system]
+        [closing, whileRunning, miscellaneous.visible(when: .profileType(.terminal)),
+         // Settings has it on Profiles › General, which Edit Session doesn't have (and its own
+         // General page has no room for).
+         .section([ProfilesGeneralPage.snippetsFilter])
+            .visible(when: .editingCurrentSession && .profileType(.terminal))]
     }
 
     // MARK: - Closing
@@ -146,240 +143,77 @@ final class ProfilesSessionPage: SettingsPage {
         (context as? PageContext)?.profileIdentifier.map { iTermPreferences.warningIdentifier(forNeverWarnAboutShortLivedSessions: $0) }
     }
 
-    // MARK: - Status bar
+    // MARK: - While running
 
-    private var statusBar: SettingsNode {
-        .section(LocalizedStringResource("Settings.Profiles.Session.StatusBar",
-                                         defaultValue: "Status Bar",
-                                         comment: "Header of settings about the status bar"), [
-            .checkbox(LocalizedStringResource("Settings.Profiles.Session.StatusBarEnabled",
-                                              defaultValue: "Status bar enabled",
-                                              comment: "Checkbox: sessions show a status bar"),
-                      .showStatusBar)
-                .toolTip(LocalizedStringResource("Settings.Profiles.Session.StatusBarToolTip",
-                                                 defaultValue: "Shows a configurable status bar at the top of each session.",
-                                                 comment: "Tooltip of the status bar checkbox"))
-                // tmux sessions don't have status bars of their own.
-                .enabled(when: !.editingTmuxSession)
-                .onChange { _ in
-                    NotificationCenter.default.post(name: .refreshTerminal, object: nil)
-                }
-                .inlineRefinement(
-                    .button(LocalizedStringResource("Settings.Profiles.Session.ConfigureStatusBar",
-                                                    defaultValue: "Configure Status Bar…",
-                                                    comment: "Button that opens the status bar's editor"),
-                            id: "session.configureStatusBar") { context in
-                        StatusBarConfiguration.begin(in: context)
+    private var whileRunning: SettingsNode {
+        .section(LocalizedStringResource("Settings.Profiles.Session.WhileRunning",
+                                         defaultValue: "While Running",
+                                         comment: "Header of settings about what happens while a session is running"), [
+            .terminalOnly([
+                .checkbox(LocalizedStringResource("Settings.Profiles.Session.SendCodeWhenIdle",
+                                                  defaultValue: "Periodically send an ASCII code when idle",
+                                                  comment: "Checkbox: a character is sent to the session while it's idle"),
+                          .sendCodeWhenIdle)
+                    .toolTip(LocalizedStringResource("Settings.Profiles.Session.SendCodeWhenIdleToolTip",
+                                                     defaultValue: "Only use this if you really know what you’re doing!",
+                                                     comment: "Tooltip of the send-code-when-idle checkbox"))
+                    .displayName(LocalizedStringResource("Settings.Profiles.Session.SendCodeWhenIdleName",
+                                                         defaultValue: "Send ASCII code when idle",
+                                                         comment: "Name of the send-code-when-idle setting in Settings search results"))
+                    .willChange { context, value in
+                        // This was inherited from iTerm 0.1. It doesn't keep ssh sessions alive (a code
+                        // of 0 fills the prompt with ^@), but it's useful for some old equipment. For
+                        // ssh, ServerAliveInterval in ~/.ssh/config is the answer.
+                        guard (value as? Bool) == true else {
+                            return true
+                        }
+                        let selection = iTermWarning.show(
+                            withTitle: String(localized: "Settings.Profiles.Session.SendCodeWarning",
+                                              defaultValue: "You probably don’t want to turn this on. It’s not suitable for keeping ssh sessions alive, even with a code of “0”. Are you sure you want this?",
+                                              comment: "Confirmation when turning on sending a character while idle"),
+                            actions: [String(localized: "Settings.Profiles.Session.EnableSendCode",
+                                             defaultValue: "Enable Send Code",
+                                             comment: "Button that turns on sending a character while idle"),
+                                      iTermLocalizedCancel()],
+                            identifier: "NoSyncWarnAboutSendCodeWhenIdle",
+                            silenceable: .kiTermWarningTypePermanentlySilenceable,
+                            window: context.window)
+                        return selection == .kiTermWarningSelection0
                     }
-                    .edits([SettingReference(ProfileKey<[String: Any]>.statusBarLayout)])),
-        ])
-    }
-
-    // MARK: - Logging
-
-    private var logging: SettingsNode {
-        let notInEditSession = !SettingsCondition.editingCurrentSession
-        return .section(LocalizedStringResource("Settings.Profiles.Session.Logging",
-                                                defaultValue: "Logging",
-                                                comment: "Header of settings about saving a session's output to a file"), [
-            .checkbox(LocalizedStringResource("Settings.Profiles.Session.AutoLog",
-                                              defaultValue: "Enable automatic session logging",
-                                              comment: "Checkbox: every session's output is saved to a file"),
-                      .automaticallyLog)
-                // Logging starts with the session.
-                .enabled(when: notInEditSession)
-                .refinedBy([
-                    .row(LocalizedStringResource("Settings.Profiles.Session.LogFormat",
-                                                 defaultValue: "Log format:",
-                                                 comment: "Label for the format of session logs"),
-                         .popup(.plainTextLogging, [
-                            .item(LocalizedStringResource("Settings.Profiles.Session.LogRaw",
-                                                          defaultValue: "Raw Data",
-                                                          comment: "Log format: exactly what the program sent, control sequences included"),
-                                  tag: Int(iTermLoggingStyle.raw.rawValue)),
-                            .item(LocalizedStringResource("Settings.Profiles.Session.LogPlainText",
-                                                          defaultValue: "Plain Text",
-                                                          comment: "Log format: text only"),
-                                  tag: Int(iTermLoggingStyle.plainText.rawValue)),
-                            // Localization unneeded: format names.
-                            .item(verbatim: "HTML", tag: Int(iTermLoggingStyle.HTML.rawValue)),
-                            .item(verbatim: "asciinema", tag: Int(iTermLoggingStyle.asciicast.rawValue)),
-                         ])),
-                    .row(LocalizedStringResource("Settings.Profiles.Session.LogFolder",
-                                                 defaultValue: "Folder:",
-                                                 comment: "Label for the folder session logs are saved in"),
-                         .custom(id: "session.logFolder", edits: [SettingReference(ProfileKey<String>.logDirectory)]) { context in
-                             FolderChooser(context: context,
-                                           setting: SettingReference(ProfileKey<String>.logDirectory),
-                                           placeholder: String(localized: "Settings.Profiles.Session.LogFolderPlaceholder",
-                                                               defaultValue: "Interpolated String",
-                                                               comment: "Placeholder of the session log folder, which can include variables"),
-                                           defaultFolder: nil)
-                         }),
-                    .row(LocalizedStringResource("Settings.Profiles.Session.LogFilename",
-                                                 defaultValue: "Filename:",
-                                                 comment: "Label for the name of each session's log file"),
-                         .textField(.logFilenameFormat,
-                                    placeholder: LocalizedStringResource("Settings.Profiles.Session.LogFilenamePlaceholder",
-                                                                         defaultValue: "Interpolated String",
-                                                                         comment: "Placeholder of the log filename, which can include variables"))),
-                ]),
-        ])
-    }
-
-    // MARK: - Archiving
-
-    private var archiving: SettingsNode {
-        let folder = SettingReference(ProfileKey<String>.archiveDirectory)
-        return .section(LocalizedStringResource("Settings.Profiles.Session.Archiving",
-                                                defaultValue: "Archiving",
-                                                comment: "Header of settings about saving closed sessions"), [
-            .checkbox(LocalizedStringResource("Settings.Profiles.Session.Archive",
-                                              defaultValue: "Archive sessions on closure",
-                                              comment: "Checkbox: a closed session is saved so it can be viewed later"),
-                      .archiveOnClosure)
-                .help(LocalizedStringResource("Settings.Profiles.Session.ArchiveHelp",
-                                                 defaultValue: "When a session is archived, a full-fidelity copy of it gets saved to disk. You can view archives under the menu item Shell › Archives.",
-                                                 comment: "Help for the archive checkbox"))
-                .enabled(when: !.editingCurrentSession)
-                .onChange { context in
-                    // Archiving with no folder would write to the root of the startup volume.
-                    guard (context.value(of: SettingReference(ProfileKey<Bool>.archiveOnClosure)) as? Bool) == true,
-                          ((context.value(of: folder) as? String) ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-                          let path = (FileManager.default.it_defaultArchiveDirectory() as NSString?)?.abbreviatingWithTildeInPath else {
-                        return
-                    }
-                    context.set(path, for: folder)
-                }
-                .refinedBy([
-                    .row(LocalizedStringResource("Settings.Profiles.Session.ArchiveFolder",
-                                                 defaultValue: "Folder:",
-                                                 comment: "Label for the folder archived sessions are saved in"),
-                         .custom(id: "session.archiveFolder", edits: [folder]) { context in
-                             FolderChooser(context: context,
-                                           setting: folder,
-                                           placeholder: (FileManager.default.it_defaultArchiveDirectoryWithoutCreating() as NSString).abbreviatingWithTildeInPath,
-                                           defaultFolder: FileManager.default.it_defaultArchiveDirectoryWithoutCreating())
-                         }),
-                ]),
-        ])
-    }
-
-    // MARK: - Progress bars
-
-    private var progressBars: SettingsNode {
-        let margins = SettingReference(scope: .global, name: kPreferenceKeyTopBottomMargins)
-        var dependencies = SettingsConditionDependencies()
-        dependencies.settings.insert(margins)
-        return .section(LocalizedStringResource("Settings.Profiles.Session.ProgressBars",
-                                                defaultValue: "Progress Bars",
-                                                comment: "Header of settings about progress bars programs can show"), [
-            .checkbox(LocalizedStringResource("Settings.Profiles.Session.ShowProgressBars",
-                                              defaultValue: "Show progress bars",
-                                              comment: "Checkbox: programs may show a progress bar at the top of the session"),
-                      .enableProgressBars)
-                .refinedBy([
-                    .row(LocalizedStringResource("Settings.Profiles.Session.ProgressBarHeight",
-                                                 defaultValue: "Height:",
-                                                 comment: "Label for the progress bar's height in points"),
-                         // Whole points, as the classic pane stores them (the key's type is
-                         // Double, which readers convert).
-                         .textField(ProfileKey<Int>(KEY_PROGRESS_BAR_HEIGHT), range: 1...100)
-                            .stepper()
-                            // No taller than the top margin it's drawn in.
-                            .range({ _ in 1...max(1, Int(iTermPreferences.topBottomMargins())) }, dependsOn: dependencies)
-                            .onClamp { typed, context in
-                                guard typed > Int(iTermPreferences.topBottomMargins()),
-                                      let page = context as? SettingsPageViewController,
-                                      let field = page.form?.control(for: SettingReference(ProfileKey<Int>(KEY_PROGRESS_BAR_HEIGHT))),
-                                      field.window != nil else {
-                                    return
-                                }
-                                field.it_showInformativeMessage(withMarkdown: String(localized: "Settings.Profiles.Session.ProgressBarTooTall",
-                                                                                     defaultValue: "The progress bar height can’t exceed the top margin’s height. You can change it in **Settings › Appearance › Panes › Top & Bottom Margins**.",
-                                                                                     comment: "Shown when the progress bar height is lowered to the top margin's height. Markdown."))
-                            }
-                            .toolTip(LocalizedStringResource("Settings.Profiles.Session.ProgressBarHeightToolTip",
-                                                             defaultValue: "The progress bar goes at the top of the session. It cannot exceed the top margin height to avoid overlapping terminal contents.",
-                                                             comment: "Tooltip of the progress bar height field"))
-                            .displayName(LocalizedStringResource("Settings.Profiles.Session.ProgressBarHeightName",
-                                                                 defaultValue: "Progress bar height",
-                                                                 comment: "Name of the progress bar height setting in Settings search results"))),
-                    .row(LocalizedStringResource("Settings.Profiles.Session.ProgressBarColors",
-                                                 defaultValue: "Color scheme:",
-                                                 comment: "Label for the progress bar's colors"),
-                         .popup(.progressBarColorScheme, Self.progressBarColorSchemes)
-                            .toolTip(LocalizedStringResource("Settings.Profiles.Session.ProgressBarColorsToolTip",
-                                                             defaultValue: "This sets the color of the indeterminate progress bar.",
-                                                             comment: "Tooltip of the progress bar color scheme menu"))
-                            .displayName(LocalizedStringResource("Settings.Profiles.Session.ProgressBarColorsName",
-                                                                 defaultValue: "Progress bar color scheme",
-                                                                 comment: "Name of the progress bar color setting in Settings search results"))),
-                ]),
-        ])
-    }
-
-    static let progressBarColorSchemes: [SettingsPopupItem] = [
-        .item(LocalizedStringResource("Settings.Profiles.Session.SchemeDefault", defaultValue: "Default",
-                                      comment: "Progress bar colors: the default"),
-              value: iTermProgressBarColorSchemeDefault),
-        .item(LocalizedStringResource("Settings.Profiles.Session.SchemeRainbow", defaultValue: "Rainbow",
-                                      comment: "Progress bar colors: a rainbow"),
-              value: iTermProgressBarColorSchemeRainbow),
-        .item(LocalizedStringResource("Settings.Profiles.Session.SchemeRed", defaultValue: "Red",
-                                      comment: "Progress bar colors: red"),
-              value: iTermProgressBarColorSchemeRed),
-        .item(LocalizedStringResource("Settings.Profiles.Session.SchemeGreen", defaultValue: "Green",
-                                      comment: "Progress bar colors: green"),
-              value: iTermProgressBarColorSchemeGreen),
-        .item(LocalizedStringResource("Settings.Profiles.Session.SchemeBlue", defaultValue: "Blue",
-                                      comment: "Progress bar colors: blue"),
-              value: iTermProgressBarColorSchemeBlue),
-        .item(LocalizedStringResource("Settings.Profiles.Session.SchemeYellow", defaultValue: "Yellow",
-                                      comment: "Progress bar colors: yellow"),
-              value: iTermProgressBarColorSchemeYellow),
-        .item(LocalizedStringResource("Settings.Profiles.Session.SchemePurple", defaultValue: "Purple",
-                                      comment: "Progress bar colors: purple"),
-              value: iTermProgressBarColorSchemePurple),
-        .item(LocalizedStringResource("Settings.Profiles.Session.SchemeCyan", defaultValue: "Cyan",
-                                      comment: "Progress bar colors: cyan"),
-              value: iTermProgressBarColorSchemeCyan),
-        .item(LocalizedStringResource("Settings.Profiles.Session.SchemeOrange", defaultValue: "Orange",
-                                      comment: "Progress bar colors: orange"),
-              value: iTermProgressBarColorSchemeOrange),
-    ]
-
-    // MARK: - Timestamps
-
-    private var timestamps: SettingsNode {
-        .section(LocalizedStringResource("Settings.Profiles.Session.Timestamps",
-                                         defaultValue: "Timestamps",
-                                         comment: "Header of settings about showing when each line was output"), [
-            .checkbox(LocalizedStringResource("Settings.Profiles.Session.ShowTimestamps",
-                                              defaultValue: "Show timestamps",
-                                              comment: "Checkbox: each line shows when it was output"),
-                      .timestampsVisible)
-                // The style applies to View › Show Timestamps too, with this off.
-                .refinedBy([
-                    .row(LocalizedStringResource("Settings.Profiles.Session.TimestampsStyle",
-                                                 defaultValue: "Style:",
-                                                 comment: "Label for where timestamps are shown"),
-                         .popup(.timestampsStyle, [
-                            .item(LocalizedStringResource("Settings.Profiles.Session.TimestampsOver",
-                                                          defaultValue: "Over Contents",
-                                                          comment: "Timestamps style: drawn over the text"),
-                                  tag: Int(iTermTimestampsMode.overlap.rawValue)),
-                            .item(LocalizedStringResource("Settings.Profiles.Session.TimestampsHover",
-                                                          defaultValue: "Over Contents When Hovering over the Scroll Bar",
-                                                          comment: "Timestamps style: drawn over the text while the pointer is over the scroll bar"),
-                                  tag: Int(iTermTimestampsMode.hover.rawValue)),
-                            .item(LocalizedStringResource("Settings.Profiles.Session.TimestampsAdjacent",
-                                                          defaultValue: "Next to Contents",
-                                                          comment: "Timestamps style: in a column beside the text"),
-                                  tag: Int(iTermTimestampsMode.adjacent.rawValue)),
-                         ]))
-                    .independent(),
-                ]),
+                    .refinedBy([
+                        .row(LocalizedStringResource("Settings.Profiles.Session.IdleCode",
+                                                     defaultValue: "ASCII code:",
+                                                     comment: "Label for the character (by its ASCII code) sent while idle"),
+                             .textField(.idleCode, range: 0...255)
+                                .displayName(LocalizedStringResource("Settings.Profiles.Session.IdleCodeName",
+                                                                     defaultValue: "Send character periodically while idle",
+                                                                     comment: "Name of the idle code setting in Settings search results"))),
+                        .row(LocalizedStringResource("Settings.Profiles.Session.IdlePeriod",
+                                                     defaultValue: "Interval (seconds):",
+                                                     comment: "Label for the seconds between characters sent while idle"),
+                             .textField(.idlePeriod, range: Double(kMinimumAntiIdlePeriod)...Double(Int32.max))
+                                .displayName(LocalizedStringResource("Settings.Profiles.Session.IdlePeriodName",
+                                                                     defaultValue: "Time between sending characters when idle",
+                                                                     comment: "Name of the idle period setting in Settings search results"))),
+                    ]),
+            ]),
+            .checkbox(LocalizedStringResource("Settings.Profiles.Session.PreventSleep",
+                                              defaultValue: "Prevent the system from sleeping while a session has this setting on",
+                                              comment: "Checkbox: the Mac doesn't sleep while a session with this setting is open"),
+                      .preventSleep),
+            .custom(id: "session.sleepStatus") { _ in
+                SleepStatusLabel()
+            }
+            .attachedToPreviousRow(),
+            .terminalOnly([
+                .checkbox(LocalizedStringResource("Settings.Profiles.Session.OpenPasswordManager",
+                                                  defaultValue: "Open password manager automatically when a password prompt is detected",
+                                                  comment: "Checkbox: the password manager opens when a session asks for a password"),
+                          .openPasswordManagerAutomatically)
+                    .toolTip(LocalizedStringResource("Settings.Profiles.Session.OpenPasswordManagerToolTip",
+                                                     defaultValue: "When a password prompt appears, automatically open the password manager?",
+                                                     comment: "Tooltip of the checkbox that opens the password manager at password prompts")),
+            ]),
         ])
     }
 
@@ -391,59 +225,6 @@ final class ProfilesSessionPage: SettingsPage {
         return .section(LocalizedStringResource("Settings.Profiles.Session.Miscellaneous",
                                                 defaultValue: "Miscellaneous",
                                                 comment: "Header of other session settings"), [
-            .checkbox(LocalizedStringResource("Settings.Profiles.Session.SendCodeWhenIdle",
-                                              defaultValue: "Periodically send an ASCII code when idle",
-                                              comment: "Checkbox: a character is sent to the session while it's idle"),
-                      .sendCodeWhenIdle)
-                .toolTip(LocalizedStringResource("Settings.Profiles.Session.SendCodeWhenIdleToolTip",
-                                                 defaultValue: "Only use this if you really know what you’re doing!",
-                                                 comment: "Tooltip of the send-code-when-idle checkbox"))
-                .displayName(LocalizedStringResource("Settings.Profiles.Session.SendCodeWhenIdleName",
-                                                     defaultValue: "Send ASCII code when idle",
-                                                     comment: "Name of the send-code-when-idle setting in Settings search results"))
-                .willChange { context, value in
-                    // This was inherited from iTerm 0.1. It doesn't keep ssh sessions alive (a code
-                    // of 0 fills the prompt with ^@), but it's useful for some old equipment. For
-                    // ssh, ServerAliveInterval in ~/.ssh/config is the answer.
-                    guard (value as? Bool) == true else {
-                        return true
-                    }
-                    let selection = iTermWarning.show(
-                        withTitle: String(localized: "Settings.Profiles.Session.SendCodeWarning",
-                                          defaultValue: "You probably don’t want to turn this on. It’s not suitable for keeping ssh sessions alive, even with a code of “0”. Are you sure you want this?",
-                                          comment: "Confirmation when turning on sending a character while idle"),
-                        actions: [String(localized: "Settings.Profiles.Session.EnableSendCode",
-                                         defaultValue: "Enable Send Code",
-                                         comment: "Button that turns on sending a character while idle"),
-                                  iTermLocalizedCancel()],
-                        identifier: "NoSyncWarnAboutSendCodeWhenIdle",
-                        silenceable: .kiTermWarningTypePermanentlySilenceable,
-                        window: context.window)
-                    return selection == .kiTermWarningSelection0
-                }
-                .refinedBy([
-                    .row(LocalizedStringResource("Settings.Profiles.Session.IdleCode",
-                                                 defaultValue: "ASCII code:",
-                                                 comment: "Label for the character (by its ASCII code) sent while idle"),
-                         .textField(.idleCode, range: 0...255)
-                            .displayName(LocalizedStringResource("Settings.Profiles.Session.IdleCodeName",
-                                                                 defaultValue: "Send character periodically while idle",
-                                                                 comment: "Name of the idle code setting in Settings search results"))),
-                    .row(LocalizedStringResource("Settings.Profiles.Session.IdlePeriod",
-                                                 defaultValue: "Interval (seconds):",
-                                                 comment: "Label for the seconds between characters sent while idle"),
-                         .textField(.idlePeriod, range: Double(kMinimumAntiIdlePeriod)...Double(Int32.max))
-                            .displayName(LocalizedStringResource("Settings.Profiles.Session.IdlePeriodName",
-                                                                 defaultValue: "Time between sending characters when idle",
-                                                                 comment: "Name of the idle period setting in Settings search results"))),
-                ]),
-            .checkbox(LocalizedStringResource("Settings.Profiles.Session.ReduceFlicker",
-                                              defaultValue: "Avoid repainting while cursor is hidden to reduce flicker while scrolling",
-                                              comment: "Checkbox: the session isn't redrawn while a program hides the cursor"),
-                      .reduceFlicker)
-                .toolTip(LocalizedStringResource("Settings.Profiles.Session.ReduceFlickerToolTip",
-                                                 defaultValue: "This is not recommended.",
-                                                 comment: "Tooltip of the reduce flicker checkbox")),
             .checkbox(LocalizedStringResource("Settings.Profiles.Session.LockPane",
                                               defaultValue: "Lock pane by default",
                                               comment: "Checkbox: new sessions' panes are locked (can't be closed or replaced accidentally)"),
@@ -468,27 +249,6 @@ final class ProfilesSessionPage: SettingsPage {
                         !Self.hasUnbufferTrigger(context.value(of: triggers) as? [Any])
                 })
                 .attachedToPreviousRow(),
-            .row(LocalizedStringResource("Settings.Profiles.Session.SnippetsFilter",
-                                         defaultValue: "Snippets filter:",
-                                         comment: "Label for tags that limit which snippets a session offers"),
-                 .tokenField(.snippetsFilter)
-                    .help(LocalizedStringResource("Settings.Profiles.Session.SnippetsFilterHelp",
-                                                     defaultValue: "While this session has keyboard focus, the available Snippets will be limited to those containing all the tags listed in this field.",
-                                                     comment: "Help for the snippets filter"))
-                    .onBuild { view, _ in
-                        // The tags snippets have.
-                        (view as? SettingsFormTokenField)?.completions = {
-                            Array(Set(iTermSnippetsModel.sharedInstance().snippets.flatMap(\.tags)))
-                                .sorted { $0.localizedCaseInsensitiveCompare($1) == .orderedAscending }
-                        }
-                    }),
-            .checkbox(LocalizedStringResource("Settings.Profiles.Session.OpenPasswordManager",
-                                              defaultValue: "Open password manager automatically when a password prompt is detected",
-                                              comment: "Checkbox: the password manager opens when a session asks for a password"),
-                      .openPasswordManagerAutomatically)
-                .toolTip(LocalizedStringResource("Settings.Profiles.Session.OpenPasswordManagerToolTip",
-                                                 defaultValue: "When a password prompt appears, automatically open the password manager?",
-                                                 comment: "Tooltip of the checkbox that opens the password manager at password prompts")),
         ])
     }
 
@@ -501,22 +261,5 @@ final class ProfilesSessionPage: SettingsPage {
             }
             return !trigger.shouldBuffer
         }
-    }
-
-    // MARK: - System
-
-    private var system: SettingsNode {
-        .section(LocalizedStringResource("Settings.Profiles.Session.System",
-                                         defaultValue: "System",
-                                         comment: "Header of settings about the Mac itself"), [
-            .checkbox(LocalizedStringResource("Settings.Profiles.Session.PreventSleep",
-                                              defaultValue: "Prevent the system from sleeping while a session has this setting on",
-                                              comment: "Checkbox: the Mac doesn't sleep while a session with this setting is open"),
-                      .preventSleep),
-            .custom(id: "session.sleepStatus") { _ in
-                SleepStatusLabel()
-            }
-            .attachedToPreviousRow(),
-        ])
     }
 }

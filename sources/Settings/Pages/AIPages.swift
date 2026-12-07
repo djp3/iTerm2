@@ -9,7 +9,7 @@ import AppKit
 
 /// General › AI › Features: what new AI chats may do by default, and AI command suggestions.
 final class AIFeaturesPage: SettingsPage {
-    static let identifier = "general.ai.features"
+    static let identifier = "ai.features"
     static let title = LocalizedStringResource("Settings.Navigation.General.AI.Features",
                                                defaultValue: "Features",
                                                comment: "Title of General › AI › Features in the Settings sidebar")
@@ -173,7 +173,7 @@ final class AIPluginStatus {
 
 /// General › AI › Prompts: the prompts iTerm2 gives the AI, one at a time.
 final class AIPromptsPage: SettingsPage {
-    static let identifier = "general.ai.prompts"
+    static let identifier = "ai.prompts"
     static let title = LocalizedStringResource("Settings.Navigation.General.AI.Prompts",
                                                defaultValue: "Prompts",
                                                comment: "Title of General › AI › Prompts in the Settings sidebar")
@@ -422,7 +422,7 @@ final class AIPromptEditor: NSView, SettingsFormCustomView, NSTextViewDelegate {
 /// General › AI › General: the AI plugin, consent, the default model for new chats, model
 /// updates, the timeout, safety checks and API keys.
 final class AIGeneralPage: SettingsPage {
-    static let identifier = "general.ai.general"
+    static let identifier = "ai.general"
     static let title = LocalizedStringResource("Settings.Navigation.General.AI.General",
                                                defaultValue: "General",
                                                comment: "Title of General › AI › General in the Settings sidebar")

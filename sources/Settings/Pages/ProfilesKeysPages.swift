@@ -1,30 +1,25 @@
 //
-//  ProfilesKeysGeneralPage.swift
+//  ProfilesKeysPages.swift
 //  iTerm2
 //
-//  Settings › Profiles › Keys › General, in the new Settings window. (The classic window keeps its
-//  own pane, ProfilesKeysPreferencesViewController.) Key Bindings is still the classic pane's.
+//  Settings › Profiles › Modifier Keys, Key Reporting and Hotkey, in the new Settings window.
+//  (The classic window has all of these in its Keys pane, ProfilesKeysPreferencesViewController,
+//  with the hotkey window's settings in a sheet.)
 //
 
 import AppKit
 
-final class ProfilesKeysGeneralPage: SettingsPage {
-    static let identifier = "profiles.keys.general"
-    static let title = LocalizedStringResource("Settings.Navigation.Profiles.Keys.General",
-                                               defaultValue: "General",
-                                               comment: "Title of Profiles › Keys › General in the Settings sidebar")
+final class ProfilesModifierKeysPage: SettingsPage {
+    static let identifier = "profiles.modifierKeys"
+    static let title = LocalizedStringResource("Settings.Navigation.Profiles.ModifierKeys",
+                                               defaultValue: "Modifier Keys",
+                                               comment: "Title of Profiles › Modifier Keys (what option, control, command and fn do) in the Settings sidebar")
     static let scope = SettingReference.Scope.profile
 
     init() {}
 
     func define() -> [SettingsNode] {
-        // A browser profile has only its hotkey window here, as in the classic window.
-        let terminal = SettingsCondition.profileType(.terminal)
-        return [optionKeys.visible(when: terminal),
-                otherModifiers.visible(when: terminal),
-                keyReporting.visible(when: terminal),
-                keyBehavior.visible(when: terminal),
-                hotkey]
+        [optionKeys, otherModifiers]
     }
 
     // MARK: - Option keys
@@ -142,6 +137,21 @@ final class ProfilesKeysGeneralPage: SettingsPage {
         .item(verbatim: "Super", tag: 3),
     ]
 
+}
+
+final class ProfilesKeyReportingPage: SettingsPage {
+    static let identifier = "profiles.keyReporting"
+    static let title = LocalizedStringResource("Settings.Navigation.Profiles.KeyReporting",
+                                               defaultValue: "Key Reporting",
+                                               comment: "Title of Profiles › Key Reporting (how keys are sent to programs) in the Settings sidebar")
+    static let scope = SettingReference.Scope.profile
+
+    init() {}
+
+    func define() -> [SettingsNode] {
+        [keyReporting, keyBehavior]
+    }
+
     // MARK: - Key reporting
 
     private var keyReporting: SettingsNode {
@@ -208,41 +218,137 @@ final class ProfilesKeysGeneralPage: SettingsPage {
             }),
         ])
     }
+}
+
+final class ProfilesHotkeyPage: SettingsPage {
+    static let identifier = "profiles.hotkey"
+    static let title = LocalizedStringResource("Settings.Navigation.Profiles.Hotkey",
+                                               defaultValue: "Hotkey",
+                                               comment: "Title of Profiles › Hotkey (a keyboard shortcut that shows a window with the profile) in the Settings sidebar")
+    static let scope = SettingReference.Scope.profile
+
+    init() {}
+
+    func define() -> [SettingsNode] {
+        [hotkeyWindow]
+    }
 
     // MARK: - Hotkey window
 
-    private var hotkey: SettingsNode {
-        let hasHotkey = SettingReference(ProfileKey<Bool>.hasHotkey)
+    private var hotkeyWindow: SettingsNode {
+        let hotkeyUsedElsewhere = SettingsCondition.custom(name: "another profile uses the hotkey",
+                                                           reads: Set(ProfileHotkeySettings.edited)) { context in
+            ProfileHotkeySettings.primaryShortcutIsUsedByAnotherProfile(in: context)
+        }
+        let doubleTapUsedElsewhere = SettingsCondition.custom(name: "another profile uses the double-tap",
+                                                              reads: Set(ProfileHotkeySettings.edited)) { context in
+            ProfileHotkeySettings.modifierActivationIsUsedByAnotherProfile(in: context)
+        }
         return .section(LocalizedStringResource("Settings.Profiles.Keys.HotkeyWindow",
                                                 defaultValue: "Hotkey Window",
                                                 comment: "Header of settings about a window a hotkey opens"), [
-            // Turning it on with no hotkey chosen asks for one.
             .checkbox(LocalizedStringResource("Settings.Profiles.Keys.HasHotkey",
                                               defaultValue: "A hotkey opens a dedicated window with this profile",
                                               comment: "Checkbox: a keyboard shortcut shows and hides a window with this profile"),
-                      synthetic: "keys.hasHotkey",
-                      get: { context in
-                          (context.value(of: hasHotkey) as? Bool) == true
-                      },
-                      set: { context, on in
-                          if on, ((context.value(of: SettingReference(scope: .profile, name: KEY_HOTKEY_CHARACTERS_IGNORING_MODIFIERS)) as? String) ?? "").isEmpty {
-                              HotkeyWindowConfiguration.begin(in: context)
-                          } else {
-                              context.set(on, for: hasHotkey)
-                          }
-                      })
-                .edits([hasHotkey])
-                .inlineRefinement(
-                    .button(LocalizedStringResource("Settings.Profiles.Keys.ConfigureHotkey",
-                                                    defaultValue: "Configure…",
-                                                    comment: "Button that opens the hotkey window's settings"),
-                            id: "keys.configureHotkey") { context in
-                        HotkeyWindowConfiguration.begin(in: context)
-                    }
-                    .edits(HotkeyWindowConfiguration.edited)
-                    // Profiles copied to mustn't all get the same hotkey.
-                    .excludedFromBulkCopy(),
-                    enabledWhen: .setting(.hasHotkey, .isOn)),
+                      .hasHotkey)
+                .refinedBy([
+                    .row(LocalizedStringResource("Settings.Profiles.Hotkey.Shortcut",
+                                                 defaultValue: "Hotkey:",
+                                                 comment: "Label of the field that records the keyboard shortcut that shows and hides this profile's window"),
+                         .custom(id: "hotkey.shortcut", edits: ProfileHotkeySettings.edited) { _ in
+                             ProfileHotkeySettings.makeRecorder()
+                         }
+                         // Profiles copied to mustn't all get the same hotkey.
+                         .excludedFromBulkCopy()),
+                    .label(LocalizedStringResource("Settings.Profiles.Hotkey.ShortcutInUse",
+                                                   defaultValue: "⚠️ Another profile uses this shortcut",
+                                                   comment: "Warning under the hotkey field when another profile's hotkey window has the same shortcut"))
+                        .visible(when: hotkeyUsedElsewhere)
+                        .attachedToPreviousRow(),
+                    .checkbox(LocalizedStringResource("Settings.Profiles.Hotkey.DoubleTap",
+                                                      defaultValue: "Double-tap key:",
+                                                      comment: "Checkbox, followed by a menu of modifier keys: double-tapping that key shows and hides this profile's window"),
+                              .hotKeyActivatedByModifier)
+                        .inlineRefinement(
+                            .popup(.hotKeyModifierActivation, [
+                                // Localization unneeded: the keys' symbols and names, as on the keyboard.
+                                .item(verbatim: "^ Control", tag: Int(iTermHotKeyModifierActivation.control.rawValue)),
+                                .item(verbatim: "⇧ Shift", tag: Int(iTermHotKeyModifierActivation.shift.rawValue)),
+                                .item(verbatim: "⌥ Option", tag: Int(iTermHotKeyModifierActivation.option.rawValue)),
+                                .item(verbatim: "⌘ Command", tag: Int(iTermHotKeyModifierActivation.command.rawValue)),
+                            ])),
+                    .label(LocalizedStringResource("Settings.Profiles.Hotkey.DoubleTapInUse",
+                                                   defaultValue: "⚠️ Another profile uses this double-tap",
+                                                   comment: "Warning under the double-tap setting when another profile's hotkey window uses the same key"))
+                        .visible(when: doubleTapUsedElsewhere)
+                        .attachedToPreviousRow(),
+                    .checkbox(LocalizedStringResource("Settings.Profiles.Hotkey.Pin",
+                                                      defaultValue: "Pin hotkey window (stays open on loss of keyboard focus)",
+                                                      comment: "Checkbox: the hotkey window stays open when another app or window becomes active"),
+                              .hotKeyWindowAutoHides, inverted: true)
+                        .refinedBy(enabledWhen: .setting(.hotKeyWindowAutoHides, .isOn), [
+                            .checkbox(LocalizedStringResource("Settings.Profiles.Hotkey.Reopen",
+                                                              defaultValue: "Automatically reopen on app reactivation",
+                                                              comment: "Checkbox: a hotkey window that hid when another app became active shows again when iTerm2 becomes active"),
+                                      .hotKeyWindowReopensOnActivation)
+                                .toolTip(LocalizedStringResource("Settings.Profiles.Hotkey.ReopenToolTip",
+                                                                 defaultValue: "Note: the window is reopened only if it was closed because another app became active.",
+                                                                 comment: "Tooltip of the checkbox that reopens the hotkey window when iTerm2 becomes active")),
+                        ]),
+                    .checkbox(LocalizedStringResource("Settings.Profiles.Hotkey.Animate",
+                                                      defaultValue: "Animate showing and hiding",
+                                                      comment: "Checkbox: the hotkey window slides or fades in and out"),
+                              .hotKeyWindowAnimates),
+                    .checkbox(LocalizedStringResource("Settings.Profiles.Hotkey.Floats",
+                                                      defaultValue: "Floating window",
+                                                      comment: "Checkbox: the hotkey window stays above other windows"),
+                              .hotKeyWindowFloats)
+                        .toolTip(LocalizedStringResource("Settings.Profiles.Hotkey.FloatsToolTip",
+                                                         defaultValue: "Floating windows overlap other windows and the dock, and other apps’ Full Screen windows (if the Hotkey Window’s Space is set to All Spaces).",
+                                                         comment: "Tooltip of the floating hotkey window checkbox")),
+                    // On a line of its own, with the choices under it: beside them, it wraps.
+                    .label(LocalizedStringResource("Settings.Profiles.Hotkey.DockClick",
+                                                   defaultValue: "On Dock icon click:",
+                                                   comment: "Label of the choice of what clicking iTerm2's Dock icon does to this profile's hotkey window"))
+                        .prominent(),
+                    .popup(.hotKeyWindowDockClickAction, [
+                        .item(LocalizedStringResource("Settings.Profiles.Hotkey.DockNothing",
+                                                      defaultValue: "Don’t do anything special",
+                                                      comment: "Dock icon click: nothing happens to the hotkey window"),
+                              tag: Int(iTermHotKeyDockPreference.doNotShow.rawValue)),
+                        .item(LocalizedStringResource("Settings.Profiles.Hotkey.DockShow",
+                                                      defaultValue: "Show this Hotkey Window",
+                                                      comment: "Dock icon click: the hotkey window shows"),
+                              tag: Int(iTermHotKeyDockPreference.alwaysShow.rawValue)),
+                        .item(LocalizedStringResource("Settings.Profiles.Hotkey.DockShowIfNone",
+                                                      defaultValue: "Show this Hotkey Window if no other window is open",
+                                                      comment: "Dock icon click: the hotkey window shows when iTerm2 has no other window open"),
+                              tag: Int(iTermHotKeyDockPreference.showIfNoOtherWindowsOpen.rawValue)),
+                    ], style: .radioButtons)
+                        .displayName(LocalizedStringResource("Settings.Profiles.Hotkey.DockClickName",
+                                                             defaultValue: "What clicking the Dock icon does to the hotkey window",
+                                                             comment: "Name of the Dock icon click setting in Settings search results"))
+                        .indented()
+                        .attachedToPreviousRow(),
+                    // Left-aligned, as checkboxes are.
+                    .buttons([
+                        .button(LocalizedStringResource("Settings.Profiles.Hotkey.Additional",
+                                                        defaultValue: "Additional Hotkeys…",
+                                                        comment: "Button that opens a list of more keyboard shortcuts that show and hide this profile's window"),
+                                id: "hotkey.additional") { context in
+                            ProfileHotkeySettings.editAdditionalHotkeys(in: context)
+                        }
+                        .edits([SettingReference(ProfileKey<[Any]>.hotKeyAlternateShortcuts)])
+                        .excludedFromBulkCopy()
+                        .enabled(when: .custom(name: "has a hotkey", reads: Set(ProfileHotkeySettings.edited)) { context in
+                            ProfileHotkeySettings.hasPrimaryShortcut(in: context)
+                        }),
+                    ]),
+                ]),
+            .label(LocalizedStringResource("Settings.Profiles.Hotkey.Explanation",
+                                           defaultValue: "When you press the hotkey bound to this profile, a dedicated window shows or hides. Each profile with a hotkey controls its own Hotkey Window.",
+                                           comment: "Note explaining hotkey windows"))
+                .attachedToPreviousRow(),
         ])
     }
 }

@@ -79,7 +79,10 @@ final class SettingsEditSessionTests: XCTestCase, iTermObject {
     func testTreeIsProfilesPlacesWithTheSessionsGeneralPage() throws {
         let tree = SettingsNavigation.editSessionTree
         XCTAssertEqual(tree.map(\.identifier),
-                       [EditSessionGeneralPage.identifier] + (try profilePlaces()).map(\.identifier).filter { $0 != "profiles.general" })
+                       [EditSessionGeneralPage.identifier] + (try profilePlaces()).map(\.identifier).filter {
+                           // A session's own copy of a profile has no hotkey window.
+                           $0 != "profiles.general" && $0 != ProfilesHotkeyPage.identifier
+                       })
         XCTAssertTrue(tree.allSatisfy(\.isProfileScoped))
         guard case .page(let page) = tree[0].content else {
             return XCTFail("The session's General page should be a page")
@@ -208,12 +211,12 @@ final class SettingsEditSessionTests: XCTestCase, iTermObject {
             SettingsSearchResult(title: "Colors", identifierPath: ["profiles", "profiles.colors"], key: "Use Tab Color"),
             SettingsSearchResult(title: "Command", identifierPath: ["profiles", "profiles.general"], key: "Command"),
             SettingsSearchResult(title: "Panes", identifierPath: ["appearance", AppearancePanesPage.identifier], key: "x"),
-            SettingsSearchResult(title: "Bindings", identifierPath: ["profiles", "profiles.keys", "profiles.keys.keyBindings"], key: "y"),
+            SettingsSearchResult(title: "Bindings", identifierPath: ["profiles", "profiles.keyBindings"], key: "y"),
             SettingsSearchResult(title: "Nowhere", identifierPath: ["profiles"], key: "z"),
         ]
         let search = EditSessionSettingsSearch(base)
         XCTAssertEqual(search.results(for: "").map(\.identifierPath),
-                       [["profiles.colors"], ["profiles.keys", "profiles.keys.keyBindings"]])
+                       [["profiles.colors"], ["profiles.keyBindings"]])
     }
 
     /// Top-level places have icons, as in Settings.

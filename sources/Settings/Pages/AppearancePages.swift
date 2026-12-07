@@ -276,14 +276,6 @@ final class AppearanceTabsPage: SettingsPage {
     func define() -> [SettingsNode] {
         let hidesWithOneTab = SettingsCondition.setting(.hideTab, .isOn)
         return [
-            .section(LocalizedStringResource("Settings.Appearance.Tabs.NewTabs",
-                                             defaultValue: "New Tabs",
-                                             comment: "Header of settings about where new tabs go"), [
-                .checkbox(LocalizedStringResource("Settings.Appearance.Tabs.NewTabsAtEnd",
-                                                  defaultValue: "New tabs open at end of tab bar",
-                                                  comment: "Checkbox: a new tab goes at the end, not after the current tab"),
-                          .addNewTabAtEndOfTabs),
-            ]),
             .section(LocalizedStringResource("Settings.Appearance.Tabs.Visibility",
                                              defaultValue: "Visibility",
                                              comment: "Header of settings about when the tab bar shows"), [
@@ -372,12 +364,16 @@ final class AppearanceTabsPage: SettingsPage {
                                                      comment: "Tooltip of the checkbox that allows HTML in tab titles. Keep the tags and entities as they are."))
                     .onChange(AppearanceChange.refresh),
             ]),
-            .section(LocalizedStringResource("Settings.Appearance.Tabs.Switcher",
-                                             defaultValue: "Control-Tab Switcher",
-                                             comment: "Header of the setting for the list of tabs shown while cycling through them"), [
-                .checkbox(LocalizedStringResource("Settings.Appearance.Tabs.ShowSwitcher",
-                                                  defaultValue: "Show a list of tabs with a preview while cycling through tabs",
-                                                  comment: "Checkbox: cycling through tabs shows them in a list with a preview"),
+            .section(LocalizedStringResource("Settings.Appearance.Tabs.Behavior",
+                                             defaultValue: "Behavior",
+                                             comment: "Header of settings about where new tabs go and what cycling through tabs shows"), [
+                .checkbox(LocalizedStringResource("Settings.Appearance.Tabs.NewTabsAtEnd",
+                                                  defaultValue: "New tabs open at end of tab bar",
+                                                  comment: "Checkbox: a new tab goes at the end, not after the current tab"),
+                          .addNewTabAtEndOfTabs),
+                .checkbox(LocalizedStringResource("Settings.Appearance.Tabs.ShowSwitcherWhileCycling",
+                                                  defaultValue: "Show tab list with preview while cycling",
+                                                  comment: "Checkbox: cycling through tabs (as with Control-Tab) shows them in a list with a preview"),
                           .showTabSwitcherWhenCyclingTabs)
                     .toolTip(LocalizedStringResource("Settings.Appearance.Tabs.ShowSwitcherToolTip",
                                                      defaultValue: "When Cycle Tabs Forward or Cycle Tabs Backward is bound to a key with a modifier, such as Control-Tab, holding the modifier shows the window’s tabs, most recently used first, with a preview of the highlighted tab. Release the modifier to switch to it.",
@@ -425,7 +421,7 @@ final class AppearanceDimmingPage: SettingsPage {
                           .dimBackgroundWindows)
                     .onChange(AppearanceChange.refresh),
                 .checkbox(LocalizedStringResource("Settings.Appearance.Dimming.OnlyText",
-                                                  defaultValue: "Dimming affects only text, not background.",
+                                                  defaultValue: "Dimming affects only text, not background",
                                                   comment: "Checkbox: dimming changes text color only"),
                           .dimOnlyText)
                     .onChange(AppearanceChange.refresh),

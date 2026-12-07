@@ -225,6 +225,14 @@ private final class SettingsFormGroup {
             anyShown = anyShown || !row.view.isHidden
         }
         container.isHidden = !rows.contains { $0.hasVisibleItems }
+        // In a group with controls at the ends of its rows, every title stops a little short of
+        // the row's end, so they all wrap at the same place. In a group with none, titles can
+        // use the whole row.
+        let hasTrailingControls = rows.contains { !$0.view.isHidden && $0.view.hasTrailingControls }
+        let gap = hasTrailingControls ? SettingsFormRowView.titleTrailingGap : 0
+        for row in rows where row.view.titleTrailingGap?.constant != gap {
+            row.view.titleTrailingGap?.constant = gap
+        }
     }
 }
 
@@ -438,6 +446,7 @@ private struct Builder {
     /// Adds the row (or rows, with refinements) for a node inside a group.
     private mutating func addRows(for node: SettingsNode, to group: SettingsFormGroup, indent: CGFloat = 0) {
         checkSupported(node)
+        let indent = node.indented ? indent + SettingsFormRenderer.refinementIndent : indent
         switch node.kind {
         case .group(let children) where node.sideBySide:
             // One row of buttons, lined up with checkboxes.
@@ -592,7 +601,10 @@ private struct Builder {
             row.attachedToPrevious = node.attachedToPreviousRow
             let item = SettingsFormItem(visit: nodeVisit, control: label)
             item.title = label
-            item.enabledTitleColor = .secondaryLabelColor
+            if node.prominent {
+                label.textColor = .labelColor
+            }
+            item.enabledTitleColor = node.prominent ? .labelColor : .secondaryLabelColor
             item.hideable = row.view.subviews
             row.items.append(item)
             form.items.append(item)
@@ -889,6 +901,11 @@ private struct Builder {
         case .button(let title, let action):
             let button = SettingsFormButton(title: title.string)
             button.bezelStyle = .rounded
+            if node.destructive {
+                // System red adapts to light and dark mode.
+                button.contentTintColor = .systemRed
+                button.hasDestructiveAction = true
+            }
             button.onAction = { [weak context, weak form] in
                 guard let context else {
                     return
@@ -1595,6 +1612,11 @@ private struct Builder {
             title.setContentHuggingPriority(.defaultLow, for: .horizontal)
             rowView.addSubview(title)
             // Centered beside the controls, unless it wraps to more lines than they're tall.
+            // The extra margin titles keep in a group with trailing controls. SettingsFormGroup.update()
+            // drops it in a group with none.
+            let titleTrailingGap = title.trailingAnchor.constraint(lessThanOrEqualTo: trailing.leadingAnchor,
+                                                                   constant: SettingsFormRowView.titleTrailingGap)
+            rowView.titleTrailingGap = titleTrailingGap
             let centered = title.centerYAnchor.constraint(equalTo: rowView.centerYAnchor)
             centered.priority = .defaultHigh
             rowView.titleCentered = centered
@@ -1630,7 +1652,7 @@ private struct Builder {
                 title.topAnchor.constraint(greaterThanOrEqualTo: rowView.topAnchor, constant: 8),
                 title.bottomAnchor.constraint(lessThanOrEqualTo: rowView.bottomAnchor, constant: -8),
                 centered,
-                title.trailingAnchor.constraint(lessThanOrEqualTo: trailing.leadingAnchor, constant: -12),
+                titleTrailingGap,
             ]
         } else {
             constraints.append(trailing.leadingAnchor.constraint(greaterThanOrEqualTo: rowView.leadingAnchor,
@@ -1786,6 +1808,21 @@ final class SettingsFormRowView: NSView {
     fileprivate var trailingCentered: NSLayoutConstraint?
     /// The title centered in the row, until it's placed beside part of its control instead.
     fileprivate var titleCentered: NSLayoutConstraint?
+    /// The least space between the title and the trailing controls.
+    fileprivate var titleTrailingGap: NSLayoutConstraint?
+    fileprivate static let titleTrailingGap: CGFloat = -12
+
+    /// Whether the row's trailing controls take any room: some are shown, or hidden ones keep
+    /// their space.
+    fileprivate var hasTrailingControls: Bool {
+        guard let trailing else {
+            return false
+        }
+        if !trailing.detachesHiddenViews && !trailing.arrangedSubviews.isEmpty {
+            return true
+        }
+        return trailing.arrangedSubviews.contains { !$0.isHidden }
+    }
 }
 
 /// Controls that call a closure, so the form needn't be an Objective-C target.

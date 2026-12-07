@@ -140,6 +140,7 @@ final class TriggersEditor: NSView, SettingsFormCustomView, SettingsFormStretchi
             DLog("The triggers panel has no split view")
             return
         }
+        SettingsListButtons.replaceSquareButtons(in: content)
         var bar = [NSView]()
         for view in content.subviews where view !== split {
             if let button = view as? NSButton, button.action == NSSelectorFromString("closeTriggersSheet:") {

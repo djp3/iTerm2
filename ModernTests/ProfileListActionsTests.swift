@@ -246,7 +246,8 @@ final class ProfileListActionsTests: XCTestCase, iTermWarningHandler {
         let titles = list.actionsMenu.items.map { $0.isSeparatorItem ? "---" : $0.title }
         XCTAssertEqual(list.actionsMenu.items.first { $0.title == "Duplicate Profile" }?.keyEquivalent, "=")
         XCTAssertEqual(titles, ["Set as Default", "---", "Duplicate Profile", "Bulk Copy from Selected Profile…", "---",
-                                "Save Profile as JSON…", "Save All Profiles as JSON…", "---", "Import JSON Profiles…"])
+                                "Save Profile as JSON…", "Save All Profiles as JSON…", "---", "Import JSON Profiles…",
+                                "---", "Add Bonjour Hosts to Profiles"])
 
         var chosen = [String?]()
         list.didSelect = { chosen.append($0) }

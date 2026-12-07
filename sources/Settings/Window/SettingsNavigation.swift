@@ -16,11 +16,6 @@ enum SettingsNavigation {
             .page(GeneralStartupPage.self),
             .page(GeneralClosingPage.self),
             .page(GeneralMagicPage.self),
-            .category("general.ai", LocalizedStringResource("Settings.Navigation.General.AI", defaultValue: "AI", comment: "Title of General › AI in the Settings sidebar"), [
-                .page(AIGeneralPage.self),
-                .page(AIPromptsPage.self),
-                .page(AIFeaturesPage.self),
-            ]),
             .page(GeneralSoftwareUpdatePage.self),
             .page(GeneralSelectionPage.self),
             .page(GeneralWindowPage.self),
@@ -44,10 +39,12 @@ enum SettingsNavigation {
             .page(ProfilesWindowPage.self),
             .page(ProfilesTerminalPage.self).visible(when: .profileType(.terminal)),
             .page(ProfilesSessionPage.self),
-            .category("profiles.keys", LocalizedStringResource("Settings.Navigation.Profiles.Keys", defaultValue: "Keys", comment: "Title of Profiles › Keys in the Settings sidebar"), [
-                .page(ProfilesKeysGeneralPage.self),
-                .page(ProfilesKeyBindingsPage.self),
-            ]),
+            .page(ProfilesUIElementsPage.self),
+            .page(ProfilesLogsPage.self).visible(when: .profileType(.terminal)),
+            .page(ProfilesModifierKeysPage.self).visible(when: .profileType(.terminal)),
+            .page(ProfilesKeyReportingPage.self).visible(when: .profileType(.terminal)),
+            .page(ProfilesKeyBindingsPage.self),
+            .page(ProfilesHotkeyPage.self),
             .page(ProfilesTriggersPage.self),
             .page(ProfilesSmartSelectionPage.self).visible(when: .profileType(.terminal)),
             .page(ProfilesSemanticHistoryPage.self).visible(when: .profileType(.terminal)),
@@ -71,6 +68,11 @@ enum SettingsNavigation {
         // The classic window's Shortcuts pane has these as tabs.
         .page(ActionsPage.self, icon: .playCircle),
         .page(SnippetsPage.self, icon: .textQuote),
+        .category("ai", LocalizedStringResource("Settings.Navigation.AI", defaultValue: "AI", comment: "Title of the AI category in the Settings sidebar"), icon: .sparkles, [
+            .page(AIGeneralPage.self),
+            .page(AIPromptsPage.self),
+            .page(AIFeaturesPage.self),
+        ]),
         .page(AdvancedPage.self, icon: .wrenchAndScrewdriver),
     ]
 
@@ -83,7 +85,9 @@ enum SettingsNavigation {
             it_fatalError("No Profiles category")
         }
         let general = SettingsCategory.page(EditSessionGeneralPage.self)
-        return ([general] + places.filter { $0.identifier != "profiles.general" }).map { place in
+        // A session's own copy of a profile has no hotkey window, as in the classic window.
+        let omitted: Set<String> = ["profiles.general", ProfilesHotkeyPage.identifier]
+        return ([general] + places.filter { !omitted.contains($0.identifier) }).map { place in
             var copy = place
             copy.isProfileScoped = true
             // Top-level places have icons, as in Settings.
@@ -101,7 +105,11 @@ enum SettingsNavigation {
         "profiles.window": .macwindow,
         "profiles.terminal": .terminal,
         "profiles.session": .menubarRectangle,
-        "profiles.keys": .keyboard,
+        ProfilesUIElementsPage.identifier: .rectangleTopthirdInset,
+        ProfilesLogsPage.identifier: .docText,
+        ProfilesModifierKeysPage.identifier: .option,
+        ProfilesKeyReportingPage.identifier: .keyboard,
+        ProfilesKeyBindingsPage.identifier: .command,
         ProfilesAutomaticSwitchingPage.identifier: .arrowTriangleSwap,
         ProfilesTriggersPage.identifier: .bolt,
         ProfilesSemanticHistoryPage.identifier: .cursorarrowClick2,

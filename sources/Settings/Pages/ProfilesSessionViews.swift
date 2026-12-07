@@ -43,7 +43,6 @@ final class JobsToIgnoreEditor: NSView, SettingsFormCustomView, NSTableViewDataS
         scroll.translatesAutoresizingMaskIntoConstraints = false
         buttons.segmentCount = 2
         buttons.trackingMode = .momentary
-        buttons.segmentStyle = .smallSquare
         buttons.setImage(NSImage(systemSymbolName: SFSymbol.plus.rawValue,
                                  accessibilityDescription: String(localized: "Settings.Profiles.Session.AddJob",
                                                                   defaultValue: "Add Job",

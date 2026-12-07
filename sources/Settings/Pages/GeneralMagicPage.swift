@@ -64,17 +64,13 @@ final class GeneralMagicPage: SettingsPage {
         let concurrency = SettingReference(GlobalKey<Int>.maximumConcurrentTokenExecutions)
         let apiEnabled = SettingsCondition.setting(.enableAPIServer, .isOn)
         return [
-            .section(LocalizedStringResource("Settings.General.Magic.InstantReplay",
-                                             defaultValue: "Instant Replay",
-                                             comment: "Header of the Instant Replay setting"), [
-                .row(LocalizedStringResource("Settings.General.Magic.InstantReplayMemory",
-                                             defaultValue: "Memory usage per session (in MB):",
-                                             comment: "Label of how much memory Instant Replay may use per session"),
+            .section(LocalizedStringResource("Settings.General.Magic.History",
+                                             defaultValue: "History",
+                                             comment: "Header of settings about Instant Replay and saved copy/paste and command history"), [
+                .row(LocalizedStringResource("Settings.General.Magic.InstantReplayMemoryPerSession",
+                                             defaultValue: "Instant Replay memory per session (MB):",
+                                             comment: "Label of how much memory Instant Replay may use per session, in megabytes"),
                      .textField(.irMemory, range: 0...1000)),
-            ]),
-            .section(LocalizedStringResource("Settings.General.Magic.ClipboardHistory",
-                                             defaultValue: "Clipboard History",
-                                             comment: "Header of the clipboard history setting"), [
                 .checkbox(LocalizedStringResource("Settings.General.Magic.SavePasteHistory",
                                                   defaultValue: "Save copy/paste and command history to disk",
                                                   comment: "Checkbox: paste history and command history are saved to disk"),
@@ -209,34 +205,9 @@ final class GeneralMagicPage: SettingsPage {
                                                   comment: "Checkbox: terminals update less often so output is processed faster"),
                           .metalMaximizeThroughput)
                     .onChange(Self.metalSettingsDidChange),
-                // The setting stores 0 for automatic; the slider then shows the number it stands
-                // for, disabled. A number saved on a Mac with more cores shows as the most this
-                // one allows.
-                .row(LocalizedStringResource("Settings.General.Magic.ConcurrentSessions",
-                                             defaultValue: "Sessions processing output at once:",
-                                             comment: "Label of the limit on how many sessions process terminal output at the same time"),
-                     .slider(synthetic: "MaximumConcurrentTokenExecutions",
-                             range: Double(ExecutionPermits.minimumCapacity)...Double(ExecutionPermits.maximumCapacity),
-                             get: { context in
-                                 let configured = context.value(of: concurrency) as? Int ?? 0
-                                 return Double(configured == 0 ? ExecutionPermits.automaticCapacity
-                                                               : ExecutionPermits.clampedCapacity(configured))
-                             },
-                             set: { context, value in
-                                 context.set(ExecutionPermits.clampedCapacity(Int(value.rounded())), for: concurrency)
-                             })
-                    .onBuild { view, _ in
-                        guard let slider = view as? NSSlider else {
-                            return
-                        }
-                        slider.numberOfTickMarks = Int(slider.maxValue - slider.minValue) + 1
-                        slider.allowsTickMarkValuesOnly = true
-                    }
-                    .onChange { _ in ExecutionPermits.capacityPreferenceDidChange() }
-                    .enabled(when: .state(Self.limitApplies) && !.setting(.maximumConcurrentTokenExecutions, .equals(0)))),
-                .checkbox(LocalizedStringResource("Settings.General.Magic.ConcurrentSessionsAutomatic",
-                                                  defaultValue: "Automatic",
-                                                  comment: "Checkbox: iTerm2 decides how many sessions process output at once"),
+                .checkbox(LocalizedStringResource("Settings.General.Magic.LimitConcurrencyAutomatically",
+                                                  defaultValue: "Automatically limit concurrency with many sessions",
+                                                  comment: "Checkbox: iTerm2 decides how many sessions process output at once (how many CPU cores to use)"),
                           synthetic: "MaximumConcurrentTokenExecutionsAutomatic",
                           get: { context in
                               (context.value(of: concurrency) as? Int ?? 0) == 0
@@ -246,15 +217,35 @@ final class GeneralMagicPage: SettingsPage {
                               context.set(automatic ? 0 : ExecutionPermits.automaticCapacity, for: concurrency)
                           })
                     .onChange { _ in ExecutionPermits.capacityPreferenceDidChange() }
-                    .enabled(when: .state(Self.limitApplies)),
-            ]),
-            .section(LocalizedStringResource("Settings.General.Magic.Bonjour",
-                                             defaultValue: "Bonjour",
-                                             comment: "Header of the Bonjour setting"), [
-                .checkbox(LocalizedStringResource("Settings.General.Magic.AddBonjourHosts",
-                                                  defaultValue: "Add Bonjour hosts to Profiles",
-                                                  comment: "Checkbox: hosts found on the local network with Bonjour get profiles"),
-                          .enableRendezvous),
+                    .enabled(when: .state(Self.limitApplies))
+                    // The number to use when it isn't automatic.
+                    .refinedBy(enabledWhen: !.setting(.maximumConcurrentTokenExecutions, .equals(0)), [
+                        // The setting stores 0 for automatic; the slider then shows the number it stands
+                        // for, disabled. A number saved on a Mac with more cores shows as the most this
+                        // one allows.
+                        .row(LocalizedStringResource("Settings.General.Magic.MaximumCPUCores",
+                                                     defaultValue: "Maximum number of CPU cores to use:",
+                                                     comment: "Label of the limit on how many sessions process terminal output at the same time, each on its own CPU core"),
+                             .slider(synthetic: "MaximumConcurrentTokenExecutions",
+                                     range: Double(ExecutionPermits.minimumCapacity)...Double(ExecutionPermits.maximumCapacity),
+                                     get: { context in
+                                         let configured = context.value(of: concurrency) as? Int ?? 0
+                                         return Double(configured == 0 ? ExecutionPermits.automaticCapacity
+                                                                       : ExecutionPermits.clampedCapacity(configured))
+                                     },
+                                     set: { context, value in
+                                         context.set(ExecutionPermits.clampedCapacity(Int(value.rounded())), for: concurrency)
+                                     })
+                            .onBuild { view, _ in
+                                guard let slider = view as? NSSlider else {
+                                    return
+                                }
+                                slider.numberOfTickMarks = Int(slider.maxValue - slider.minValue) + 1
+                                slider.allowsTickMarkValuesOnly = true
+                            }
+                            .onChange { _ in ExecutionPermits.capacityPreferenceDidChange() }
+                            .enabled(when: .state(Self.limitApplies))),
+                    ]),
             ]),
         ]
     }

@@ -80,7 +80,52 @@ final class SmartSelectionEditor: NSView, SettingsFormCustomView, SettingsFormSt
         translatesAutoresizingMaskIntoConstraints = false
         controller.delegate = self
         loadPanel()
-        heightAnchor.constraint(equalToConstant: panelLayout?.height ?? 0).isActive = true
+        heightConstraint.isActive = true
+        updateHeight()
+        if let table = controller.value(forKey: "tableView_") as? NSTableView {
+            NotificationCenter.default.addObserver(self, selector: #selector(selectionDidChange(_:)),
+                                                   name: NSTableView.selectionDidChangeNotification,
+                                                   object: table)
+        } else {
+            DLog("The smart selection panel has no table")
+        }
+    }
+
+    private lazy var heightConstraint = heightAnchor.constraint(equalToConstant: panelLayout?.height ?? 0)
+    /// The selected rule's height, as in the classic panel.
+    private var fullDetailHeight: CGFloat = 0
+    /// The note shown when no rule (or several) is selected, and where the panel puts it.
+    private var noRuleNote: NSTextField?
+    private var noRuleNoteFrame = NSRect.zero
+
+    /// When nothing (or more than one) is selected: room for the note that says so, as in
+    /// Triggers.
+    private static let emptyDetailHeight: CGFloat = 60
+
+    @objc private func selectionDidChange(_ notification: Notification) {
+        // Once the panel has shown or hidden the rule's views.
+        DispatchQueue.main.async { [weak self] in
+            self?.updateHeight()
+        }
+    }
+
+    /// As tall as the selected rule's views, or short with only the note.
+    private func updateHeight() {
+        guard let panelLayout else {
+            return
+        }
+        let hasSelection = !((controller.value(forKey: "_detailView") as? NSView)?.isHidden ?? false)
+        let height = hasSelection ? fullDetailHeight : Self.emptyDetailHeight
+        if let noRuleNote {
+            noRuleNote.frame.origin.y = hasSelection ? noRuleNoteFrame.minY : ((height - noRuleNote.frame.height) / 2).rounded()
+        }
+        guard height != panelLayout.detailHeight else {
+            return
+        }
+        DLog("Smart selection detail height \(height)")
+        panelLayout.detailHeight = height
+        heightConstraint.constant = panelLayout.height
+        needsLayout = true
     }
 
     required init?(coder: NSCoder) {
@@ -104,6 +149,7 @@ final class SmartSelectionEditor: NSView, SettingsFormCustomView, SettingsFormSt
         // The panel's views: the rules on the left with their controls under them, the selected
         // rule and the playground on the right. The sheet's title and Close give way to the
         // page's.
+        SettingsListButtons.replaceSquareButtons(in: content)
         var detailViews = [NSView]()
         var bar = [NSView]()
         for view in content.subviews where view !== rules {
@@ -177,6 +223,11 @@ final class SmartSelectionEditor: NSView, SettingsFormCustomView, SettingsFormSt
         addSubview(content)
         self.content = content
         // As tall as in the classic window's panel.
+        fullDetailHeight = detail.frame.height
+        noRuleNote = controller.value(forKey: "_noRuleSelected") as? NSTextField
+        noRuleNoteFrame = noRuleNote?.frame ?? .zero
+        // Placed by updateHeight(), not by the detail's height changing.
+        noRuleNote?.autoresizingMask.remove([.minYMargin, .maxYMargin, .height])
         panelLayout = EmbeddedPanelLayout(content: content, list: rules, listHeight: rules.frame.height,
                                           detail: detail, detailInset: form?.frame.minX ?? 0, bar: bar)
     }
@@ -198,6 +249,8 @@ final class SmartSelectionEditor: NSView, SettingsFormCustomView, SettingsFormSt
             shownRules = stored
             controller.guid = guid
             controller.windowWillOpen()
+            // Another profile's rules may be selected differently.
+            selectionDidChange(Notification(name: NSTableView.selectionDidChangeNotification))
         } else if stored != shownRules {
             shownRules = stored
             // Changed elsewhere (the classic window, a script, a dynamic profile): the table

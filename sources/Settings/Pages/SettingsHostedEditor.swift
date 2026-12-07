@@ -47,6 +47,7 @@ final class SettingsHostedEditor: NSView, SettingsFormCustomView, SettingsFormSt
         install(self)
         viewController.view.frame = bounds
         viewController.view.autoresizingMask = [.width, .height]
+        SettingsListButtons.replaceSquareButtons(in: self)
         if let lastContext {
             onRefresh?(lastContext)
         }

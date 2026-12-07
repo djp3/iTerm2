@@ -15,8 +15,8 @@ import UniformTypeIdentifiers
 /// can import, export, save and delete presets, or open the online gallery. A check mark is beside
 /// the preset the colors match, or a dash beside a preset matching only one mode's colors.
 final class ColorPresetsButton: NSPopUpButton, SettingsFormCustomView, NSMenuDelegate {
-    private static let galleryURL = URL(string: "https://www.iterm2.com/colorgallery")!
     private weak var context: PageContext?
+    private let commands: ColorPresetCommands
     /// The colors before the menu opened, which hovering previews replace, by key (NSNull for
     /// colors the profile didn't have).
     private var savedColors: [String: Any]?
@@ -25,6 +25,7 @@ final class ColorPresetsButton: NSPopUpButton, SettingsFormCustomView, NSMenuDel
 
     init(context: SettingsNodeContext) {
         self.context = context as? PageContext
+        commands = ColorPresetCommands(context: context)
         super.init(frame: .zero, pullsDown: true)
         translatesAutoresizingMaskIntoConstraints = false
         menu?.delegate = self
@@ -60,9 +61,9 @@ final class ColorPresetsButton: NSPopUpButton, SettingsFormCustomView, NSMenuDel
     private func rebuildMenu() {
         removeAllItems()
         // A pull-down's first item is its title.
-        addItem(withTitle: String(localized: "Settings.Profiles.Colors.ColorPresetsTitle",
-                                  defaultValue: "Color Presets…",
-                                  comment: "Title of the menu of color presets"))
+        addItem(withTitle: String(localized: "Settings.Profiles.Colors.ChoosePreset",
+                                  defaultValue: "Choose a Preset",
+                                  comment: "Title of the menu of color presets to load into the profile"))
         guard let menu else {
             return
         }
@@ -72,17 +73,6 @@ final class ColorPresetsButton: NSPopUpButton, SettingsFormCustomView, NSMenuDel
             menu.addItem(.separator())
             add(presets: custom, to: menu)
         }
-        menu.addItem(.separator())
-        addAction(String(localized: "ProfilesColors.ImportPreset", defaultValue: "Import…",
-                         comment: "Menu item to import a color preset"), #selector(importPresets(_:)))
-        addAction(String(localized: "ProfilesColors.ExportPreset", defaultValue: "Export…",
-                         comment: "Menu item to export a color preset"), #selector(exportPreset(_:)))
-        addAction(String(localized: "ProfilesColors.SavePresetAs", defaultValue: "Save As…",
-                         comment: "Menu item to save the current colors as a preset"), #selector(savePreset(_:)))
-        addAction(String(localized: "ProfilesColors.DeletePreset", defaultValue: "Delete Preset…",
-                         comment: "Menu item to delete a color preset"), #selector(deletePreset(_:)))
-        addAction(String(localized: "ProfilesColors.VisitGallery", defaultValue: "Visit Online Gallery",
-                         comment: "Menu item to open the online color preset gallery"), #selector(visitGallery(_:)))
     }
 
     /// Presets with light and dark colors first (marked ☯), then the rest, each sorted.
@@ -109,27 +99,6 @@ final class ColorPresetsButton: NSPopUpButton, SettingsFormCustomView, NSMenuDel
         item.target = self
         menu.addItem(item)
     }
-
-    private func addAction(_ title: String, _ action: Selector) {
-        let item = NSMenuItem(title: title, action: action, keyEquivalent: "")
-        item.target = self
-        menu?.addItem(item)
-    }
-
-    // MARK: The profile's colors
-
-    private var profile: [AnyHashable: Any]? {
-        guard let context, let guid = context.profileIdentifier else {
-            return nil
-        }
-        return context.profileModel.bookmark(withGuid: guid)
-    }
-
-    private var usesSeparateColors: Bool {
-        profile.map { iTermProfilePreferences.bool(forKey: KEY_USE_SEPARATE_COLORS_FOR_LIGHT_AND_DARK_MODE, inProfile: $0) } ?? false
-    }
-
-    private var editsDark: Bool { context?.editedAppearance == .dark }
 
     /// Every color a preset can change, with and without light and dark suffixes.
     private static var presetKeys: [String] {
@@ -169,37 +138,6 @@ final class ColorPresetsButton: NSPopUpButton, SettingsFormCustomView, NSMenuDel
         iTermProfilePreferences.setObjectsFrom(changed, removingKeys: removed, inProfile: profile, model: context.profileModel)
     }
 
-    /// The colors as a preset (an .itermcolors file): with separate colors, each mode's colors
-    /// as well as the mode shown's under the plain names, for older versions.
-    private func presetForCurrentColors() -> [String: Any] {
-        guard let profile else {
-            return [:]
-        }
-        let separate = usesSeparateColors
-        var result = [String: Any]()
-        for key in Self.wellKeys {
-            let shown = separate ? ProfileColorModes.key(key, dark: editsDark) : key
-            if let color = (iTermProfilePreferences.object(forKey: shown, inProfile: profile) as? NSDictionary)?.colorValue() {
-                result[key] = color.dictionaryValue
-            }
-            if separate {
-                for dark in [false, true] {
-                    let modeKey = ProfileColorModes.key(key, dark: dark)
-                    result[modeKey] = iTermProfilePreferences.object(forKey: modeKey, inProfile: profile)
-                }
-            }
-        }
-        return result
-    }
-
-    /// The colors with wells on the page.
-    private static let wellKeys: [String] = ProfilesColorsPage.ansiKeys.map(\.name) + [
-        KEY_FOREGROUND_COLOR, KEY_BACKGROUND_COLOR, KEY_BOLD_COLOR, KEY_LINK_COLOR, KEY_MATCH_COLOR,
-        KEY_SELECTION_COLOR, KEY_SELECTED_TEXT_COLOR, KEY_CURSOR_COLOR, KEY_CURSOR_TEXT_COLOR,
-        KEY_CURSOR_GUIDE_COLOR, KEY_BADGE_COLOR, KEY_TAB_COLOR, KEY_UNDERLINE_COLOR,
-        KEY_IME_CURSOR_COLOR, KEY_ACTIVE_PANE_BORDER_COLOR,
-    ]
-
     /// Whether the profile's colors are the preset's: both modes, or with `dark`, just one.
     private func colorsEqual(preset: [String: [String: Any]], dark: Bool?) -> Bool {
         guard let profile else {
@@ -230,6 +168,10 @@ final class ColorPresetsButton: NSPopUpButton, SettingsFormCustomView, NSMenuDel
         }
         return true
     }
+
+    private var profile: [AnyHashable: Any]? { commands.profile }
+    private var usesSeparateColors: Bool { commands.usesSeparateColors }
+    private var editsDark: Bool { commands.editsDark }
 
     // MARK: NSMenuDelegate
 
@@ -362,10 +304,65 @@ final class ColorPresetsButton: NSPopUpButton, SettingsFormCustomView, NSMenuDel
             window: window)
         return selection == .kiTermWarningSelection0
     }
+}
 
-    // MARK: Menu actions
+/// What can be done with color presets besides loading one: import, export, save the
+/// profile's colors as one, delete one, and visit the gallery. The buttons under the presets
+/// menu.
+@MainActor
+final class ColorPresetCommands {
+    private static let galleryURL = URL(string: "https://www.iterm2.com/colorgallery")!
+    private weak var context: PageContext?
 
-    @objc private func importPresets(_ sender: Any?) {
+    init(context: SettingsNodeContext) {
+        self.context = context as? PageContext
+    }
+
+    var profile: [AnyHashable: Any]? {
+        guard let context, let guid = context.profileIdentifier else {
+            return nil
+        }
+        return context.profileModel.bookmark(withGuid: guid)
+    }
+
+    var usesSeparateColors: Bool {
+        profile.map { iTermProfilePreferences.bool(forKey: KEY_USE_SEPARATE_COLORS_FOR_LIGHT_AND_DARK_MODE, inProfile: $0) } ?? false
+    }
+
+    var editsDark: Bool { context?.editedAppearance == .dark }
+
+    /// The colors as a preset (an .itermcolors file): with separate colors, each mode's colors
+    /// as well as the mode shown's under the plain names, for older versions.
+    func presetForCurrentColors() -> [String: Any] {
+        guard let profile else {
+            return [:]
+        }
+        let separate = usesSeparateColors
+        var result = [String: Any]()
+        for key in Self.wellKeys {
+            let shown = separate ? ProfileColorModes.key(key, dark: editsDark) : key
+            if let color = (iTermProfilePreferences.object(forKey: shown, inProfile: profile) as? NSDictionary)?.colorValue() {
+                result[key] = color.dictionaryValue
+            }
+            if separate {
+                for dark in [false, true] {
+                    let modeKey = ProfileColorModes.key(key, dark: dark)
+                    result[modeKey] = iTermProfilePreferences.object(forKey: modeKey, inProfile: profile)
+                }
+            }
+        }
+        return result
+    }
+
+    /// The colors with wells on the page.
+    private static let wellKeys: [String] = ProfilesColorsPage.ansiKeys.map(\.name) + [
+        KEY_FOREGROUND_COLOR, KEY_BACKGROUND_COLOR, KEY_BOLD_COLOR, KEY_LINK_COLOR, KEY_MATCH_COLOR,
+        KEY_SELECTION_COLOR, KEY_SELECTED_TEXT_COLOR, KEY_CURSOR_COLOR, KEY_CURSOR_TEXT_COLOR,
+        KEY_CURSOR_GUIDE_COLOR, KEY_BADGE_COLOR, KEY_TAB_COLOR, KEY_UNDERLINE_COLOR,
+        KEY_IME_CURSOR_COLOR, KEY_ACTIVE_PANE_BORDER_COLOR,
+    ]
+
+    func importPresets(window: NSWindow?) {
         let panel = iTermOpenPanel()
         panel.canChooseFiles = true
         panel.canChooseDirectories = false
@@ -383,7 +380,7 @@ final class ColorPresetsButton: NSPopUpButton, SettingsFormCustomView, NSMenuDel
         }
     }
 
-    @objc private func exportPreset(_ sender: Any?) {
+    func exportPreset(window: NSWindow?) {
         let panel = iTermModernSavePanel()
         panel.preferredSSHIdentity = .localhost
         panel.allowedContentTypes = [UTType(filenameExtension: "itermcolors")].compactMap { $0 }
@@ -416,7 +413,7 @@ final class ColorPresetsButton: NSPopUpButton, SettingsFormCustomView, NSMenuDel
 
     /// Asks for a name, suggesting the custom preset most like the colors, and saves the colors
     /// under it (replacing a custom preset of that name).
-    @objc private func savePreset(_ sender: Any?) {
+    func savePreset(window: NSWindow?) {
         let custom = iTermColorPresets.customColorPresets() ?? [:]
         let field = NSComboBox(frame: NSRect(x: 0, y: 0, width: 300, height: 25))
         field.addItems(withObjectValues: custom.keys.sorted())
@@ -458,7 +455,7 @@ final class ColorPresetsButton: NSPopUpButton, SettingsFormCustomView, NSMenuDel
     }
 
     /// Asks which custom preset to delete. (The built-in ones can't be.)
-    @objc private func deletePreset(_ sender: Any?) {
+    func deletePreset(window: NSWindow?) {
         let custom = iTermColorPresets.customColorPresets() ?? [:]
         guard !custom.isEmpty else {
             iTermWarning.show(withTitle: String(localized: "ProfilesColors.NoDeletablePresetsDetail",
@@ -499,7 +496,7 @@ final class ColorPresetsButton: NSPopUpButton, SettingsFormCustomView, NSMenuDel
         iTermColorPresets.deletePreset(withName: name)
     }
 
-    @objc private func visitGallery(_ sender: Any?) {
+    func visitGallery(window: NSWindow?) {
         NSWorkspace.shared.it_open(Self.galleryURL, target: nil, style: .tab, window: window)
     }
 }

@@ -9,7 +9,7 @@
 import AppKit
 
 final class ProfilesKeyBindingsPage: SettingsPage {
-    static let identifier = "profiles.keys.keyBindings"
+    static let identifier = "profiles.keyBindings"
     static let title = LocalizedStringResource("Settings.Navigation.Profiles.Keys.KeyBindings",
                                                defaultValue: "Key Bindings",
                                                comment: "Title of Profiles › Keys › Key Bindings in the Settings sidebar")

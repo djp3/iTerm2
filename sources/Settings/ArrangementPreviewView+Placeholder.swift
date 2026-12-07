@@ -8,14 +8,21 @@
 import AppKit
 
 extension ArrangementPreviewView {
-    @objc(it_drawPlaceholder)
-    func drawPlaceholder() {
+    /// `hasSavedArrangements` says which note to show.
+    @objc(it_drawPlaceholderWithSavedArrangements:)
+    func drawPlaceholder(hasSavedArrangements: Bool) {
         // Dynamic colors, so it reads in light and dark mode.
         NSColor.windowBackgroundColor.withAlphaComponent(0.65).setFill()
         bounds.fill(using: .sourceOver)
-        let text = String(localized: "Settings.Arrangements.SelectToPreview",
-                          defaultValue: "Select an arrangement to preview it",
-                          comment: "Shown over the window arrangement preview when no arrangement is selected")
+        let text = if hasSavedArrangements {
+            String(localized: "Settings.Arrangements.SelectToPreview",
+                   defaultValue: "Select an arrangement to preview it",
+                   comment: "Shown over the window arrangement preview when no arrangement is selected")
+        } else {
+            String(localized: "Settings.Arrangements.NoneSaved",
+                   defaultValue: "No arrangements are saved. Use Window › Arrangements › Save Window Arrangement to save one.",
+                   comment: "Shown over the window arrangement preview when no window arrangement has been saved. “Window › Arrangements › Save Window Arrangement” is a menu path and should match its translation.")
+        }
         let paragraph = NSMutableParagraphStyle()
         paragraph.alignment = .center
         let attributes: [NSAttributedString.Key: Any] = [

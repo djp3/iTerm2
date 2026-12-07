@@ -20,9 +20,9 @@ final class ProfilesSessionPageTests: XCTestCase {
         return model
     }
 
-    private func show(_ model: ProfileModel) -> SettingsPageViewController {
-        XCTAssertEqual(ProfilesSessionPage().define().validate(), [])
-        let controller = SettingsPageViewController(page: ProfilesSessionPage(), profileModel: model)
+    private func show(_ model: ProfileModel, page: SettingsPage = ProfilesSessionPage()) -> SettingsPageViewController {
+        XCTAssertEqual(page.define().validate(), [])
+        let controller = SettingsPageViewController(page: page, profileModel: model)
         controller.select(profileGuid: guid)
         _ = controller.view
         return controller
@@ -84,7 +84,7 @@ final class ProfilesSessionPageTests: XCTestCase {
     /// Turning archiving on with no folder chooses the default one.
     func testArchivingChoosesAFolder() throws {
         let model = makeModel([KEY_ARCHIVE: false, KEY_ARCHIVEDIR: ""])
-        let controller = show(model)
+        let controller = show(model, page: ProfilesLogsPage())
         let archive = try XCTUnwrap(try control(controller, ProfileKey<Bool>.archiveOnClosure) as? NSButton)
         archive.performClick(nil)
         let folder = try XCTUnwrap(try profile(model)[KEY_ARCHIVEDIR] as? String)
@@ -99,7 +99,7 @@ final class ProfilesSessionPageTests: XCTestCase {
             try? FileManager.default.removeItem(at: directory)
         }
         let model = makeModel([KEY_AUTOLOG: true, KEY_LOGDIR: directory.path])
-        let controller = show(model)
+        let controller = show(model, page: ProfilesLogsPage())
         let chooser = try XCTUnwrap(try node(controller, "session.logFolder") as? FolderChooser)
         XCTAssertEqual(chooser.path, directory.path)
         XCTAssertEqual(chooser.isWritableShown, true)
@@ -112,7 +112,7 @@ final class ProfilesSessionPageTests: XCTestCase {
     /// The progress bar can't be taller than the top margin.
     func testProgressBarHeightIsLimitedByTheMargin() throws {
         let model = makeModel([KEY_ENABLE_PROGRESS_BARS: true])
-        let controller = show(model)
+        let controller = show(model, page: ProfilesUIElementsPage())
         let field = try XCTUnwrap(try control(controller, ProfileKey<Int>(KEY_PROGRESS_BAR_HEIGHT)) as? SettingsFormTextField)
         let margin = Int(iTermPreferences.topBottomMargins())
         try XCTSkipIf(margin < 2, "The test host's top margin leaves no room to clamp")
@@ -136,7 +136,7 @@ final class ProfilesSessionPageTests: XCTestCase {
 
     /// The timestamp style stays editable with timestamps off: View › Show Timestamps uses it.
     func testTimestampStyleIsAlwaysEditable() throws {
-        let controller = show(makeModel([KEY_TIMESTAMPS_VISIBLE: false]))
+        let controller = show(makeModel([KEY_TIMESTAMPS_VISIBLE: false]), page: ProfilesUIElementsPage())
         let style = try XCTUnwrap(try control(controller, ProfileKey<Int>.timestampsStyle) as? NSControl)
         XCTAssertTrue(style.isEnabled)
     }
@@ -144,7 +144,7 @@ final class ProfilesSessionPageTests: XCTestCase {
     /// The snippets filter is a token field of tags, stored as an array.
     func testSnippetsFilter() throws {
         let model = makeModel([KEY_SNIPPETS_FILTER: ["git"]])
-        let controller = show(model)
+        let controller = show(model, page: ProfilesGeneralPage())
         let field = try XCTUnwrap(try control(controller, ProfileKey<[Any]>.snippetsFilter) as? SettingsFormTokenField)
         XCTAssertEqual(field.tokens, ["git"])
         XCTAssertNotNil(field.completions)
@@ -164,12 +164,17 @@ final class ProfilesSessionPageTests: XCTestCase {
     func testEditSessionCantChangeWhatsSetAtStart() throws {
         let context = FakeSettingsConditionContext()
         context.isEditingCurrentSession = true
-        let form = SettingsFormRenderer(context: context).render(ProfilesSessionPage().define())
-        form.refresh(in: context)
-        for key in [ProfileKey<Bool>.automaticallyLog, .archiveOnClosure, .defaultPaneLocked, .bufferInputByDefault] {
-            XCTAssertFalse(try XCTUnwrap(form.control(for: SettingReference(key)) as? NSControl).isEnabled, key.name)
+        for (page, keys) in [(ProfilesSessionPage() as SettingsPage, [ProfileKey<Bool>.defaultPaneLocked, .bufferInputByDefault]),
+                             (ProfilesLogsPage(), [.automaticallyLog, .archiveOnClosure])] {
+            let form = SettingsFormRenderer(context: context).render(page.define())
+            form.refresh(in: context)
+            for key in keys {
+                XCTAssertFalse(try XCTUnwrap(form.control(for: SettingReference(key)) as? NSControl).isEnabled, key.name)
+            }
         }
-        XCTAssertTrue(try XCTUnwrap(form.control(for: SettingReference(ProfileKey<Bool>.reduceFlicker)) as? NSControl).isEnabled)
+        let text = SettingsFormRenderer(context: context).render(ProfilesTextPage().define())
+        text.refresh(in: context)
+        XCTAssertTrue(try XCTUnwrap(text.control(for: SettingReference(ProfileKey<Bool>.reduceFlicker)) as? NSControl).isEnabled)
     }
 
     /// tmux sessions don't have status bars of their own.
@@ -177,9 +182,33 @@ final class ProfilesSessionPageTests: XCTestCase {
         let context = FakeSettingsConditionContext()
         context.isEditingCurrentSession = true
         context.isEditingTmuxSession = true
-        let form = SettingsFormRenderer(context: context).render(ProfilesSessionPage().define())
+        let form = SettingsFormRenderer(context: context).render(ProfilesUIElementsPage().define())
         form.refresh(in: context)
         XCTAssertFalse(try XCTUnwrap(form.control(for: SettingReference(ProfileKey<Bool>.showStatusBar)) as? NSControl).isEnabled)
+    }
+
+    /// A browser profile has no jobs, idle codes and the like: only the settings that
+    /// make sense for it show, and prompting before closing is always or never.
+    func testBrowserProfilesShowOnlyWhatAppliesToThem() throws {
+        let context = FakeSettingsConditionContext()
+        context.profileType = .browser
+        context.values[SettingReference(ProfileKey<Int>.promptBeforeClosing2)] = 1
+        let form = SettingsFormRenderer(context: context).render(ProfilesSessionPage().define())
+        form.refresh(in: context)
+        let terminalPrompt = try XCTUnwrap(form.control(for: SettingReference(ProfileKey<Int>.promptBeforeClosing2)))
+        XCTAssertTrue(terminalPrompt.isHiddenOrHasHiddenAncestor)
+        let browserPrompt = try XCTUnwrap(form.control(forNodeIdentifier: "session.promptBeforeClosing.browser") as? NSPopUpButton)
+        XCTAssertFalse(browserPrompt.isHiddenOrHasHiddenAncestor)
+        XCTAssertEqual(browserPrompt.itemArray.map(\.tag), [0, 1])
+        XCTAssertEqual(browserPrompt.selectedTag(), 1)
+        for setting in [SettingReference(ProfileKey<Int>.closeSessionsOnEnd), SettingReference(ProfileKey<Bool>.sendCodeWhenIdle)] {
+            let control = try XCTUnwrap(form.control(for: setting), "\(setting)")
+            XCTAssertTrue(control.isHiddenOrHasHiddenAncestor, "\(setting)")
+        }
+        context.profileType = .terminal
+        form.refresh(in: context)
+        XCTAssertFalse(terminalPrompt.isHiddenOrHasHiddenAncestor)
+        XCTAssertTrue(browserPrompt.isHiddenOrHasHiddenAncestor)
     }
 }
 
@@ -194,29 +223,5 @@ private extension NSView {
             }
         }
         return nil
-    }
-
-    /// A browser profile has no jobs, logs, progress bars and the like: only the settings that
-    /// make sense for it show, and prompting before closing is always or never.
-    func testBrowserProfilesShowOnlyWhatAppliesToThem() throws {
-        let context = FakeSettingsConditionContext()
-        context.profileType = .browser
-        context.values[SettingReference(ProfileKey<Int>.promptBeforeClosing2)] = 1
-        let form = SettingsFormRenderer(context: context).render(ProfilesSessionPage().define())
-        form.refresh(in: context)
-        let terminalPrompt = try XCTUnwrap(form.control(for: SettingReference(ProfileKey<Int>.promptBeforeClosing2)))
-        XCTAssertTrue(terminalPrompt.isHiddenOrHasHiddenAncestor)
-        let browserPrompt = try XCTUnwrap(form.control(forNodeIdentifier: "session.promptBeforeClosing.browser") as? NSPopUpButton)
-        XCTAssertFalse(browserPrompt.isHiddenOrHasHiddenAncestor)
-        XCTAssertEqual(browserPrompt.itemArray.map(\.tag), [0, 1])
-        XCTAssertEqual(browserPrompt.selectedTag(), 1)
-        for setting in [SettingReference(ProfileKey<Int>.closeSessionsOnEnd), SettingReference(ProfileKey<Bool>.automaticallyLog)] {
-            let control = try XCTUnwrap(form.control(for: setting), "\(setting)")
-            XCTAssertTrue(control.isHiddenOrHasHiddenAncestor, "\(setting)")
-        }
-        context.profileType = .terminal
-        form.refresh(in: context)
-        XCTAssertFalse(terminalPrompt.isHiddenOrHasHiddenAncestor)
-        XCTAssertTrue(browserPrompt.isHiddenOrHasHiddenAncestor)
     }
 }
